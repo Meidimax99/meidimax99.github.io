@@ -1,0 +1,17 @@
+title: "Max' Blog"
+description: Notes and writing.
+author: Max
+lang: en
+
+# GitHub Pages adds its own theme unless this is null
+theme: null
+
+permalink: /:year/:title/
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+exclude: [README.md, Gemfile, Gemfile.lock, vendor]
+
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: post }

@@ -1,0 +1,52 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fff; --ink: #17191c; --muted: #62676f; --line: #dcdfe3;
+  --code: #f3f4f6; --accent: #0b4fa8; --string: #a3262e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141619; --ink: #e6e8eb; --muted: #9aa1ab; --line: #32363c;
+    --code: #1f2226; --accent: #8ab8ff; --string: #f29a9f;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto; max-width: 44rem; padding: 0 1.25rem 5rem;
+  background: var(--bg); color: var(--ink);
+  font: 1.0625rem/1.65 system-ui, sans-serif; overflow-wrap: break-word;
+}
+a { color: var(--accent); text-underline-offset: .18em; }
+a:focus-visible { outline: 2px solid; outline-offset: 3px; }
+
+.site {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem;
+  padding: 1.5rem 0; margin-bottom: 3.5rem; border-bottom: 1px solid var(--line);
+}
+.site a { color: inherit; text-decoration: none; }
+.site a:hover { text-decoration: underline; }
+.site .name { font-weight: 700; }
+.site nav { display: flex; gap: 1.25rem; }
+
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+h1 { font-size: 2.25rem; letter-spacing: -.02em; margin: 0 0 1rem; }
+h2 { font-size: 1.4rem; margin: 2.5rem 0 .75rem; }
+.date, time { color: var(--muted); }
+.date { margin: 0 0 2.5rem; }
+
+.year ul { list-style: none; margin: 0; padding: 0; }
+.year li { display: flex; justify-content: space-between; gap: 1.5rem; padding: .5rem 0; }
+.year time { flex: none; font-variant-numeric: tabular-nums; }
+
+img { max-width: 100%; height: auto; }
+blockquote { margin: 1.5rem 0; padding-left: 1.25rem; border-left: 2px solid var(--line); color: var(--muted); }
+code, pre { font: .9em/1.55 ui-monospace, Menlo, Consolas, monospace; background: var(--code); border-radius: 4px; }
+code { padding: .15em .35em; }
+pre { padding: 1rem; overflow-x: auto; }
+pre code { padding: 0; font-size: 1em; }
+table { display: block; overflow-x: auto; border-collapse: collapse; }
+th, td { padding: .4rem .8rem; border: 1px solid var(--line); text-align: left; }
+
+/* Syntax highlighting */
+.highlight .c, .highlight .c1, .highlight .cm { color: var(--muted); }
+.highlight [class^="k"], .highlight .nt, .highlight .na { color: var(--accent); }
+.highlight [class^="s"] { color: var(--string); }
