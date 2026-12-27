@@ -22,7 +22,7 @@ Full-time internship, working on the open source Renode simulator and Zephyr RTO
 - Developing close-to-hardware test suites for embedded device emulations
 - Debugging and fixing concurrency issues in the Zephyr virtio modules
 
-C, C#, Git, GDB, Linux, Testing, Python
+[C](/skills/c-cpp/), [C#](/skills/csharp/), [Git](/skills/git/), [GDB](/skills/gdb/), [Linux](/skills/linux/), [Testing](/skills/testing/), [Python](/skills/python/)
 {: .tools}
 
 ### Working Student in Software Development
@@ -36,7 +36,7 @@ Part-time position in the Machine Tooling Systems division, working on debugging
 - Analysis of the Linux memory management subsystem
 - Created build automation pipelines across multiple software projects
 
-C/C++, Git, GDB, Linux
+[C/C++](/skills/c-cpp/), [Git](/skills/git/), [GDB](/skills/gdb/), [Linux](/skills/linux/)
 {: .tools}
 
 ### Teaching Assistant
@@ -47,7 +47,7 @@ University of Bamberg, Germany · 10/2019 – 08/2024
 - Grading programming tasks
 - Hosting programming tutorials
 
-C, Java, Git, Full Stack, Teaching
+[C](/skills/c-cpp/), [Java](/skills/java/), [Git](/skills/git/), [Full Stack](/skills/full-stack/), [Teaching](/skills/teaching/)
 {: .tools}
 
 ## Education
@@ -69,11 +69,11 @@ Bachelor thesis: implemented an alternative virtual memory management system for
 
 ## Skills
 
-- **C++/C:** daily usage in work, university and side projects
-- **Python:** primary driver of my MSc thesis
-- **Rust:** regular usage for personal projects, including microkernel development
-- **Linux:** daily and comfortable user, currently running CachyOS
-- **Git:** proficient with Git and command-line workflows
+- **[C++/C](/skills/c-cpp/):** daily usage in work, university and side projects
+- **[Python](/skills/python/):** primary driver of my MSc thesis
+- **[Rust](/skills/rust/):** regular usage for personal projects, including microkernel development
+- **[Linux](/skills/linux/):** daily and comfortable user, currently running CachyOS
+- **[Git](/skills/git/):** proficient with Git and command-line workflows
 
 ## Languages
 

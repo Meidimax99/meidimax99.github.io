@@ -12,6 +12,11 @@ plugins:
   - jekyll-seo-tag
 exclude: [tools, README.md, Gemfile, Gemfile.lock, vendor]
 
+collections:
+  skills: { output: true, permalink: /skills/:name/, sort_by: order }
+
 defaults:
+  - scope: { path: "", type: skills }
+    values: { layout: skill }
   - scope: { path: "", type: posts }
     values: { layout: post }

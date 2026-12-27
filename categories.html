@@ -5,6 +5,15 @@ permalink: /categories/
 ---
 {% comment %} Following a category link shows only that category (see .categories in style.css). {% endcomment %}
 <div class="categories">
+<section class="year" id="skills">
+  <h1>Skills</h1>
+  <ul>
+    {% assign skills = site.skills | sort: "order" %}
+    {% for skill in skills %}
+    <li><a href="{{ skill.url | relative_url }}">{{ skill.title | escape }}</a> <span class="count">{% for e in skill.experiences %}{{ e.name | escape }}{% unless forloop.last %}, {% endunless %}{% endfor %}</span></li>
+    {% endfor %}
+  </ul>
+</section>
 {% assign categories = site.categories | sort %}
 {% for category in categories %}
 <section class="year" id="{{ category[0] | slugify }}">
@@ -18,7 +27,5 @@ permalink: /categories/
     {% endfor %}
   </ul>
 </section>
-{% else %}
-<p>No categories yet.</p>
 {% endfor %}
 </div>

@@ -1,0 +1,18 @@
+---
+layout: default
+---
+<article class="skill">
+  <p class="crumb"><a href="{{ '/categories/' | relative_url }}#skills">Skills</a></p>
+  <h1>{{ page.title | escape }}</h1>
+{{ content }}
+  <h2>Where I used it</h2>
+  {% for e in page.experiences %}
+  <details{% if forloop.first %} open{% endif %}>
+    <summary><span><strong>{{ e.name | escape }}</strong> <span class="role">{{ e.role | escape }}</span></span> <span class="when">{{ e.when }}</span></summary>
+    <div>
+    {{ e.details | markdownify }}
+    {% if e.url %}<p><a href="{{ e.url }}">{% if e.url contains "github.com" %}Source on GitHub{% else %}Read the thesis{% endif %}</a></p>{% endif %}
+    </div>
+  </details>
+  {% endfor %}
+</article>

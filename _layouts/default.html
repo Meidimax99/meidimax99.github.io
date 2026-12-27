@@ -32,10 +32,11 @@
         {% endfor %}
       </ul>
     </nav>
-    {% elsif site.categories.size > 0 %}
+    {% else %}
     <nav aria-labelledby="categories-label">
       <p id="categories-label">Categories</p>
       <ul>
+        <li><a href="{{ '/categories/' | relative_url }}#skills"{% if page.collection == 'skills' %} aria-current="true"{% endif %}>Skills</a> <span class="count">{{ site.skills.size }}</span></li>
         {% assign categories = site.categories | sort %}
         {% for category in categories %}
         <li><a href="{{ '/categories/' | relative_url }}#{{ category[0] | slugify }}">{{ category[0] | escape }}</a> <span class="count">{{ category[1].size }}</span></li>

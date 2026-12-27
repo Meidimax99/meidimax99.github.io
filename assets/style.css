@@ -71,6 +71,23 @@ th, td { padding: .4rem .8rem; border: 1px solid var(--line); text-align: left; 
 .cv ul { margin: .5rem 0; padding-left: 1.25rem; }
 .cv .tools { margin: .5rem 0 0; font-size: .9375rem; }
 
+/* Skills */
+.crumb { margin: 0 0 .5rem; }
+#skills .count { text-align: right; }
+.skill details { border-bottom: 1px solid var(--line); }
+.skill summary { display: flex; align-items: baseline; gap: .75rem; padding: .9rem 0; cursor: pointer; }
+.skill summary::-webkit-details-marker { display: none; }
+.skill summary::before { content: "+"; flex: none; width: .75rem; color: var(--accent); font-weight: 700; }
+.skill [open] summary::before { content: "\2212"; }
+.skill summary:hover strong { text-decoration: underline; text-underline-offset: .18em; }
+.skill summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.role { display: block; }
+.role, .when { color: var(--muted); font-size: .9375rem; }
+.when { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; }
+.skill details > div { padding: 0 0 1rem 1.5rem; }
+.skill details > div > :first-child { margin-top: 0; }
+.cv .tools a, .cv li strong a { color: inherit; text-decoration-color: var(--muted); }
+
 @media (max-width: 800px) {
   body { display: block; }
   .sidebar { position: static; max-height: none; padding: 1.5rem 0 1rem; border-bottom: 1px solid var(--line); }
@@ -79,6 +96,7 @@ th, td { padding: .4rem .8rem; border: 1px solid var(--line); text-align: left; 
   main { padding-top: 2rem; }
 }
 @media print {
+  .cv a { text-decoration: none; }
   .sidebar { display: none; }
   body { display: block; font-size: 10.5pt; }
   main { padding: 0; }
