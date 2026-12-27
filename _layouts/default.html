@@ -5,10 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% seo %}
   {% feed_meta %}
-  <script>
-    // Apply a saved choice before the page is drawn, so it doesn't flash
-    try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
-  </script>
   <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
   {% if page.layout == "thesis" %}<link rel="stylesheet" href="{{ '/assets/thesis.css' | relative_url }}">{% endif %}
 </head>
@@ -46,11 +42,9 @@
       </ul>
     </nav>
     {% endif %}
-    <button class="theme-switch" type="button" role="switch" aria-checked="false" hidden>Dark mode</button>
   </header>
   <main>
 {{ content }}
   </main>
-  <script src="{{ '/assets/theme.js' | relative_url }}"></script>
 </body>
 </html>
