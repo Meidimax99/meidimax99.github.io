@@ -1,19 +1,20 @@
 ---
 layout: default
 ---
+{% assign thesis = site.data.theses[page.thesis] %}
 <article class="thesis-text">
-  {% if page.url == "/thesis/" %}
-  <h1>Exploring the Benefits of Compression to Improve Data-intensive Neural Network Inference</h1>
-  <p class="date">Master’s thesis by Max Meidinger, Computer Systems and Networks, Chalmers University of Technology</p>
+  {% if page.url == thesis.url %}
+  <h1>{{ thesis.title | escape }}</h1>
+  <p class="date">{{ thesis.byline | escape }}</p>
   <h2>Abstract</h2>
   {% else %}
   <h1>{{ page.heading | escape }}</h1>
   {% endif %}
 {{ content }}
-  {% if page.url == "/thesis/" %}
+  {% if page.url == thesis.url %}
   <h2>Contents</h2>
   <ul class="contents">
-    {% for p in site.data.thesis offset: 1 %}<li><a href="{{ p.url | relative_url }}">{{ p.title | escape }}</a></li>
+    {% for p in thesis.pages offset: 1 %}<li><a href="{{ p.url | relative_url }}">{{ p.title | escape }}</a></li>
     {% endfor %}
   </ul>
   {% endif %}

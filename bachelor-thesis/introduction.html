@@ -1,0 +1,54 @@
+---
+layout: thesis
+thesis: bachelor
+title: "1 Introduction – Bachelor’s thesis"
+heading: "1 Introduction"
+permalink: /bachelor-thesis/introduction/
+prev_page: {url: /bachelor-thesis/, title: "Abstract"}
+next_page: {url: /bachelor-thesis/fundamentals/, title: "2 Fundamentals"}
+---
+<section class="ltx_chapter">
+
+
+<div id="p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Virtual Memory</span> (VM) provides a multitude of features which vastly simplify the life of application programmers <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib16" class="ltx_ref">20</a>]</cite>. Computer systems of all scales, ranging from small, embedded devices to huge data centers use VM <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib35" class="ltx_ref">4</a>]</cite>.
+While originally being used to automate the task of swapping pages of processes between main memory and secondary storage transparently to the processes <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib16" class="ltx_ref">20</a>]</cite>, it is now the foundation of security, reliability, process isolation and flexibility <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib36" class="ltx_ref">33</a>, <a href="/bachelor-thesis/references/#bib9" class="ltx_ref">18</a>]</cite>.</p>
+</div>
+<div id="p2" class="ltx_para">
+<p class="ltx_p">As memory demands of applications and memories grow, the overhead of VM systems degrades performance <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib32" class="ltx_ref">36</a>]</cite>. These systems, designed for resource-limited machines <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib34" class="ltx_ref">13</a>]</cite>, or now causing significant performance cost and increased power consumption.</p>
+</div>
+<div id="p3" class="ltx_para">
+<p class="ltx_p">Orthodox <span class="ltx_text ltx_font_bold">Hierarchical Page Table</span> organizations <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib15" class="ltx_ref">30</a>]</cite> can get as deep as 5 levels in commodity hardware <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib31" class="ltx_ref">16</a>]</cite>. This adds a level of indirection for each page table walk, which imposes an even higher penalty on virtualized systems, potentially taking up between 5% - 90% of the runtime <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib20" class="ltx_ref">35</a>]</cite>.</p>
+</div>
+<div id="p4" class="ltx_para">
+<p class="ltx_p">Alternative designs like <span class="ltx_text ltx_font_bold">Inverted Page Tables</span> realize page table mappings using hash functions <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib15" class="ltx_ref">30</a>]</cite>. While reducing the number of additional memory references, these approaches have problems on their own: Some features of VM systems become harder to implement, exacting additional performance penalties <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib20" class="ltx_ref">35</a>]</cite> and page table lookups become a lot more expensive when following collision chains <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib11" class="ltx_ref">19</a>]</cite>.</p>
+</div>
+<div id="p5" class="ltx_para">
+<p class="ltx_p">Chapter <a href="/bachelor-thesis/related-work/" class="ltx_ref"><span class="ltx_text ltx_ref_tag">3</span></a> will show that there are a lot of different approaches to optimize the VM system.
+This shows that there is little agreement on how the VM system is best implemented <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib11" class="ltx_ref">19</a>]</cite>.
+However, most of the optimization approaches still rely on page table structures to do the bookkeeping of the mappings.</p>
+</div>
+<div id="p6" class="ltx_para">
+<p class="ltx_p">This thesis explores the idea of getting rid of page table structures all together and base the mapping of virtual to physical addresses on specially crafted functions (for example non-cryptographic hash functions <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib37" class="ltx_ref">24</a>]</cite>).
+Hash functions implemented by simple arithmetic instructions are orders of magnitude faster than the multiple memory accesses required by a page table walk <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib15" class="ltx_ref">30</a>]</cite>. Allowing them to be defined in software gives the operating system a lot of flexibility to fit the implementation of the mapping function to the custom needs of applications.</p>
+</div>
+<div id="p7" class="ltx_para">
+<p class="ltx_p">This thesis will describe the theory and implementation of a platform that facilitates the definition and the experimentation with such mapping functions and shows a first simple mapping function that realizes a simplified VM system without any page tables.</p>
+</div>
+<div id="p8" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Chapter 2</span> provides an overview of the fundamentals of VM systems, software-managed VM systems and some basics of the VM system of the RISC-V ISA.</p>
+</div>
+<div id="p9" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Chapter 3</span> looks at previous work which approaches the topic of optimizing VM systems as well.</p>
+</div>
+<div id="p10" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Chapter 4</span> describes the theoretical development of the idea presented in this paper and thus provides the foundation for the implementation.</p>
+</div>
+<div id="p11" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Chapter 5</span> describes the implementation. It delves into the specifics of the programming platforms and outlines the implementation process step by step. This chapter also includes an overview of the debugging techniques used for verification and troubleshooting of the implementation.</p>
+</div>
+<div id="p12" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Chapter 6</span> critically examines the current state of the theoretical development and implementation, analyzing the results considering typical requirements for other VM systems. It also includes a discussion on further deepening the approach.</p>
+</div>
+</section>
+

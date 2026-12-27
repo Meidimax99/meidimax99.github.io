@@ -1,0 +1,7 @@
+{
+  "key": "master", "url": "/thesis/", "dir": "thesis", "bib": "literature.bib", "label": "Master’s thesis",
+  "title": "Exploring the Benefits of Compression to Improve Data-intensive Neural Network Inference",
+  "byline": "Master’s thesis by Max Meidinger, Computer Systems and Networks, Chalmers University of Technology",
+  "pages": {"chap_introduction": "introduction", "chap_background": "background", "dse": "design-space-exploration", "chap_eval": "evaluation",
+            "chap_conclusion": "conclusion", "app_further-experiments": "further-experiments", "app_model-graphs": "model-graphs", "bib": "references"}
+}

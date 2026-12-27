@@ -13,7 +13,7 @@
     <a class="name" href="{{ '/' | relative_url }}">{{ site.title | escape }}</a>
     <nav aria-label="Main">
       <ul>
-        {% assign links = "All posts:/,About:/about/,CV:/cv/,Thesis:/thesis/" | split: "," %}
+        {% assign links = "All posts:/,About:/about/,CV:/cv/,Master’s thesis:/thesis/,Bachelor’s thesis:/bachelor-thesis/" | split: "," %}
         {% for link in links %}{% assign l = link | split: ":" %}
         <li><a href="{{ l[1] | relative_url }}"{% if page.url == l[1] %} aria-current="page"{% endif %}>{{ l[0] }}</a></li>
         {% endfor %}
@@ -21,10 +21,11 @@
       </ul>
     </nav>
     {% if page.layout == "thesis" %}
+    {% assign thesis = site.data.theses[page.thesis] %}
     <nav class="chapters" aria-labelledby="chapters-label">
-      <p id="chapters-label">Thesis</p>
+      <p id="chapters-label">{{ thesis.label }}</p>
       <ul>
-        {% for p in site.data.thesis %}
+        {% for p in thesis.pages %}
         <li><a href="{{ p.url | relative_url }}"{% if p.url == page.url %} aria-current="page"{% endif %}>{{ p.title | escape }}</a>
           {% if p.url == page.url and page.sections %}<ul>{% for s in page.sections %}<li><a href="#{{ s.id }}">{{ s.title | escape }}</a></li>{% endfor %}</ul>{% endif %}
         </li>

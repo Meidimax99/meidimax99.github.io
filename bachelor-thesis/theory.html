@@ -1,0 +1,480 @@
+---
+layout: thesis
+thesis: bachelor
+title: "4 Theory – Bachelor’s thesis"
+heading: "4 Theory"
+permalink: /bachelor-thesis/theory/
+prev_page: {url: /bachelor-thesis/related-work/, title: "3 Related Work"}
+next_page: {url: /bachelor-thesis/implementation/, title: "5 Implementation"}
+sections:
+  - {id: "S1", title: "4.1 Function-based Virtual Memory"}
+  - {id: "S2", title: "4.2 Platform"}
+  - {id: "S3", title: "4.3 TLB Miss Exception"}
+  - {id: "S4", title: "4.4 Exception Handling"}
+  - {id: "S5", title: "4.5 TLB Filling"}
+  - {id: "S6", title: "4.6 Mapping Functions"}
+---
+<section class="ltx_chapter">
+
+
+<div id="p1" class="ltx_para">
+<p class="ltx_p">This chapter presents the theoretical foundation of the the implementation presented in the next chapter.
+It will start with a short elaboration on the general idea followed by a description of the
+programming platform.
+It then presents the theory behind the different components of the implementation.</p>
+</div>
+<section id="S1" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">4.1 </span>Function-based Virtual Memory</h2>
+
+<div id="S1.p1" class="ltx_para">
+<p class="ltx_p">The goal of this work is to provide a proof of concept of an alternative approach
+to Virtual Memory management that reduces the overhead associated with traditional page tables walks.
+Instead of suffering the penalty of up to five memory accesses on a TLB miss,
+we want to explore using simple functions for the mapping.</p>
+</div>
+<div id="S1.p2" class="ltx_para">
+<p class="ltx_p">Figure <a href="#fig:theory:normal_tlb_miss" class="ltx_ref"><span class="ltx_text ltx_ref_tag">4.1</span></a> shows the usual architecture of a system
+with a hierarchical page table.
+This architecture provides only limited flexibility in interacting with the TLB, especially when it comes to TLB writes.
+Architectures like MIPS allow direct manipulation of TLB structures and thus provide a good framework for implementing new approaches for Virtual Memory management.</p>
+</div>
+<div id="S1.p3" class="ltx_para">
+<p class="ltx_p">The architecture is only one half of the design. To test the ideas for mapping
+functions, a system utilizing the memory system and defining the functions is necessary.
+The xv6 educational operating system provides a good platform for experimentation as it is very lightweight and provides a Unix-like interface and structures.</p>
+</div>
+<div id="S1.p4" class="ltx_para">
+<p class="ltx_p">xv6 is designed for RISC-V, but RISC-V does not allow for flexible software-management of the TLB structure.
+Thus part of this chapter will describe the theoretical foundations for modifying
+the QEMU/RISC-V emulator to transform the memory system architecture to something
+more similar to MIPS.
+The final architecture for the memory system will look like depicted in figure <a href="#fig:theory:mapping_fx" class="ltx_ref"><span class="ltx_text ltx_ref_tag">4.2</span></a></p>
+</div>
+<figure id="fig:theory:normal_tlb_miss" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/bachelor-thesis/figures/theory-normal-tlb-miss.svg" alt="Figure 4.1" loading="lazy" style="width:564px"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 4.1: </span>This figure shows what usually happens when the TLB misses:
+the miss will invoke the hardware state machine page table tree walker; the walker traverses
+the page table tree and if a valid PTE is found, the mapping is added to the TLB. The processor
+then executes the failing instruction again which will then result in a TLB hit</figcaption>
+</figure>
+<figure id="fig:theory:mapping_fx" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/bachelor-thesis/figures/theory-mapping-fx.svg" alt="Figure 4.2" loading="lazy" style="width:526px"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 4.2: </span>Instead of emulating a hardware page table walk in software on
+a TLB miss exception, a mapping function is invoked that calculates the PTE using arithmetic primitives and tries
+to avoid memory references.</figcaption>
+</figure>
+<div id="S1.p5" class="ltx_para">
+<p class="ltx_p">To adapt the RISC-V emulator to fit the architectural design, a number of changes to the implementation of the emulator are necessary:</p>
+</div>
+<div id="S1.p6" class="ltx_para">
+<ul id="S1.I1" class="ltx_itemize">
+<li id="S1.I1.i1" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S1.I1.i1.p1" class="ltx_para">
+<p class="ltx_p">Extending the Qemu emulator to trigger an exception on a TLB miss</p>
+</div>
+</li>
+<li id="S1.I1.i2" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S1.I1.i2.p1" class="ltx_para">
+<p class="ltx_p">A machine-mode trap handler in xv6 that handles the TLB miss exception</p>
+</div>
+</li>
+<li id="S1.I1.i3" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S1.I1.i3.p1" class="ltx_para">
+<p class="ltx_p">A way to write TLB entries using special instructions</p>
+</div>
+</li>
+</ul>
+</div>
+</section>
+<section id="S2" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">4.2 </span>Platform</h2>
+
+<div id="S2.p1" class="ltx_para">
+<p class="ltx_p">The chosen platform is the xv6 operating system <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib26" class="ltx_ref">23</a>]</cite>. It is a teaching operating system
+used by MIT operating systems courses to teach the basics of operating systems.
+xv6 implements the basic Unix Version 6 interfaces, but does so in a very simplified fashion.
+There is an x86 version and a RISC-V version. For this project, the RISC-V version was chosen.
+xv6’s simplicity and the accompanying handbook <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib2" class="ltx_ref">6</a>]</cite> make it a good choice for a first
+proof of concept.</p>
+</div>
+<div id="S2.p2" class="ltx_para">
+<p class="ltx_p">xv6 will be run on the QEMU <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib30" class="ltx_ref">27</a>]</cite> emulator. The QEMU RISC-V emulator implements
+all the RISC-V features and extensions that xv6 needs.</p>
+</div>
+<div id="S2.p3" class="ltx_para">
+<p class="ltx_p">Since using actual RISC-V hardware is not possible within the scope of implementing a new exception, an emulator is used to implement and utilize the necessary changes to the ISA. The QEMU emulator was chosen for this purpose, as it is very comprehensive and performant, and also emulates a TLB.</p>
+</div>
+</section>
+<section id="S3" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">4.3 </span>TLB Miss Exception</h2>
+
+<div id="S3.p1" class="ltx_para">
+<p class="ltx_p">Operating systems running on RISC-V hardware are not directly notified of TLB misses <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib4" class="ltx_ref">34</a>]</cite>.
+A TLB miss can only be inferred when a page fault occurs. Otherwise, TLB misses will be handled
+by the MMU.
+To manage a TLB in software the operating system needs to be made aware that a TLB miss occured.
+The natural mechanism to do this is the exception mechanism.</p>
+</div>
+<section id="S3.SS0.SSS0.Px1" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">RISC-V Exceptions</h4>
+
+<div id="S3.SS0.SSS0.Px1.p1" class="ltx_para">
+<p class="ltx_p">Unlike MIPS <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib6" class="ltx_ref">14</a>]</cite>, RISC-V does not raise a TLB miss exception on TLB miss.
+Instead, the <em class="ltx_emph ltx_font_italic">Virtual Address Translation Process</em> is initiated: The MMU will walk through
+the page table tree and may, depending on the PTEs, either throw different kinds of page faults, or
+successfully add the missing entry to the TLB.
+At this point the faulting instruction will either be repeated, if the TLB fill was successful, or
+a page fault exception will be invoked <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib4" class="ltx_ref">34</a>]</cite>. The kernel then has to handle that page fault with help
+of the contents of the <span class="ltx_text ltx_font_typewriter">satp</span> and <span class="ltx_text ltx_font_typewriter">mtval</span> (or <span class="ltx_text ltx_font_typewriter">stval</span>) registers.</p>
+</div>
+<div id="S3.SS0.SSS0.Px1.p2" class="ltx_para">
+<p class="ltx_p">The behavior of a TLB miss exception should be pretty similar: If the TLB hits, the program will
+just continue as usual. If the TLB misses, an exception should be raised, providing context
+information about the miss in registers. The invocation of the hardware page table walker is
+not necessary.</p>
+</div>
+</section>
+<section id="S3.SS0.SSS0.Px2" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Adding a new Exception to RISC-V</h4>
+
+<div id="S3.SS0.SSS0.Px2.p1" class="ltx_para">
+<p class="ltx_p">Extending the emulator to throw a new exception is explained in the chapter <a href="/bachelor-thesis/implementation/" class="ltx_ref"><span class="ltx_text ltx_ref_tag">5</span></a>.
+On the theoretical side, it is important to choose an exception code from the code ranges designated
+for custom use. These are <math id="S3.SS0.SSS0.Px2.p1.m1" class="ltx_Math" display="inline"><mrow><mn>24</mn><mo>−</mo><mn>31</mn></mrow></math> and <math id="S3.SS0.SSS0.Px2.p1.m2" class="ltx_Math" display="inline"><mrow><mn>48</mn><mo>−</mo><mn>63</mn></mrow></math> <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib4" class="ltx_ref">34</a>]</cite>. For the implementation we chose <math id="S3.SS0.SSS0.Px2.p1.m3" class="ltx_Math" display="inline"><mn>24</mn></math> or <math id="S3.SS0.SSS0.Px2.p1.m4" class="ltx_Math" display="inline"><mrow><mn>0</mn><mo>⁢</mo><mi>x</mi><mo>⁢</mo><mn>18</mn></mrow></math>.</p>
+</div>
+</section>
+</section>
+<section id="S4" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">4.4 </span>Exception Handling</h2>
+
+<div id="S4.p1" class="ltx_para">
+<p class="ltx_p">Throwing an exception is only part of the design. The operating system also has to handle the exception appropriately.</p>
+</div>
+<section id="S4.SS0.SSS0.Px1" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">L4/MIPS TLB Exception Handling</h4>
+
+<div id="S4.SS0.SSS0.Px1.p1" class="ltx_para">
+<p class="ltx_p">MIPS vectors its exception vectors in a continuous area in memory, starting at a base address.
+That gives the TLB miss handler 32 instructions to service the TLB miss. Otherwise it has to jump
+somewhere with more space.
+The <em class="ltx_emph ltx_font_italic">Fast TLB miss</em> handler is able to service the miss using only the two kernel-reserved
+registers <span class="ltx_text ltx_font_typewriter">k0</span> and <span class="ltx_text ltx_font_typewriter">k1</span> and another register, which has to be saved first <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib6" class="ltx_ref">14</a>]</cite>.
+Thus the memory footprint of the handler is low.</p>
+</div>
+</section>
+<section id="S4.SS0.SSS0.Px2" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">xv6 Exception Handler</h4>
+
+<div id="S4.SS0.SSS0.Px2.p1" class="ltx_para">
+<p class="ltx_p">xv6’s exception handler does not actually handle most exceptions. For most exceptions,
+but notably also the different page fault exceptions, xv6 will simply kill the offending process <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib2" class="ltx_ref">6</a>]</cite>.</p>
+</div>
+</section>
+<section id="S4.SS0.SSS0.Px3" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">TLB Miss Exception Handler</h4>
+
+<div id="S4.SS0.SSS0.Px3.p1" class="ltx_para">
+<p class="ltx_p">To simplify things, we will let the TLB miss exception handler run in machine mode only.
+The usual mode for a operating system kernel would be the supervisor mode. However, this
+mode also uses address translation. This could create a situation in which we would have
+to deal with nested exceptions.</p>
+</div>
+</section>
+<section id="S4.SS0.SSS0.Px4" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Catching the Exception</h4>
+
+<div id="S4.SS0.SSS0.Px4.p1" class="ltx_para">
+<p class="ltx_p">M-mode exceptions will set the program counter to the address
+specified in the <span class="ltx_text ltx_font_typewriter">mtvec</span> register. Originally, xv6 only serviced the asynchronous
+timer interrupt in machine mode. Every other trap is forwarded to supervisor mode.
+The trap vectoring mode can also be changed by setting the <span class="ltx_text ltx_font_typewriter">MODE</span> field of the
+<span class="ltx_text ltx_font_typewriter">mtvec</span> register <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib4" class="ltx_ref">34</a>]</cite>. The alternative mode forwards
+each interrupt to its own address, set at a fixed offset from the <span class="ltx_text ltx_font_typewriter">BASE</span> address.</p>
+</div>
+<div id="S4.SS0.SSS0.Px4.p2" class="ltx_para">
+<p class="ltx_p">Every exception will still be forwarded to the <span class="ltx_text ltx_font_typewriter">BASE</span> address set in the <span class="ltx_text ltx_font_typewriter">mtvec</span>
+register, regardless of the vectoring mode.</p>
+</div>
+<div id="S4.SS0.SSS0.Px4.p3" class="ltx_para">
+<p class="ltx_p">The value of the <span class="ltx_text ltx_font_typewriter">mcause</span> register identifies the reason for the exception.
+This value can be used in something like a switch-case statement to call specific handlers
+for the different exception causes.
+This switch-case is not necessary in xv6, since the only exception that can enter
+the machine-mode exception handler is the TLB miss exception.</p>
+</div>
+<div id="S4.SS0.SSS0.Px4.p4" class="ltx_para">
+<p class="ltx_p">Before running any code that modifies general-purpose registers, the current state of the
+registers and the program counter should be saved to memory. These need to be restored after
+the exception handler code has finished.
+This is essential to keep the process, that was just running when the exception triggered,
+in an consistent state when execution resumes.</p>
+</div>
+</section>
+</section>
+<section id="S5" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">4.5 </span>TLB Filling</h2>
+
+<div id="S5.p1" class="ltx_para">
+<p class="ltx_p">Not only does the operating system need to be made aware of TLB misses,
+the operating system also needs to be able to write to the TLB to actually create
+mappings that will be used after the handler finishes.
+RISC-V also does not provide any means to write to the TLB out of the box. But the RISC-V Control and Status Registers
+(CSRs) allow for a great deal of extensibility <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib8" class="ltx_ref">26</a>]</cite>.
+With CSRs, it is possible to implement custom behavior, which can then be accessed using instructions
+of the <span class="ltx_text ltx_font_typewriter">CSRR</span> instruction group.
+To make an informed decision on how the CSR format for TLB writing may look like, we will first
+look at the TLB and the TLB instructions of <em class="ltx_emph ltx_font_italic">MIPS</em>. Then we will take a look at what the
+RISC-V ISA specifies about TLB, how QEMU implements TLBs and finally we will look at the
+CSR format that is used for the implementation.</p>
+</div>
+<section id="S5.SS1" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">4.5.1 </span>MIPS TLBs</h3>
+
+<div id="S5.SS1.p1" class="ltx_para">
+<p class="ltx_p">The MIPS64 instruction set manual <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib7" class="ltx_ref">31</a>]</cite>
+shows a number of different instructions concerned with invalidation, probing, flushing, reading
+and writing (indexed and random) of the TLB.
+The most interesting instruction for a first design would be the <span class="ltx_text ltx_font_typewriter">TLBWR</span> instruction for writing a TLB
+entry at a random index. With a similar instruction in RISC-V, we can already implement a purely
+software-controlled VM system.
+The other types of TLB instructions that MIPS provides are not strictly necessary, they provide more fine grained control and thus allow better optimization of the system. For the basic functionality a way to write TLB entries is enough. However, flushing the TLB also needs to be possible. Without being able to flush existing translations from the TLB,
+user mode processes may try to access physical mappings stemming from other processes. But the RISC-V privileged architecture already provides this functionality
+with the <span class="ltx_text ltx_font_typewriter">sfence.vma</span> instruction <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib8" class="ltx_ref">26</a>]</cite>.</p>
+</div>
+<section id="S5.SS1.SSS0.Px1" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Replacement Strategies</h4>
+
+<div id="S5.SS1.SSS0.Px1.p1" class="ltx_para">
+<p class="ltx_p">An advantage of software-managed TLBs is that the operating system can implement custom
+TLB replacement policies, that may even change depending on workload, running programs
+and other circumstances.
+The default replacement strategy for the MIPS <span class="ltx_text ltx_font_typewriter">tlbwr</span> instruction is to simply
+use the value of the <span class="ltx_text ltx_font_typewriter">C0_RANDOM</span> register as the index for the next TLB entry
+to be replaced. The name of that register is misleading, because it is not actually a
+random value, but it is rather decremented on each instruction <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib6" class="ltx_ref">14</a>]</cite>.
+It is not clear whether this is a sensible replacement strategy,
+but it can be used to ensure that the same TLB slot is not used for every <span class="ltx_text ltx_font_typewriter">tlbwr</span> if the implementation
+does not provide for any further replacement strategy.
+Some TLB entries can be protected from this “random” replacement by setting a value in the <span class="ltx_text ltx_font_typewriter">C0_WIRED</span>
+register. The value in this register represents a lower bound, protecting all TLB entries that lie below it.
+This is useful to keep some mappings in the TLB that are valid all the time.</p>
+</div>
+<div id="S5.SS1.SSS0.Px1.p2" class="ltx_para">
+<p class="ltx_p">Having a protected space of TLB entries can especially be useful for global mappings. xv6 employs such a global
+mapping for every process and the kernel with the trampoline page.</p>
+</div>
+</section>
+<section id="S5.SS1.SSS0.Px2" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">MIPS - TLBWR</h4>
+
+<div id="S5.SS1.SSS0.Px2.p1" class="ltx_para">
+<p class="ltx_p">The arguments for the instruction need to be written in some
+other registers - <span class="ltx_text ltx_font_typewriter">EntryHi</span>, <span class="ltx_text ltx_font_typewriter">EntryLo0</span>, <span class="ltx_text ltx_font_typewriter">EntryLo1</span> and <span class="ltx_text ltx_font_typewriter">PageMask</span>.
+The contents of those registers directly correspond to the TLB entry, which creates large
+TLB entries <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib6" class="ltx_ref">14</a>]</cite>. Bigger TLB entries result in the TLB needing more space for less entries. Increasing the TLB range by adding more TLB slots in hardware will thus be more expensive than with smaller TLB entries <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib39" class="ltx_ref">15</a>]</cite>.</p>
+</div>
+</section>
+</section>
+<section id="S5.SS2" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">4.5.2 </span>TLB CSRs</h3>
+
+<div id="S5.SS2.p1" class="ltx_para">
+<p class="ltx_p">The minimum information the hardware needs to create a mapping is the faulting physical address and
+the virtual address it maps to.
+The mapping has a granularity of 4 KB pages. Thus, the lower 12 bits of both the physical and the
+virtual address are not needed.
+This still leaves <math id="S5.SS2.p1.m1" class="ltx_Math" display="inline"><mrow><mrow><mn>2</mn><mo lspace="0.222em" rspace="0.222em">∗</mo><mrow><mo stretchy="false">(</mo><mrow><mn>64</mn><mo>−</mo><mn>12</mn></mrow><mo stretchy="false">)</mo></mrow></mrow><mo>=</mo><mn>104</mn></mrow></math> bits for the mapping.
+The virtual address cannot be easily shortened further. Taking some of the most significant bits
+would shorten the Virtual Memory space of the programs.
+The physical address could still be shortened to only have enough bits to cover the physical address
+space used by xv6.
+But this would still end up taking more than 64 bit and thus more than one CSR.</p>
+</div>
+<div id="S5.SS2.p2" class="ltx_para">
+<p class="ltx_p">So instead of trying to save as much space as possible, two CSRs are used.
+This also leaves enough room for more experimentation with the format.
+They are called <span class="ltx_text ltx_font_typewriter">tlbwh</span> (TLB Write High) and <span class="ltx_text ltx_font_typewriter">tlbwl</span> (TLB Write Low).
+The emulator will expect the physical address <a href="/bachelor-thesis/fundamentals/#fig:theory:sv39pa" class="ltx_ref"><span class="ltx_text ltx_ref_tag">2.8</span></a> in <span class="ltx_text ltx_font_typewriter">tlbwh</span> and a the virtual address in form
+of a PTE <a href="/bachelor-thesis/fundamentals/#fig:theory:sv39pte" class="ltx_ref"><span class="ltx_text ltx_ref_tag">2.7</span></a> in the <span class="ltx_text ltx_font_typewriter">tlbwl</span> CSR.</p>
+</div>
+<figure id="fig:theory:tlbh" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/bachelor-thesis/figures/drawn-9bb4d57f.svg" alt="Figure 4.3" loading="lazy" style="width:962px"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 4.3: </span><span class="ltx_text ltx_font_bold">TLBH CSR Format<span class="ltx_text ltx_font_medium"> The format is derived from the format of Sv39 virtual addresses and also works for Sv48 and Sv57 virtual addresses by keeping the most significant bits unused</span></span></figcaption>
+</figure>
+<figure id="fig:theory:tlbl" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/bachelor-thesis/figures/drawn-661124f5.svg" alt="Figure 4.4" loading="lazy" style="width:962px"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 4.4: </span><span class="ltx_text ltx_font_bold">TLBL CSR Format<span class="ltx_text ltx_font_medium"> The format is derived from the Sv39 PTEs. Reserved bits at the top are omitted. Access rights are retained to be set in the TLB</span></span></figcaption>
+</figure>
+</section>
+</section>
+<section id="S6" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">4.6 </span>Mapping Functions</h2>
+
+<div id="S6.p1" class="ltx_para">
+<p class="ltx_p">At the core of the idea for a lightweight virtual memory system is the design of a function realizing the mapping between virtual and physical addresses. This section explores a first idea of such a mapping function.</p>
+</div>
+<section id="S6.SS1" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">4.6.1 </span>Segmented Mapping</h3>
+
+<div id="S6.SS1.p1" class="ltx_para">
+<p class="ltx_p">The first attempt at a mapping function based paging design
+uses a design that determines memory allocation at compile time.
+The resulting mapping is similar to a segmented memory design.</p>
+</div>
+<section id="S6.SS1.SSS0.Px1" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Segmeneted Memory</h4>
+
+<div id="S6.SS1.SSS0.Px1.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_italic">Memory Segmentation</span> splits available memory into logical segments following the structure of a program. Thus there may be a segment for the programs code, the data, stack and so on.
+For bookkeeping, there is a segment table keeping track of the base address of the segment
+and the size of the segment.
+The operating system uses the base address to calculate the physical address from the logical
+address consisting of segment number and offset. The segment size is used to ensure that
+accesses beyond the segment result in an error <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib15" class="ltx_ref">30</a>]</cite>.</p>
+</div>
+<div id="S6.SS1.SSS0.Px1.p2" class="ltx_para">
+<p class="ltx_p">The main advantages of this memory design are that the memory layout follows the logical structure of the programs and that the segments are protected from undesired access (like writing to the code segment).
+Typical segmented memory designs also allow for dynamic segment sizes <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib15" class="ltx_ref">30</a>]</cite>.</p>
+</div>
+</section>
+<section id="S6.SS1.SSS0.Px2" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Tableless Segmented Virtual Memory</h4>
+
+<div id="S6.SS1.SSS0.Px2.p1" class="ltx_para">
+<p class="ltx_p">As a typical segmented memory design splits the programs memory into logical units, this design uses segmentation to split the whole physical memory into logical parts <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib15" class="ltx_ref">30</a>]</cite>.
+These logical parts however do not reflect the structure of a program, but distinct process address spaces: Each segment of main memory can hold one process.
+To keep the design as lightweight as possible, each segment has a fixed size, which is determined at compile time of the operating system.
+This is less flexible but omits the need of storing the segment size for each segment, as they are all the same size.
+To calculate a physical address from a virtual one, all the mapping function needs is the ASID (segment number) and the offset into the address space.
+To check whether accesses reach over the the segment, only the static segment size is necessary.</p>
+</div>
+<div id="S6.SS1.SSS0.Px2.p2" class="ltx_para">
+<p class="ltx_p">This approach also protects logical units (process address spaces) from each other. This is made sure
+by flushing the TLB on context switch.</p>
+</div>
+<figure id="fig:theory:segLayout" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/bachelor-thesis/figures/segmented-layout.svg" alt="Figure 4.5" loading="lazy" style="width:672px"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 4.5: </span><span class="ltx_text ltx_font_bold">Segmented Memory Layout</span></figcaption>
+</figure>
+</section>
+<section id="S6.SS1.SSS0.Px3" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Program Layout</h4>
+
+<div id="S6.SS1.SSS0.Px3.p1" class="ltx_para">
+<p class="ltx_p">The segmented memory design assumes that programs place their data at the low end of their address
+space and grow upwards.
+Placement of memory pages at higher addresses than the maximum per-address space memory size does not work. This is a serious restriction to the flexibility of the programmer. Conventional processes load the stack segment at the very top of the virtual address space and the heap segment at the bottom to grant both as much space to grow as possible <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib15" class="ltx_ref">30</a>]</cite>. This is still possible with segmentation, but requires context information at compile time about the maximum size of a segment.</p>
+</div>
+<div id="S6.SS1.SSS0.Px3.p2" class="ltx_para">
+<p class="ltx_p">xv6 processes do however satisfy these restrictions. Figure <a href="#impl:proclayout" class="ltx_ref"><span class="ltx_text ltx_ref_tag">4.6</span></a> shows the memory layout
+of an xv6 process.</p>
+</div>
+<figure id="impl:proclayout" class="ltx_figure margin">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/bachelor-thesis/figures/prog-vm.svg" alt="Figure 4.6" loading="lazy" style="width:113px"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 4.6: </span>Virtual memory layout of xv6 processes. Taken from the xv6 book <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib2" class="ltx_ref">6</a>]</cite>.</figcaption>
+</figure>
+</section>
+<section id="S6.SS1.SSS0.Px4" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Trapframe and Trampoline</h4>
+
+<div id="S6.SS1.SSS0.Px4.p1" class="ltx_para">
+<p class="ltx_p">xv6 pins special pages to the top end of a processes address space: The trampoline and trapframe pages.
+The trampoline page contains code for context switches and kernel entry and needs to be mapped
+into every processes address space.
+The trapframe is used to save the state of the process on context switch and is thus essential for every process.</p>
+</div>
+<div id="S6.SS1.SSS0.Px4.p2" class="ltx_para">
+<p class="ltx_p">In xv6’s original memory system, both of these pages would be pinned to the maximum virtual address.
+With the segmented design, the address space only comprises the range of</p>
+<div class="eq-scroll"><table id="Ex1" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="Ex1.m1" class="ltx_Math" display="block"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>;</mo><mrow><mrow><mi>M</mi><mo>⁢</mo><mi>E</mi><mo>⁢</mo><mi>M</mi><mo>⁢</mo><mi mathvariant="normal">_</mi><mo>⁢</mo><mi>S</mi><mo>⁢</mo><mi>T</mi><mo>⁢</mo><mi>A</mi><mo>⁢</mo><mi>R</mi><mo>⁢</mo><mi>T</mi></mrow><mo>+</mo><mrow><mrow><mrow><mi>A</mi><mo>⁢</mo><mi>S</mi><mo>⁢</mo><mi>I</mi><mo>⁢</mo><mi>D</mi></mrow><mo lspace="0.222em" rspace="0.222em">∗</mo><mi>M</mi></mrow><mo>⁢</mo><mi>A</mi><mo>⁢</mo><mi>X</mi><mo>⁢</mo><mi mathvariant="normal">_</mi><mo>⁢</mo><mi>A</mi><mo>⁢</mo><mi>S</mi><mo>⁢</mo><mi mathvariant="normal">_</mi><mo>⁢</mo><mi>S</mi><mo>⁢</mo><mi>I</mi><mo>⁢</mo><mi>Z</mi><mo>⁢</mo><mi>E</mi></mrow></mrow><mo stretchy="false">]</mo></mrow></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+</tr></tbody>
+</table></div>
+<p class="ltx_p">with <span class="ltx_text ltx_font_typewriter">MEM_START</span> being the start of the <span class="ltx_text ltx_font_typewriter">RAM</span>, <span class="ltx_text ltx_font_typewriter">ASID</span> being the <em class="ltx_emph ltx_font_italic">Address Space Identifier</em> of the process and <span class="ltx_text ltx_font_typewriter">MAX_AS_SIZE</span> being the maximum size of one address space.
+<span class="ltx_text ltx_font_typewriter">MAX_AS_SIZE</span> is determined by the size of available physical memory divided by the maximum
+number of processes that can simultaneously run.</p>
+</div>
+<div id="S6.SS1.SSS0.Px4.p3" class="ltx_para">
+<p class="ltx_p">The address space of a process would thus not be big enough to include the usual addresses for the
+trapframe and trampoline pages.
+To not change the memory layout of xv6 processes, a special rule is put into the mapping function
+to explicitly check for the usual addresses of trapframe and trampoline and then map them to appropriate physical addresses.
+The trampoline page can be the same for every process, but the trapframe needs to be unique per
+process and is thus pinned to the very top of the physical segment of each process <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib2" class="ltx_ref">6</a>]</cite>.</p>
+</div>
+</section>
+<section id="S6.SS1.SSS0.Px5" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Address Calculation</h4>
+
+<div id="S6.SS1.SSS0.Px5.p1" class="ltx_para">
+<p class="ltx_p">The calculation of physical addresses from virtual ones is very straightforward. All that is required is the ASID of the process and the offset into the address space.
+The ASID is saved in the process control block (PCB). But because accessing it may be expensive when frequent TLB misses occur, the ASID is encoded into the <span class="ltx_text ltx_font_typewriter">satp</span> register.
+<span class="ltx_text ltx_font_typewriter">satp</span> is normally used to provide the base address of the root page table to the memory management hardware, but since there is no page table to be used in the memory manager, the register is free to be used for additional context info in the exception handler.</p>
+</div>
+<div id="S6.SS1.SSS0.Px5.p2" class="ltx_para">
+<p class="ltx_p">Looking back at figure <a href="/bachelor-thesis/fundamentals/#fig:theory:sv39satp" class="ltx_ref"><span class="ltx_text ltx_ref_tag">2.10</span></a> shows that there is a ASID field in <span class="ltx_text ltx_font_typewriter">satp</span> anyways,
+so the <span class="ltx_text ltx_font_typewriter">PPN</span> field does not have to be touched.
+But the implementation may choose to use a different number of address spaces than there are supported by the <span class="ltx_text ltx_font_typewriter">ASID</span> field to allow more processes to be run at the same time.
+But with 16 bit, <math id="S6.SS1.SSS0.Px5.p2.m1" class="ltx_Math" display="inline"><mrow><msup><mn>2</mn><mn>16</mn></msup><mo>=</mo><mn>65536</mn></mrow></math> address spaces can be supported, which should be more than enough.</p>
+</div>
+<div id="S6.SS1.SSS0.Px5.p3" class="ltx_para">
+<p class="ltx_p">This optimization is based on the assumption that TLB misses (and thus calls to the exception handler) occur more frequently than context switches, which should be granted when processes use more than one page and have all their TLB entries flushed at context switch.
+So the access of the ASID is moved from the frequent TLB miss exception handler to the infrequent context switch.</p>
+</div>
+</section>
+</section>
+</section>
+</section>
+

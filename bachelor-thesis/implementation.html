@@ -1,0 +1,1140 @@
+---
+layout: thesis
+thesis: bachelor
+title: "5 Implementation – Bachelor’s thesis"
+heading: "5 Implementation"
+permalink: /bachelor-thesis/implementation/
+prev_page: {url: /bachelor-thesis/theory/, title: "4 Theory"}
+next_page: {url: /bachelor-thesis/evaluation/, title: "6 Evaluation"}
+sections:
+  - {id: "S1", title: "5.1 TLB miss exception and Exception Triggerer"}
+  - {id: "sect:tlbwrite", title: "5.2 Exception Handling and TLB Writing"}
+  - {id: "S3", title: "5.3 Software Page Table Walk for all Addresses"}
+  - {id: "S4", title: "5.4 Segmented Memory Design using Software-Defined TLB Filling"}
+  - {id: "S5", title: "5.5 Debugging"}
+---
+<section class="ltx_chapter">
+
+
+<div id="p1" class="ltx_para">
+<p class="ltx_p">This chapter summarizes the implementation of the <span class="ltx_text ltx_font_italic">softtlb</span> page-table-less VM system. softtlb is a term used secludedly in this paper and refers to the software handling of TLB misses via an exception handler.
+The order of the sections in this chapter reflects the implementation process of the softtlb design and a mapping function implemented on top of that design. It consists of the following steps:</p>
+<ol id="S0.I1" class="ltx_enumerate">
+<li id="S0.I1.i1" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">1.</span> 
+<div id="S0.I1.i1.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">TLB miss exception and Exception Triggerer</span> The first step is about
+the implementation of the TLB miss exception in the QEMU RISC-V emulator. On the xv6-side,
+a user-mode program is added to trigger a TLB miss exception from the shell.</p>
+</div>
+</li>
+<li id="S0.I1.i2" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">2.</span> 
+<div id="S0.I1.i2.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Exception Handling and TLB Writing</span> The second step is to implement the
+handling of the TLB miss exception by implementing a machine mode exception handler.
+The RISC-V emulation is extended by two new CSRs that facilitate writing TLB from the
+software-side of things.</p>
+</div>
+</li>
+<li id="S0.I1.i3" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">3.</span> 
+<div id="S0.I1.i3.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Software Page Table Walk for all Addresses</span> This step removes the restriction
+in the QEMU emulator to only throw exceptions for a specific address. In the exception handler,
+a page table walk is implemented to now create virtual to physical mappings for all addresses.</p>
+</div>
+</li>
+<li id="S0.I1.i4" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">4.</span> 
+<div id="S0.I1.i4.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Segmented Memory Design using Software-Defined TLB Filling</span> In this step, the xv6 VM system is completely
+replaced. The new design gets rid of the page table and only uses information present in
+registers to create virtual-to-physical mappings and to fill the tlb.</p>
+</div>
+</li>
+</ol>
+<p class="ltx_p">Each section elaborates on both the xv6 side and the QEMU side of the implementation.
+The final section describes debugging techniques that were used or can otherwise be useful for
+similar implementations. Note that most of the information taken from this section is derived from the source code of both xv6 <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib26" class="ltx_ref">23</a>]</cite>, the xv6 handbook <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib2" class="ltx_ref">6</a>]</cite> and the QEMU source code <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib30" class="ltx_ref">27</a>]</cite>.</p>
+</div>
+<figure id="impl:sequence" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/bachelor-thesis/figures/sequence.svg" alt="Figure 5.1" loading="lazy" style="width:432px"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 5.1: </span>Sequence of action in case of a TLB Hit and Miss</figcaption>
+</figure>
+<section id="S1" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">5.1 </span>TLB miss exception and Exception Triggerer </h2>
+
+<div id="S1.p1" class="ltx_para">
+<p class="ltx_p">There are two prerequisites the hardware needs to fulfill in order to do a software-managed TLB fill:
+to be a way to signal to the operating system that a TLB miss occurred and there needs to be some
+sort of instruction that can be used to write TLB entries.
+This step is about the former: Changing the QEMU RISC-V emulator to throw a newly defined <span class="ltx_text ltx_font_italic">
+TLB miss exception</span> whenever the TLB misses.
+Changing the whole system to start throwing a TLB miss exception on every virtual address would
+make it very hard to debug both first tries at implementing a handler for the exception and the
+exception throwing code in QEMU itself.
+And not only would the exception be thrown as soon as Virtual Memory is activated in
+<span class="ltx_text ltx_font_typewriter">xv6-riscv:kernel/main.c</span>, the exception would be thrown
+as soon as exceptions are activated and a memory access happens, because QEMU also uses the
+<span class="ltx_text ltx_font_typewriter">fill_tlb</span> routine to fill the TLB with direct
+virtual-to-physical mappings when no Virtual Memory is used. This speeds up the execution of
+the dynamically translated code, as it is able to directly
+lookup addresses in the TLB using a fast path <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib3" class="ltx_ref">1</a>]</cite>.
+For this step of the implementation, the QEMU memory system emulation must be changed to throw a
+TLB miss exception when a TLB lookup misses. To keep the system running as normal, this will
+be done for only one hardcoded address, that is usually not used by xv6.
+On the xv6 side, we need a user-level program, that accesses the specific address and thus prompts
+the emulated hardware to throw a TLB miss exception.</p>
+</div>
+<section id="S1.SS1" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.1.1 </span>Address Selection</h3>
+
+<div id="S1.SS1.p1" class="ltx_para">
+<p class="ltx_p">The choice for an address to be used for testing the TLB miss exception throwing is easy:
+As shown in Figure <a href="#impl:xv6layout" class="ltx_ref"><span class="ltx_text ltx_ref_tag">5.2</span></a>, the physical memory map of xv6 has an
+area of “Free memory” that is managed by the physical memory allocator. The memory allocator
+always gives out the next page starting from low to high addresses when a new page is requested
+by kernel routines. The address <span class="ltx_text ltx_font_typewriter">0x84fff000</span> was chosen as a testing address.
+Note that the physical memory allocator in <span class="ltx_text ltx_font_typewriter">kalloc.c</span> will actually reference this address(or
+any address in the range from <span class="ltx_text ltx_font_typewriter">0x80000000</span> to <span class="ltx_text ltx_font_typewriter">0x88000000</span>), when initializing
+the linked list used to keep track of the free pages <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib2" class="ltx_ref">6</a>]</cite>.</p>
+</div>
+<figure id="impl:xv6layout" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/bachelor-thesis/figures/xv6-layout.svg" alt="Figure 5.2" loading="lazy" style="width:669px"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 5.2: </span>The xv6 memory layout and how the kernel virtual address space is mapped on
+the physical address space. Taken from the xv6 book <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib2" class="ltx_ref">6</a>]</cite>.</figcaption>
+</figure>
+</section>
+<section id="S1.SS2" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.1.2 </span>TLB Miss Exception in QEMU</h3>
+
+<div id="S1.SS2.p1" class="ltx_para">
+<p class="ltx_p">To properly test the implementation, the <span class="ltx_text ltx_font_typewriter">tlb_fill</span> function was replaced to throw the
+TLB_MISS exception for
+one specified, page-aligned address and to continue normally for every other address.
+The implementation is outlined
+in isting <a href="#lst:specialCaseTLBfill" class="ltx_ref"><span class="ltx_text ltx_ref_tag">5.1</span></a>.</p>
+</div>
+<div id="S1.SS2.p2" class="ltx_para">
+<p class="ltx_p">To draw inspiration on how to implement a TLB miss exception in QEMU, you can look at how
+page fault exceptions are thrown.
+Whenever a page fault exception is triggered, the TLB is checked first to see if there is a mapping
+for the input virtual address <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib30" class="ltx_ref">27</a>]</cite>. Additionally, RISC-V cores provide the faulting
+address of the page fault exception in the <span class="ltx_text ltx_font_typewriter">mtval</span> register <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib4" class="ltx_ref">34</a>]</cite>.
+The faulting address will also be necessary for handling the TLB miss exception.</p>
+</div>
+<figure id="lst:specialCaseTLBfill" class="ltx_float ltx_lstlisting">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_float">Listing 5.1: </span>Alternative Implementation for the RISC-V tlb_fill function with a special case to
+start testing TLB miss Handler implementations.
+In line 11, a conditional branch is used to only trigger the exception when neither the
+Virtual Memory (as set in the <span class="ltx_text ltx_font_typewriter">satp</span> <span class="ltx_text ltx_font_typewriter">MODE</span> field) is bare nor the privilege
+mode is the machine mode.
+If the virtual address is the hardcoded one, a TLB miss exception is thrown, otherwise the
+original functions is called, which will perform a page table walk to find the mapping.</figcaption>
+<div class="ltx_listing ltx_lst_language_c ltx_lstlisting ltx_listing">
+
+<div id="lstnumberx1" class="ltx_listingline"><span class="ltx_text ltx_lst_identifier">bool</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">my_riscv_cpu_tlb_fill</span>(<span class="ltx_text ltx_lst_identifier">CPUState</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_identifier">cs</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">vaddr</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">address</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">size</span>,</div>
+<div id="lstnumberx2" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">MMUAccessType</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">access_type</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mmu_idx</span>,</div>
+<div id="lstnumberx3" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">bool</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">probe</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">uintptr_t</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">retaddr</span>)</div>
+<div id="lstnumberx4" class="ltx_listingline">{
+</div>
+<div id="lstnumberx5" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">RISCVCPU</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_identifier">cpu</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">RISCV_CPU</span>(<span class="ltx_text ltx_lst_identifier">cs</span>);</div>
+<div id="lstnumberx6" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">CPURISCVState</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_identifier">env</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span>&amp;<span class="ltx_text ltx_lst_identifier">cpu</span>-&gt;<span class="ltx_text ltx_lst_identifier">env</span>;</div>
+<div id="lstnumberx7" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mode</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mmuidx_priv</span>(<span class="ltx_text ltx_lst_identifier">mmu_idx</span>);</div>
+<div id="lstnumberx8" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">vm</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">get_field</span>(<span class="ltx_text ltx_lst_identifier">env</span>-&gt;<span class="ltx_text ltx_lst_identifier">satp</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">SATP64_MODE</span>);</div>
+<div id="lstnumberx9" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">bool</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">ret</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">false</span>;</div>
+<div id="lstnumberx10" class="ltx_listingline"></div>
+<div id="lstnumberx11" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">if</span>(!(<span class="ltx_text ltx_lst_identifier">vm</span><span class="ltx_text ltx_lst_space"> </span>==<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">VM_1_10_MBARE</span><span class="ltx_text ltx_lst_space"> </span>||<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mode</span><span class="ltx_text ltx_lst_space"> </span>==<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PRV_M</span>)<span class="ltx_text ltx_lst_space"> </span>&amp;&amp;</div>
+<div id="lstnumberx12" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_identifier">address</span><span class="ltx_text ltx_lst_space"> </span>==<span class="ltx_text ltx_lst_space"> </span>(<span class="ltx_text ltx_lst_identifier">uint64_t</span>)0<span class="ltx_text ltx_lst_identifier">x84fff000</span>)<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx13" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">ret</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">riscv_cpu_tlb_miss_exception</span>(<span class="ltx_text ltx_lst_identifier">cs</span>,<span class="ltx_text ltx_lst_identifier">address</span>,<span class="ltx_text ltx_lst_identifier">size</span>,<span class="ltx_text ltx_lst_identifier">access_type</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mmu_idx</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">probe</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">retaddr</span>);</div>
+<div id="lstnumberx14" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>}<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">else</span><span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx15" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">ret</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_identifier">riscv_cpu_tlb_fill</span>(<span class="ltx_text ltx_lst_identifier">cs</span>,<span class="ltx_text ltx_lst_identifier">address</span>,<span class="ltx_text ltx_lst_identifier">size</span>,<span class="ltx_text ltx_lst_identifier">access_type</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mmu_idx</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">probe</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">retaddr</span>);</div>
+<div id="lstnumberx16" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>}</div>
+<div id="lstnumberx17" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">return</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">ret</span>;</div>
+<div id="lstnumberx18" class="ltx_listingline">}
+</div>
+</div>
+</figure>
+<section id="S1.SS2.SSS0.Px1" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">New Exception</h4>
+
+<div id="S1.SS2.SSS0.Px1.p1" class="ltx_para">
+<p class="ltx_p">Adding a new exception to the QEMU emulator requires changes at a number of places. Below
+the relevant code locations in the QEMU source <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib30" class="ltx_ref">27</a>]</cite>.
+This may be completely different for other targets, as the exception code is mostly target specific and
+this implementation only looked at the RISC-V target.</p>
+<ul id="S1.I1" class="ltx_itemize">
+<li id="S1.I1.i1" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S1.I1.i1.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_typewriter">target/riscv/cpu_bits.h</span> contains all CPU-definitions specific to the RISC-V target.
+There is also an enum called <span class="ltx_text ltx_font_typewriter">RISCVException</span> which contains the number-codes for all RISC-V exceptions.
+In order to choose an appropriate number for a new exception, one should consult the Privileged Architecture Specification <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib4" class="ltx_ref">34</a>]</cite>.
+There are specific exception code ranges that are designated for custom use. E.g. the codes 24–32 and 48–63.</p>
+</div>
+</li>
+<li id="S1.I1.i2" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S1.I1.i2.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_typewriter">target/riscv/cpu_helper.c riscv_cpu_do_interrupt</span> is the target-specific function
+for triggering interrupts. Here it is sufficient to add the new exception enum item to the switch case, when
+the new exception is similar in behavior to existing exceptions.
+Here the new exception is simply supposed to jump into an exception handler in the kernel. A lot of exceptions
+like page faults share that behavior.</p>
+</div>
+</li>
+<li id="S1.I1.i3" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S1.I1.i3.p1" class="ltx_para">
+<p class="ltx_p">Finally, if the exception should be delegatable to supervisor mode or user mode, the n-th bit,
+with n being the exception code, needs to be set in the <span class="ltx_text ltx_font_typewriter">DELEGABLE_EXCPS</span> definition in <span class="ltx_text ltx_font_typewriter">target/riscv/csr.c</span>.
+This enables the kernel to delegate the exception to another privilege level by setting the appropriate
+bit in the <span class="ltx_text ltx_font_typewriter">medeleg</span> and <span class="ltx_text ltx_font_typewriter">sedeleg</span> CSRs.</p>
+</div>
+</li>
+</ul>
+</div>
+<div id="S1.SS2.SSS0.Px1.p2" class="ltx_para">
+<p class="ltx_p">The code shown in Listing <a href="#lst:specialCaseTLBfill" class="ltx_ref"><span class="ltx_text ltx_ref_tag">5.1</span></a> will finally trigger the function shown in
+Listing <a href="#lst:exceptionThrow" class="ltx_ref"><span class="ltx_text ltx_ref_tag">5.2</span></a>. After executing this function, QEMU will trigger a TLB miss exception as soon
+as it gets back to the main execution loop <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib30" class="ltx_ref">27</a>]</cite>.</p>
+</div>
+<figure id="lst:exceptionThrow" class="ltx_float ltx_lstlisting">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_float">Listing 5.2: </span>Setup-Code for raising a TLB Exception. The <span class="ltx_text ltx_font_typewriter">cs-&gt;exception_index</span> variable needs
+to be set to the custom <span class="ltx_text ltx_font_typewriter">TLB Exception</span> enum value. The <span class="ltx_text ltx_font_typewriter">env-&gt;badaddr</span> variable
+will end up in the <span class="ltx_text ltx_font_typewriter">mtval</span> register. The address will be page-aligned first, by zeroing out the
+lowest 12 bits. This is used to encode the <span class="ltx_text ltx_font_typewriter">mmu_idx</span> into the faulting address. Why this is
+necessary is explained in Section <a href="#sect:tlbwrite" class="ltx_ref"><span class="ltx_text ltx_ref_tag">5.2</span></a></figcaption>
+<div class="ltx_listing ltx_lst_language_c ltx_lstlisting ltx_listing">
+
+<div id="lstnumberx19" class="ltx_listingline"></div>
+<div id="lstnumberx20" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">static</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">void</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">raise_tlb_exception</span>(<span class="ltx_text ltx_lst_identifier">CPURISCVState</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_identifier">env</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">target_ulong</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">address</span>,</div>
+<div id="lstnumberx21" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_identifier">MMUAccessType</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">access_type</span>,</div>
+<div id="lstnumberx22" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_identifier">bool</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">pmp_violation</span>,</div>
+<div id="lstnumberx23" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_identifier">bool</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">first_stage</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">bool</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">two_stage</span>,</div>
+<div id="lstnumberx24" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_identifier">bool</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">two_stage_indirect</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">uint8_t</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mmu_idx</span>)<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx25" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">CPUState</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_identifier">cs</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">env_cpu</span>(<span class="ltx_text ltx_lst_identifier">env</span>);</div>
+<div id="lstnumberx26" class="ltx_listingline"></div>
+<div id="lstnumberx27" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">cs</span>-&gt;<span class="ltx_text ltx_lst_identifier">exception_index</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">RISCV_EXCP_TLB_MISS</span>;</div>
+<div id="lstnumberx28" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">env</span>-&gt;<span class="ltx_text ltx_lst_identifier">badaddr</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span>(<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">address</span><span class="ltx_text ltx_lst_space"> </span>&amp;<span class="ltx_text ltx_lst_space"> </span>~(<span class="ltx_text ltx_lst_space"> </span>(1<span class="ltx_text ltx_lst_space"> </span>&lt;&lt;<span class="ltx_text ltx_lst_space"> </span>12)<span class="ltx_text ltx_lst_space"> </span>-<span class="ltx_text ltx_lst_space"> </span>1))<span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mmu_idx</span>;</div>
+<div id="lstnumberx29" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">env</span>-&gt;<span class="ltx_text ltx_lst_identifier">two_stage_lookup</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">two_stage</span>;</div>
+<div id="lstnumberx30" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">env</span>-&gt;<span class="ltx_text ltx_lst_identifier">two_stage_indirect_lookup</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">two_stage_indirect</span>;</div>
+<div id="lstnumberx31" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>}</div>
+</div>
+</figure>
+</section>
+</section>
+<section id="S1.SS3" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.1.3 </span>Exception Triggerer</h3>
+
+<div id="S1.SS3.p1" class="ltx_para">
+<p class="ltx_p">To properly test the changes introduced to the QEMU emulator, there needs to be some way to
+trigger a TLB exception.
+By implementing this as a user-level program, the exception can be triggered using the xv6 shell.</p>
+</div>
+<section id="S1.SS3.SSS0.Px1" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">New User Program</h4>
+
+<div id="S1.SS3.SSS0.Px1.p1" class="ltx_para">
+<p class="ltx_p">Adding a new user-level Program to xv6 only needs you to add a new <span class="ltx_text ltx_font_typewriter">.c</span> file to the user subfolder
+and to add the name of the generated binary ( name of <span class="ltx_text ltx_font_typewriter">.c</span> file prefixed with a <span class="ltx_text ltx_font_typewriter">_</span>)
+to the list of user binaries in the makefile.
+The new <span class="ltx_text ltx_font_typewriter">.c</span> file only needs a <span class="ltx_text ltx_font_typewriter">main</span> function and should also include the <span class="ltx_text ltx_font_typewriter">user.h</span>
+file to gain access to some preimplemented function and system call wrappers <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib26" class="ltx_ref">23</a>]</cite>.</p>
+</div>
+<div id="S1.SS3.SSS0.Px1.p2" class="ltx_para">
+<p class="ltx_p">The final exception triggerer may look something like this:</p>
+</div>
+<figure id="impl:excptTrigger" class="ltx_float ltx_lstlisting">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_float">Listing 5.3: </span><span class="ltx_text ltx_font_bold">Exception Triggerer</span> Trying to
+load from a hardcoded address prompts the emulated hardware to trigger a TLB miss exception.</figcaption>
+<div class="ltx_listing ltx_lst_language_c ltx_lstlisting ltx_listing">
+
+<div id="lstnumberx32" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_directive ltx_lst_keyword ltx_font_bold">#include</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_string">”kernel/types.h”</span></div>
+<div id="lstnumberx33" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_directive ltx_lst_keyword ltx_font_bold">#include</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_string">”user/user.h”</span></div>
+<div id="lstnumberx34" class="ltx_listingline"></div>
+<div id="lstnumberx35" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">void</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">do_tlb_exc</span>(<span class="ltx_text ltx_lst_keyword ltx_font_bold">void</span>)<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx36" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">__asm__</span>(<span class="ltx_text ltx_lst_string">”li<span class="ltx_text ltx_lst_space"> </span>s2,<span class="ltx_text ltx_lst_space"> </span>0x84fff000\n\t<span class="ltx_text ltx_lst_space"> </span>\</span></div>
+<div id="lstnumberx37" class="ltx_listingline"><span class="ltx_text ltx_lst_space">                </span>lw<span class="ltx_text ltx_lst_space"> </span>s4,<span class="ltx_text ltx_lst_space"> </span>0(s2)\n\t”);</div>
+<div id="lstnumberx38" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">register</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_identifier">foo</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">asm</span><span class="ltx_text ltx_lst_space"> </span>(<span class="ltx_text ltx_lst_string">”s4”</span>);</div>
+<div id="lstnumberx39" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">printf</span>(<span class="ltx_text ltx_lst_string">”%x\n”</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">foo</span>);</div>
+<div id="lstnumberx40" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">return</span>;</div>
+<div id="lstnumberx41" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>}</div>
+<div id="lstnumberx42" class="ltx_listingline"></div>
+<div id="lstnumberx43" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">main</span>(<span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">argc</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">char</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_identifier">argv</span>[])<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx44" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">do_tlb_exc</span>();</div>
+<div id="lstnumberx45" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_comment ltx_font_italic">//exit(0);</span></div>
+<div id="lstnumberx46" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>}</div>
+</div>
+</figure>
+<div id="S1.SS3.SSS0.Px1.p3" class="ltx_para">
+<p class="ltx_p">The program first loads the hardcoded address into a register and then tries to load a word from this address.
+If the implementation of the <span class="ltx_text ltx_font_typewriter">TLB miss exception</span> was done correctly, the process will trap to the kernel
+and the kernel will print out an error message, as it does for all exceptions that either have unknown exception
+numbers or do not have an exception handler implemented <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib2" class="ltx_ref">6</a>]</cite>.
+If the exception was not properly implemented, the kernel would report a load page fault exception.</p>
+</div>
+</section>
+</section>
+</section>
+<section id="sect:tlbwrite" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">5.2 </span>Exception Handling and TLB Writing</h2>
+
+<div id="S2.p1" class="ltx_para">
+<p class="ltx_p">Now that the new <span class="ltx_text ltx_font_italic">TLB miss exception</span> can be triggered by a user-level program, there needs
+to be an exception handler in the kernel that will create virtual-physical mappings and add them to the
+TLB.
+This section will first go into a general description on how to add new CSRs to the RISC-V QEMU emulation and
+will then elaborate on the specific implementation for the TLB CSRs.
+The section ends with the implementation of the exception handler.</p>
+</div>
+<section id="S2.SS1" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.2.1 </span>Adding CSRs to RISC-V/QEMU</h3>
+
+<div id="S2.SS1.p1" class="ltx_para">
+<p class="ltx_p">The following code locations are relevant for CSRs in the RISC-V/QEMU emulation source code <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib30" class="ltx_ref">27</a>]</cite>:</p>
+<ul id="S2.I1" class="ltx_itemize">
+<li id="S2.I1.i1" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S2.I1.i1.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_typewriter">disas/riscv.c</span> Contains a big switch case with all the CSR number to CSR name mappings.
+Name and number of new CSRs need to be added there.</p>
+</div>
+</li>
+<li id="S2.I1.i2" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S2.I1.i2.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_typewriter">target/riscv/cpu_bits.h</span> contains definitions for all CSR numbers.
+While it is not strictly necessary to add another definition for new CSRs here, readability and maintainability
+of the code increases if a more descriptive definition name is used instead of a magic constant.</p>
+</div>
+</li>
+<li id="S2.I1.i3" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S2.I1.i3.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_typewriter">target/riscv/cpu_cfg.h</span> contains a structure called <span class="ltx_text ltx_font_typewriter">RISCVCPUConfig</span>. Every emulated RISC-V hart
+has this structure to expose all the extensions that the hart supports.
+The structure has a boolean flag for every extension that is currently supported by the emulator.
+New extensions should get their own flag in this struct.
+Similar entries also need to be added to the <span class="ltx_text ltx_font_typewriter">isa_edata_arr</span> and <span class="ltx_text ltx_font_typewriter">riscv_cpu_extensions</span> arrays in <span class="ltx_text ltx_font_typewriter">target/riscv/cpu.c</span>.</p>
+</div>
+</li>
+<li id="S2.I1.i4" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S2.I1.i4.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_typewriter">target/riscv/csr.c</span> contains the implementation for all CSRs. The <span class="ltx_text ltx_font_typewriter">riscv_csr_operations csr_ops[]</span>
+array is essential for adding callback functions to CSR numbers.
+For every new CSR, a struct of the type <span class="ltx_text ltx_font_typewriter">riscv_csr_operations</span> must be added to that array using the
+CSR number as an index. This struct is comprised of multiple function pointers, which deal with</p>
+<ul id="S2.I1.i4.I1" class="ltx_itemize">
+<li id="S2.I1.i4.I1.i1" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item"><span class="ltx_text ltx_font_bold">–</span></span> 
+<div id="S2.I1.i4.I1.i1.p1" class="ltx_para">
+<p class="ltx_p">Checking if the hart implements the CSR</p>
+</div>
+</li>
+<li id="S2.I1.i4.I1.i2" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item"><span class="ltx_text ltx_font_bold">–</span></span> 
+<div id="S2.I1.i4.I1.i2.p1" class="ltx_para">
+<p class="ltx_p">Reading from the CSR</p>
+</div>
+</li>
+<li id="S2.I1.i4.I1.i3" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item"><span class="ltx_text ltx_font_bold">–</span></span> 
+<div id="S2.I1.i4.I1.i3.p1" class="ltx_para">
+<p class="ltx_p">Writing to the CSR</p>
+</div>
+</li>
+<li id="S2.I1.i4.I1.i4" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item"><span class="ltx_text ltx_font_bold">–</span></span> 
+<div id="S2.I1.i4.I1.i4.p1" class="ltx_para">
+<p class="ltx_p">Combined read/write</p>
+</div>
+</li>
+<li id="S2.I1.i4.I1.i5" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item"><span class="ltx_text ltx_font_bold">–</span></span> 
+<div id="S2.I1.i4.I1.i5.p1" class="ltx_para">
+<p class="ltx_p">128 bit read/writes</p>
+</div>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div id="S2.SS1.p2" class="ltx_para">
+<p class="ltx_p">As previously mentioned, the CSRs have some index ranges for new, custom CSRs. For the implementation
+of TLB write CSRs, the indexes <span class="ltx_text ltx_font_typewriter">0xBEE</span> and <span class="ltx_text ltx_font_typewriter">BFF</span> have been selected.
+Using these constants and the steps above, two new instructions can be realized.</p>
+</div>
+</section>
+<section id="S2.SS2" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.2.2 </span>CSR Callback Implementation</h3>
+
+<div id="S2.SS2.p1" class="ltx_para">
+<p class="ltx_p">Apart from the steps above to add new CSRs to the emulator, the
+main logic of the implementation is in the callbacks referenced in <span class="ltx_text ltx_font_typewriter">target/riscv/csr.c</span>.
+The implementation of these callbacks is strongly dependent on the structure of the data that is written to
+the CSRs. Fundamentally, these callbacks act as a bridge between the exposed ISA and the implementation of
+that instruction set in software.
+As previously mentioned, two new CSRs will be needed to implement the TLB-writing.
+The write-callback implementations look like this:</p>
+</div>
+<figure id="lst:tlbh" class="ltx_float ltx_lstlisting">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_float">Listing 5.4: </span><span class="ltx_text ltx_font_bold">Implementation of the tlbh Write Function</span></figcaption>
+<div class="ltx_listing ltx_lst_language_c ltx_lstlisting ltx_listing">
+
+<div id="lstnumberx47" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">static</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">RISCVException</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">write_tlbh</span>(<span class="ltx_text ltx_lst_identifier">CPURISCVState</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_identifier">env</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">csrno</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">target_ulong</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">new_val</span>)</div>
+<div id="lstnumberx48" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>{</div>
+<div id="lstnumberx49" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">env</span>-&gt;<span class="ltx_text ltx_lst_identifier">tlbh</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">new_val</span>;</div>
+<div id="lstnumberx50" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">return</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">RISCV_EXCP_NONE</span>;</div>
+<div id="lstnumberx51" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>}</div>
+</div>
+</figure>
+<div id="S2.SS2.p2" class="ltx_para">
+<p class="ltx_p">The implementation of the <span class="ltx_text ltx_font_typewriter">tlbh</span> CSR write does nothing more than storing the value
+that is written to it in the environment of the CPU (which is essentially the register-state).
+This is because the theory specifies that the TLB entry will only
+be written to the TLB when the write to the <span class="ltx_text ltx_font_typewriter">tlbl</span> CSR has succeeded.</p>
+</div>
+<figure id="lst:tlbl" class="ltx_float ltx_lstlisting">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_float">Listing 5.5: </span><span class="ltx_text ltx_font_bold">Implementation of tlbl write function</span></figcaption>
+<div class="ltx_listing ltx_lst_language_c ltx_lstlisting ltx_listing">
+
+<div id="lstnumberx52" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">static</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">RISCVException</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">write_tlbl</span>(<span class="ltx_text ltx_lst_identifier">CPURISCVState</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_identifier">env</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">csrno</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">target_ulong</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">pte</span>)</div>
+<div id="lstnumberx53" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>{</div>
+<div id="lstnumberx54" class="ltx_listingline"></div>
+<div id="lstnumberx55" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">target_ulong</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">tlb_size</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">TARGET_PAGE_SIZE</span>;</div>
+<div id="lstnumberx56" class="ltx_listingline"></div>
+<div id="lstnumberx57" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">CPUState</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_identifier">cpu</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">env_cpu</span>(<span class="ltx_text ltx_lst_identifier">env</span>);</div>
+<div id="lstnumberx58" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">vaddr</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">addr</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">env</span>-&gt;<span class="ltx_text ltx_lst_identifier">tlbh</span>;</div>
+<div id="lstnumberx59" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">hwaddr</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">paddr</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span>((<span class="ltx_text ltx_lst_identifier">pte</span><span class="ltx_text ltx_lst_space"> </span>&amp;<span class="ltx_text ltx_lst_space"> </span>~(<span class="ltx_text ltx_lst_identifier">PTE_RESERVED</span>))<span class="ltx_text ltx_lst_space"> </span>&gt;&gt;<span class="ltx_text ltx_lst_space"> </span>10)<span class="ltx_text ltx_lst_space"> </span>&lt;&lt;<span class="ltx_text ltx_lst_space"> </span>12;</div>
+<div id="lstnumberx60" class="ltx_listingline"></div>
+<div id="lstnumberx61" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mmu_idx</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">addr</span><span class="ltx_text ltx_lst_space"> </span>&amp;<span class="ltx_text ltx_lst_space"> </span>(<span class="ltx_text ltx_lst_identifier">tlb_size</span><span class="ltx_text ltx_lst_space"> </span>-<span class="ltx_text ltx_lst_space"> </span>1);</div>
+<div id="lstnumberx62" class="ltx_listingline"></div>
+<div id="lstnumberx63" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">prot</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">pte</span><span class="ltx_text ltx_lst_space"> </span>&amp;<span class="ltx_text ltx_lst_space"> </span>(<span class="ltx_text ltx_lst_identifier">PTE_R</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PTE_W</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PTE_X</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PTE_V</span><span class="ltx_text ltx_lst_space"> </span>);</div>
+<div id="lstnumberx64" class="ltx_listingline"></div>
+<div id="lstnumberx65" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">addr</span><span class="ltx_text ltx_lst_space"> </span>&amp;=<span class="ltx_text ltx_lst_space"> </span>~(<span class="ltx_text ltx_lst_identifier">tlb_size</span><span class="ltx_text ltx_lst_space"> </span>-<span class="ltx_text ltx_lst_space"> </span>1);</div>
+<div id="lstnumberx66" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">paddr</span><span class="ltx_text ltx_lst_space"> </span>&amp;=<span class="ltx_text ltx_lst_space"> </span>~(<span class="ltx_text ltx_lst_identifier">tlb_size</span><span class="ltx_text ltx_lst_space"> </span>-<span class="ltx_text ltx_lst_space"> </span>1);</div>
+<div id="lstnumberx67" class="ltx_listingline"></div>
+<div id="lstnumberx68" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">tlb_set_page</span>(<span class="ltx_text ltx_lst_identifier">cpu</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">addr</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">paddr</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">prot</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mmu_idx</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">tlb_size</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">false</span>);</div>
+<div id="lstnumberx69" class="ltx_listingline"></div>
+<div id="lstnumberx70" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">env</span>-&gt;<span class="ltx_text ltx_lst_identifier">tlbh</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span>0;</div>
+<div id="lstnumberx71" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">env</span>-&gt;<span class="ltx_text ltx_lst_identifier">tlbl</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span>0;</div>
+<div id="lstnumberx72" class="ltx_listingline"></div>
+<div id="lstnumberx73" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">return</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">RISCV_EXCP_NONE</span>;</div>
+<div id="lstnumberx74" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>}</div>
+</div>
+</figure>
+<div id="S2.SS2.p3" class="ltx_para">
+<p class="ltx_p">The value written to the <span class="ltx_text ltx_font_typewriter">tlbl</span> CSR adheres to the same format as the RISC-V Sv39 PTEs (As shown in section <a href="/bachelor-thesis/fundamentals/#fund:sv39" class="ltx_ref"><span class="ltx_text ltx_ref_tag">2.5.1</span></a>).</p>
+</div>
+<div id="S2.SS2.p4" class="ltx_para">
+<p class="ltx_p">To get the page-aligned physical address and to get rid of the access bits stored in the lower 10 bits,
+the value will first be right shifted by ten and then left shifted by 12 bits.
+The topmost bits are specified to be all zero, as explained in the fundamentals chapter <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib4" class="ltx_ref">34</a>]</cite>.</p>
+</div>
+<div id="S2.SS2.p5" class="ltx_para">
+<p class="ltx_p">Figure <a href="#lst:tlbl" class="ltx_ref"><span class="ltx_text ltx_ref_tag">5.5</span></a> depicts the implementation of the <span class="ltx_text ltx_font_typewriter">tlbl</span> write functions.
+In line 10, the <span class="ltx_text ltx_font_typewriter">mmu_idx</span> is extracted from the lowest 11 bits of the virtual address. This is
+necessary, because QEMU uses up to 16 different MMU modes with dedicated TLBs <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib30" class="ltx_ref">27</a>]</cite>.
+Whenever QEMU performs a TLB lookup, it does so in a specific MMU mode. This MMU mode is clear when
+a TLB entry is retrieved, it is however not clear when a TLB entry is written.
+To still fill the correct TLB, the <span class="ltx_text ltx_font_typewriter">mmu_idx</span> is transferred to the exception handler as part
+of the faulting address in <span class="ltx_text ltx_font_typewriter">mtval</span> and then back to the emulator via the TLB write CSRs.</p>
+</div>
+<div id="S2.SS2.p6" class="ltx_para">
+<p class="ltx_p">The following lines deal with extracting the protection bits from the PTE and with page-aligning
+the virtual and physical addresses. Finally, a preexisting QEMU function is invoked to add
+a new entry to the emulated TLB and the CSR values are cleared.
+The return value <span class="ltx_text ltx_font_typewriter">RISCV_EXCP_NONE</span> indicates that nothing out of the ordinary happened.</p>
+</div>
+<div id="S2.SS2.p7" class="ltx_para">
+<p class="ltx_p">This is all that needs to be done to add CSRs for TLB filling to the QEMU RISC-V emulator.</p>
+</div>
+</section>
+<section id="S2.SS3" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.2.3 </span>TLB miss exception Handler</h3>
+
+<div id="S2.SS3.p1" class="ltx_para">
+<p class="ltx_p">With capabilities to write TLB entries in place, an effective exception handler can be implemented.</p>
+</div>
+<section id="S2.SS3.SSS0.Px1" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">xv6 Machine-Mode Trap Handler</h4>
+
+<div id="S2.SS3.SSS0.Px1.p1" class="ltx_para">
+<p class="ltx_p">The xv6 machine-mode trap handler only deals
+with the timer interrupt. All other interrupts and exceptions are delegated to the supervisor
+mode. This allows the trap handler to be very small and very specific to the timer interrupt <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib2" class="ltx_ref">6</a>]</cite>.
+It thus only needs to store two registers to memory to make enough room in the register file
+to reset the timer and invoke the scheduler.
+Adding another trap to be handled adds more complexity, as the trap number needs to be checked
+and the code needs to branch to the right routines.</p>
+</div>
+<div id="S2.SS3.SSS0.Px1.p2" class="ltx_para">
+<p class="ltx_p">But it can also be completely avoided to touch the timer code at all. xv6 uses the trap vectoring
+mechanism in <span class="ltx_text ltx_font_italic">direct</span> mode. In direct mode, all traps jump to the same address.
+Using the <span class="ltx_text ltx_font_italic">vectored</span> mode makes all <span class="ltx_text ltx_font_italic">exceptions</span> jump to the address set
+in the <span class="ltx_text ltx_font_typewriter">mtvec BASE</span> field but all <span class="ltx_text ltx_font_italic">interrupts</span> set the program counter
+to <span class="ltx_text ltx_font_typewriter">BASE</span> plus four times the interrupt cause <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib4" class="ltx_ref">34</a>]</cite>.</p>
+</div>
+<div id="S2.SS3.SSS0.Px1.p3" class="ltx_para">
+<p class="ltx_p">So to add machine mode exception handlers with as little disruption to the existing code as possible only
+requires changing the trap vectoring mode to <span class="ltx_text ltx_font_typewriter">vectored</span> mode and moving the timer interrupt code
+to the correct offset.</p>
+</div>
+<figure id="LST6" class="ltx_float ltx_lstlisting">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_float">Listing 5.6: </span><span class="ltx_text ltx_font_bold">Changes to the mtvec write</span></figcaption>
+<div class="ltx_listing ltx_lst_language_diff ltx_lstlisting ltx_listing">
+
+<div id="lstnumberx75" class="ltx_listingline removed">-<span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">w_mtvec</span>((<span class="ltx_text ltx_lst_identifier">uint64</span>)<span class="ltx_text ltx_lst_identifier">timervec</span>);</div>
+<div id="lstnumberx76" class="ltx_listingline added">+<span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">w_mtvec</span>((<span class="ltx_text ltx_lst_identifier">uint64</span>)<span class="ltx_text ltx_lst_identifier">mtvec_vector_table</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span>0<span class="ltx_text ltx_lst_identifier">x1</span>);</div>
+</div>
+</figure>
+<div id="S2.SS3.SSS0.Px1.p4" class="ltx_para">
+<p class="ltx_p">The modifications to change the mode are trivial. Only the one bit indicating the <span class="ltx_text ltx_font_typewriter">vectored</span> mode
+needs to be set.
+Placing the timer vector at the correct offset from the default trap handler vector can be achieved by
+filling the space between the base address and the timer vector with no-operations. The same could be
+achieved with linker directives.
+The interrupt number for the timer interrupt is <span class="ltx_text ltx_font_typewriter">0x7</span>, this puts the timer interrupt vector
+at a positive <span class="ltx_text ltx_font_typewriter">0x1c</span> offset from the base address.</p>
+</div>
+<figure id="lst:defaultTrapHandler" class="ltx_float ltx_lstlisting">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_float">Listing 5.7: </span>Vectored Trap Handler Routine</figcaption>
+<div class="ltx_listing ltx_lst_language_Assembler_RISC-V ltx_lstlisting ltx_listing">
+
+<div id="lstnumberx77" class="ltx_listingline"><span class="ltx_text ltx_lst_identifier">mtvec_vector_table</span>:</div>
+<div id="lstnumberx78" class="ltx_listingline"><span class="ltx_text ltx_lst_identifier">IRQ_0</span>:</div>
+<div id="lstnumberx79" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">j</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">default_exception_handler</span></div>
+<div id="lstnumberx80" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">nop</span></div>
+<div id="lstnumberx81" class="ltx_listingline"><span class="ltx_text ltx_lst_identifier">IRQ_1</span>:</div>
+<div id="lstnumberx82" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">j</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">default_vector_handler</span></div>
+<div id="lstnumberx83" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">nop</span></div>
+<div id="lstnumberx84" class="ltx_listingline"><span class="ltx_text ltx_lst_identifier">IRQ_2</span>:</div>
+<div id="lstnumberx85" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">j</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">default_vector_handler</span></div>
+<div id="lstnumberx86" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">nop</span></div>
+<div id="lstnumberx87" class="ltx_listingline"><span class="ltx_text ltx_lst_identifier">IRQ_3</span>:</div>
+<div id="lstnumberx88" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">j</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">default_vector_handler</span></div>
+<div id="lstnumberx89" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">nop</span></div>
+<div id="lstnumberx90" class="ltx_listingline"><span class="ltx_text ltx_lst_identifier">IRQ_4</span>:</div>
+<div id="lstnumberx91" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">j</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">default_vector_handler</span></div>
+<div id="lstnumberx92" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">nop</span></div>
+<div id="lstnumberx93" class="ltx_listingline"><span class="ltx_text ltx_lst_identifier">IRQ_5</span>:</div>
+<div id="lstnumberx94" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">j</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">default_vector_handler</span></div>
+<div id="lstnumberx95" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">nop</span></div>
+<div id="lstnumberx96" class="ltx_listingline"><span class="ltx_text ltx_lst_identifier">IRQ_6</span>:</div>
+<div id="lstnumberx97" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">j</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">default_vector_handler</span></div>
+<div id="lstnumberx98" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">nop</span></div>
+<div id="lstnumberx99" class="ltx_listingline"><span class="ltx_text ltx_lst_identifier">IRQ_7</span>:<span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_comment ltx_font_italic">#<span class="ltx_text ltx_lst_space"> </span>timer<span class="ltx_text ltx_lst_space"> </span>handler</span></div>
+<div id="lstnumberx100" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">j</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">timervec</span></div>
+</div>
+</figure>
+<div id="S2.SS3.SSS0.Px1.p5" class="ltx_para">
+<p class="ltx_p">RISC-V provides 4 bytes for every interrupt request (IRQ) and the default trap handler. This is not enough
+to implement proper trap handling, so these 4 bytes are typically spent jumping to a more elaborate trap
+handling routine.</p>
+</div>
+<div id="S2.SS3.SSS0.Px1.p6" class="ltx_para">
+<p class="ltx_p">Now any machine-mode exception (that is not delegated to a lower-privilege mode) sets the program counter
+to the address of the <span class="ltx_text ltx_font_typewriter">mtvec_vector_table</span> label. The next jump brings the execution into
+the default exception handler.
+The timer interrupt will jump directly to the <span class="ltx_text ltx_font_typewriter">IRQ_7</span> label.</p>
+</div>
+</section>
+<section id="S2.SS3.SSS0.Px2" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Store/Load Sandwich</h4>
+
+<div id="S2.SS3.SSS0.Px2.p1" class="ltx_para">
+<p class="ltx_p">The idea behind the <span class="ltx_text ltx_font_italic">softtlb</span> design is to not use as many of the five
+memory references modern architectures need for a page table walk <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib31" class="ltx_ref">16</a>]</cite>. But
+for a first proof of concept, it is helpful not to have to think about which registers to use and not to optimize
+away all unnecessary memory references before the design even works.
+Therefore the first thing the default exception handler will do is to store the current state of the register
+file.
+This is essential so that, once returned to the context that triggered the TLB miss, execution can continue
+as if nothing happened.
+After storing the state and running the exception handler, the state must be reloaded into the registers.</p>
+</div>
+<figure id="lst:defaultTrapHandler" class="ltx_float ltx_lstlisting">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_float">Listing 5.8: </span>Store/Load Sandwich</figcaption>
+<div class="ltx_listing ltx_lst_language_Assembler_RISC-V ltx_lstlisting ltx_listing">
+
+<div id="lstnumberx101" class="ltx_listingline"><span class="ltx_text ltx_lst_identifier">default_exception_handler</span>:</div>
+<div id="lstnumberx102" class="ltx_listingline"></div>
+<div id="lstnumberx103" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">csrrw</span><span class="ltx_text ltx_lst_space"> </span>a0,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mscratch</span>,<span class="ltx_text ltx_lst_space"> </span>a0</div>
+<div id="lstnumberx104" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">sd</span><span class="ltx_text ltx_lst_space"> </span>sp,<span class="ltx_text ltx_lst_space"> </span>40(a0)</div>
+<div id="lstnumberx105" class="ltx_listingline"></div>
+<div id="lstnumberx106" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">ld</span><span class="ltx_text ltx_lst_space"> </span>sp,<span class="ltx_text ltx_lst_space"> </span>48(a0)</div>
+<div id="lstnumberx107" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">csrrw</span><span class="ltx_text ltx_lst_space"> </span>a0,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mscratch</span>,<span class="ltx_text ltx_lst_space"> </span>a0</div>
+<div id="lstnumberx108" class="ltx_listingline"></div>
+<div id="lstnumberx109" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_comment ltx_font_italic">#<span class="ltx_text ltx_lst_space"> </span>make<span class="ltx_text ltx_lst_space"> </span>room<span class="ltx_text ltx_lst_space"> </span>to<span class="ltx_text ltx_lst_space"> </span>save<span class="ltx_text ltx_lst_space"> </span>registers.</span></div>
+<div id="lstnumberx110" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">addi</span><span class="ltx_text ltx_lst_space"> </span>sp,<span class="ltx_text ltx_lst_space"> </span>sp,<span class="ltx_text ltx_lst_space"> </span>-256</div>
+<div id="lstnumberx111" class="ltx_listingline"></div>
+<div id="lstnumberx112" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_comment ltx_font_italic">#<span class="ltx_text ltx_lst_space"> </span>save<span class="ltx_text ltx_lst_space"> </span>the<span class="ltx_text ltx_lst_space"> </span>registers<span class="ltx_text ltx_lst_space"> </span>to<span class="ltx_text ltx_lst_space"> </span>the<span class="ltx_text ltx_lst_space"> </span>hart<span class="ltx_text ltx_lst_space"> </span>stack</span></div>
+<div id="lstnumberx113" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">sd</span><span class="ltx_text ltx_lst_space"> </span>ra,<span class="ltx_text ltx_lst_space"> </span>0(sp)</div>
+<div id="lstnumberx114" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">sd</span><span class="ltx_text ltx_lst_space"> </span>gp,<span class="ltx_text ltx_lst_space"> </span>16(sp)</div>
+<div id="lstnumberx115" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">…</span></div>
+<div id="lstnumberx116" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">sd</span><span class="ltx_text ltx_lst_space"> </span>t5,<span class="ltx_text ltx_lst_space"> </span>232(sp)</div>
+<div id="lstnumberx117" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">sd</span><span class="ltx_text ltx_lst_space"> </span>t6,<span class="ltx_text ltx_lst_space"> </span>240(sp)</div>
+<div id="lstnumberx118" class="ltx_listingline"></div>
+<div id="lstnumberx119" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">addi</span><span class="ltx_text ltx_lst_space"> </span>s0,<span class="ltx_text ltx_lst_space"> </span>sp,<span class="ltx_text ltx_lst_space"> </span>256<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_comment ltx_font_italic">#<span class="ltx_text ltx_lst_space"> </span>Set<span class="ltx_text ltx_lst_space"> </span>Frame<span class="ltx_text ltx_lst_space"> </span>Pointer</span></div>
+<div id="lstnumberx120" class="ltx_listingline"></div>
+<div id="lstnumberx121" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_comment ltx_font_italic">#<span class="ltx_text ltx_lst_space"> </span>??</span></div>
+<div id="lstnumberx122" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_comment ltx_font_italic">#<span class="ltx_text ltx_lst_space"> </span>csrr<span class="ltx_text ltx_lst_space"> </span>t0,<span class="ltx_text ltx_lst_space"> </span>sscratch</span></div>
+<div id="lstnumberx123" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_comment ltx_font_italic">#<span class="ltx_text ltx_lst_space"> </span>sd<span class="ltx_text ltx_lst_space"> </span>t0,<span class="ltx_text ltx_lst_space"> </span>8(sp)</span></div>
+<div id="lstnumberx124" class="ltx_listingline"></div>
+<div id="lstnumberx125" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_comment ltx_font_italic">#<span class="ltx_text ltx_lst_space"> </span>TODO<span class="ltx_text ltx_lst_space"> </span>Pass<span class="ltx_text ltx_lst_space"> </span>args<span class="ltx_text ltx_lst_space"> </span>to<span class="ltx_text ltx_lst_space"> </span>fx</span></div>
+<div id="lstnumberx126" class="ltx_listingline"></div>
+<div id="lstnumberx127" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_comment ltx_font_italic">#<span class="ltx_text ltx_lst_space"> </span>csrr<span class="ltx_text ltx_lst_space"> </span>a0,<span class="ltx_text ltx_lst_space"> </span>mtval</span></div>
+<div id="lstnumberx128" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_comment ltx_font_italic">#<span class="ltx_text ltx_lst_space"> </span>csrr<span class="ltx_text ltx_lst_space"> </span>a1,<span class="ltx_text ltx_lst_space"> </span>satp</span></div>
+<div id="lstnumberx129" class="ltx_listingline"></div>
+<div id="lstnumberx130" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">call</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">machine_default_exception_handler</span></div>
+<div id="lstnumberx131" class="ltx_listingline"></div>
+<div id="lstnumberx132" class="ltx_listingline"></div>
+<div id="lstnumberx133" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_comment ltx_font_italic">#<span class="ltx_text ltx_lst_space"> </span>restore<span class="ltx_text ltx_lst_space"> </span>registers<span class="ltx_text ltx_lst_space"> </span>from<span class="ltx_text ltx_lst_space"> </span>hart<span class="ltx_text ltx_lst_space"> </span>stack</span></div>
+<div id="lstnumberx134" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">ld</span><span class="ltx_text ltx_lst_space"> </span>ra,<span class="ltx_text ltx_lst_space"> </span>0(sp)</div>
+<div id="lstnumberx135" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">ld</span><span class="ltx_text ltx_lst_space"> </span>gp,<span class="ltx_text ltx_lst_space"> </span>16(sp)</div>
+<div id="lstnumberx136" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">…</span></div>
+<div id="lstnumberx137" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">ld</span><span class="ltx_text ltx_lst_space"> </span>t5,<span class="ltx_text ltx_lst_space"> </span>232(sp)</div>
+<div id="lstnumberx138" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">ld</span><span class="ltx_text ltx_lst_space"> </span>t6,<span class="ltx_text ltx_lst_space"> </span>240(sp)</div>
+<div id="lstnumberx139" class="ltx_listingline"></div>
+<div id="lstnumberx140" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">addi</span><span class="ltx_text ltx_lst_space"> </span>sp,<span class="ltx_text ltx_lst_space"> </span>sp,<span class="ltx_text ltx_lst_space"> </span>256</div>
+<div id="lstnumberx141" class="ltx_listingline"></div>
+<div id="lstnumberx142" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">csrrw</span><span class="ltx_text ltx_lst_space"> </span>a0,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mscratch</span>,<span class="ltx_text ltx_lst_space"> </span>a0</div>
+<div id="lstnumberx143" class="ltx_listingline"></div>
+<div id="lstnumberx144" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">sd</span><span class="ltx_text ltx_lst_space"> </span>sp,<span class="ltx_text ltx_lst_space"> </span>48(a0)</div>
+<div id="lstnumberx145" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">ld</span><span class="ltx_text ltx_lst_space"> </span>sp,<span class="ltx_text ltx_lst_space"> </span>40(a0)</div>
+<div id="lstnumberx146" class="ltx_listingline"></div>
+<div id="lstnumberx147" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">csrrw</span><span class="ltx_text ltx_lst_space"> </span>a0,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mscratch</span>,<span class="ltx_text ltx_lst_space"> </span>a0</div>
+<div id="lstnumberx148" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">mret</span></div>
+</div>
+</figure>
+<div id="S2.SS3.SSS0.Px2.p2" class="ltx_para">
+<p class="ltx_p">Most of the load/stores have been omitted to not flood the listing.
+In between the store and load blocks, the <span class="ltx_text ltx_font_typewriter">machine_default_exception_handler</span> C function is called. This is
+where the implementation differentiates between the different exception numbers and calls exception handlers
+specific to the exceptions.
+In xv6, every exceptions except the new TLB miss exception are handled in supervisor mode, so there are
+no handlers for other exceptions.</p>
+</div>
+<figure id="lst:defaultTrapHandler" class="ltx_float ltx_lstlisting">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_float">Listing 5.9: </span>Exception Switch-Case Statement</figcaption>
+<div class="ltx_listing ltx_lst_language_C ltx_lstlisting ltx_listing">
+
+<div id="lstnumberx149" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">void</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">machine_default_exception_handler</span>()<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx150" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">switch</span><span class="ltx_text ltx_lst_space"> </span>(<span class="ltx_text ltx_lst_identifier">r_mcause</span>())<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx151" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">case</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">NONE</span>:</div>
+<div id="lstnumberx152" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">case</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">INST_ADDR_MIS</span>:</div>
+<div id="lstnumberx153" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">case</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">INST_ACCESS_FAULT</span>:</div>
+<div id="lstnumberx154" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">case</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">ILLEGAL_INST</span>:</div>
+<div id="lstnumberx155" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">case</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">BREAKPOINT</span>:</div>
+<div id="lstnumberx156" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">case</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">LOAD_ADDR_MIS</span>:</div>
+<div id="lstnumberx157" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">case</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">LOAD_ACCESS_FAULT</span>:</div>
+<div id="lstnumberx158" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">case</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">STORE_AMO_ADDR_MIS</span>:</div>
+<div id="lstnumberx159" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">case</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">STORE_AMO_ACCESS_FAULT</span>:</div>
+<div id="lstnumberx160" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">case</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">U_ECALL</span>:</div>
+<div id="lstnumberx161" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">case</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">S_ECALL</span>:</div>
+<div id="lstnumberx162" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">case</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">INST_PAGE_FAULT</span>:</div>
+<div id="lstnumberx163" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">case</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">LOAD_PAGE_FAULT</span>:</div>
+<div id="lstnumberx164" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">case</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">STORE_PAGE_FAULT</span>:</div>
+<div id="lstnumberx165" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">default</span>:</div>
+<div id="lstnumberx166" class="ltx_listingline"><span class="ltx_text ltx_lst_space">                </span><span class="ltx_text ltx_lst_identifier">unhandled_exc</span>(<span class="ltx_text ltx_lst_identifier">r_mcause</span>(),<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">r_mtval</span>());</div>
+<div id="lstnumberx167" class="ltx_listingline"><span class="ltx_text ltx_lst_space">                </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">break</span>;</div>
+<div id="lstnumberx168" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">case</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">TLB_MISS</span>:</div>
+<div id="lstnumberx169" class="ltx_listingline"><span class="ltx_text ltx_lst_space">                </span><span class="ltx_text ltx_lst_identifier">tlb_handle_miss</span>(<span class="ltx_text ltx_lst_identifier">r_mtval</span>(),<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">r_satp</span>());</div>
+<div id="lstnumberx170" class="ltx_listingline"><span class="ltx_text ltx_lst_space">                </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">break</span>;</div>
+<div id="lstnumberx171" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span>}</div>
+<div id="lstnumberx172" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>}</div>
+</div>
+</figure>
+<div id="S2.SS3.SSS0.Px2.p3" class="ltx_para">
+<p class="ltx_p">Finally, the <span class="ltx_text ltx_font_typewriter">tlb_handle_miss()</span> functions is called with the faulting address and the <span class="ltx_text ltx_font_typewriter">satp</span> register
+value as arguments.
+The initial implementation simply calls the new <span class="ltx_text ltx_font_typewriter">tlbh</span> and <span class="ltx_text ltx_font_typewriter">tlbl</span> CSR instructions with and a pair of virtual and physical address and then
+returns.</p>
+</div>
+<figure id="lst:defaultTrapHandler" class="ltx_float ltx_lstlisting">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_float">Listing 5.10: </span>Simple TLB miss exception handler for a single fixed address</figcaption>
+<div class="ltx_listing ltx_lst_language_C ltx_lstlisting ltx_listing">
+
+<div id="lstnumberx173" class="ltx_listingline"><span class="ltx_text ltx_lst_keyword ltx_font_bold">void</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">tlb_handle_miss</span>(<span class="ltx_text ltx_lst_identifier">uint64</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">addr</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">uint64</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">usatp</span>)<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx174" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_comment ltx_font_italic">//uint64<span class="ltx_text ltx_lst_space"> </span>*paddr<span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span>kalloc();</span></div>
+<div id="lstnumberx175" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_identifier">w_tlbh</span>(<span class="ltx_text ltx_lst_identifier">addr</span>);</div>
+<div id="lstnumberx176" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_identifier">w_tlbl</span>((<span class="ltx_text ltx_lst_identifier">uint64</span>)<span class="ltx_text ltx_lst_identifier">addr</span>+(<span class="ltx_text ltx_lst_identifier">uint64</span>)0<span class="ltx_text ltx_lst_identifier">x1000</span>);</div>
+<div id="lstnumberx177" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">return</span>;</div>
+<div id="lstnumberx178" class="ltx_listingline">}
+</div>
+</div>
+</figure>
+<div id="S2.SS3.SSS0.Px2.p4" class="ltx_para">
+<p class="ltx_p">Note that this implementation does not yet use the format for the <span class="ltx_text ltx_font_typewriter">tlbh</span> and <span class="ltx_text ltx_font_typewriter">tlbl</span> CSRs specified
+in the theory section <a href="/bachelor-thesis/theory/" class="ltx_ref"><span class="ltx_text ltx_ref_tag">4</span></a>.
+Merely the faulting address and the intended mapping are written to the registers.</p>
+</div>
+</section>
+</section>
+<section id="S2.SS4" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.2.4 </span>Testing</h3>
+
+<div id="S2.SS4.p1" class="ltx_para">
+<p class="ltx_p">Listing <a href="#lst:defaultTrapHandler" class="ltx_ref"><span class="ltx_text ltx_ref_tag">5.10</span></a> already shows a part of the setup to test that the mapping actually worked.
+When the mapping worked, it should be possible to read a value from the mapped page.
+The user-level exception triggerer already tries to do just that.
+With the mapping working, the program will read the value <span class="ltx_text ltx_font_typewriter">0xDEADBEEF</span> from memory.
+The value <span class="ltx_text ltx_font_typewriter">0xDEADBEEF</span> that was read from the mapped page is not a coincidence:
+For testing purposes, the page <span class="ltx_text ltx_font_typewriter">0x85000000</span> was filled with <span class="ltx_text ltx_font_typewriter">0xDEADBEEF</span> bit patterns at the initialization of the physical memory allocator in <span class="ltx_text ltx_font_typewriter">kalloc.c</span>.</p>
+</div>
+<div id="S2.SS4.p2" class="ltx_para">
+<p class="ltx_p">The address for the physical ”testing” page was deliberately chosen to be <span class="ltx_text ltx_font_typewriter">0x85000000</span> and not
+<span class="ltx_text ltx_font_typewriter">0x84fff000</span> (like all the hardcoded testing addresses) to make sure that there is no accidental physical
+mapping happening.</p>
+</div>
+</section>
+</section>
+<section id="S3" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">5.3 </span>Software Page Table Walk for all Addresses</h2>
+
+<div id="S3.p1" class="ltx_para">
+<p class="ltx_p">After implementation step 2, we now have a modified QEMU RISC-V emulator, which will throw the new
+TLB miss exception when the TLB misses.
+We have also extended the xv6 operating system to catch said exception and to create a virtual-physical
+mapping for the faulting address.
+The mapping is created by writing new TLB entries using newly implemented TLB CSRs.</p>
+</div>
+<div id="S3.p2" class="ltx_para">
+<p class="ltx_p">Currently, all of this only works for one specific ”testing” address. This step now elaborates on
+how the scheme is extended to be used for all addresses.
+To not change too much at once, the page table walk that would typically be done in hardware is
+implemented as part of the TLB miss exception handler.</p>
+</div>
+<section id="S3.SS1" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.3.1 </span>TLB miss exception for all Addresses</h3>
+
+<div id="S3.SS1.p1" class="ltx_para">
+<p class="ltx_p">The changes introduced to QEMU are simple: Essentially, only the condition checking if the given address is
+the ”testing” address needs to be changed.
+The final implementation looks as follows:</p>
+</div>
+<figure id="lst:updatedTLBFill" class="ltx_float ltx_lstlisting">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_float">Listing 5.11: </span><span class="ltx_text ltx_font_bold">TLB Fill Function in QEMU</span></figcaption>
+<div class="ltx_listing ltx_lst_language_c ltx_lstlisting ltx_listing">
+
+<div id="lstnumberx179" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">bool</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">my_riscv_cpu_tlb_fill</span>(<span class="ltx_text ltx_lst_identifier">CPUState</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_identifier">cs</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">vaddr</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">address</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">size</span>,</div>
+<div id="lstnumberx180" class="ltx_listingline"><span class="ltx_text ltx_lst_space">                        </span><span class="ltx_text ltx_lst_identifier">MMUAccessType</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">access_type</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mmu_idx</span>,</div>
+<div id="lstnumberx181" class="ltx_listingline"><span class="ltx_text ltx_lst_space">                        </span><span class="ltx_text ltx_lst_identifier">bool</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">probe</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">uintptr_t</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">retaddr</span>)</div>
+<div id="lstnumberx182" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>{</div>
+<div id="lstnumberx183" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">RISCVCPU</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_identifier">cpu</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">RISCV_CPU</span>(<span class="ltx_text ltx_lst_identifier">cs</span>);</div>
+<div id="lstnumberx184" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">CPURISCVState</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_identifier">env</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span>&amp;<span class="ltx_text ltx_lst_identifier">cpu</span>-&gt;<span class="ltx_text ltx_lst_identifier">env</span>;</div>
+<div id="lstnumberx185" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mode</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mmuidx_priv</span>(<span class="ltx_text ltx_lst_identifier">mmu_idx</span>);</div>
+<div id="lstnumberx186" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">vm</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">get_field</span>(<span class="ltx_text ltx_lst_identifier">env</span>-&gt;<span class="ltx_text ltx_lst_identifier">satp</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">SATP64_MODE</span>);</div>
+<div id="lstnumberx187" class="ltx_listingline"></div>
+<div id="lstnumberx188" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_comment ltx_font_italic">//No<span class="ltx_text ltx_lst_space"> </span>address<span class="ltx_text ltx_lst_space"> </span>translation<span class="ltx_text ltx_lst_space"> </span>in<span class="ltx_text ltx_lst_space"> </span>m-mode</span></div>
+<div id="lstnumberx189" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">if</span>(<span class="ltx_text ltx_lst_identifier">vm</span><span class="ltx_text ltx_lst_space"> </span>==<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">VM_1_10_MBARE</span><span class="ltx_text ltx_lst_space"> </span>||<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mode</span><span class="ltx_text ltx_lst_space"> </span>==<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PRV_M</span>)<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx190" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">tlb_size</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span>4096;</div>
+<div id="lstnumberx191" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_identifier">hwaddr</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">pa</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">address</span>;</div>
+<div id="lstnumberx192" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">prot</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PAGE_READ</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PAGE_WRITE</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PAGE_EXEC</span>;</div>
+<div id="lstnumberx193" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_identifier">tlb_set_page</span>(<span class="ltx_text ltx_lst_identifier">cs</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">address</span><span class="ltx_text ltx_lst_space"> </span>&amp;<span class="ltx_text ltx_lst_space"> </span>~(<span class="ltx_text ltx_lst_identifier">tlb_size</span><span class="ltx_text ltx_lst_space"> </span>-<span class="ltx_text ltx_lst_space"> </span>1),<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">pa</span><span class="ltx_text ltx_lst_space"> </span>&amp;<span class="ltx_text ltx_lst_space"> </span>~(<span class="ltx_text ltx_lst_identifier">tlb_size</span><span class="ltx_text ltx_lst_space"> </span>-<span class="ltx_text ltx_lst_space"> </span>1),</div>
+<div id="lstnumberx194" class="ltx_listingline"><span class="ltx_text ltx_lst_space">                        </span><span class="ltx_text ltx_lst_identifier">prot</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mmu_idx</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">tlb_size</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">true</span>);</div>
+<div id="lstnumberx195" class="ltx_listingline"><span class="ltx_text ltx_lst_space">            </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">return</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">true</span>;</div>
+<div id="lstnumberx196" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span>}</div>
+<div id="lstnumberx197" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_identifier">riscv_cpu_tlb_miss_exception</span>(<span class="ltx_text ltx_lst_identifier">cs</span>,<span class="ltx_text ltx_lst_identifier">address</span>,<span class="ltx_text ltx_lst_identifier">size</span>,<span class="ltx_text ltx_lst_identifier">access_type</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mmu_idx</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">probe</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">retaddr</span>);</div>
+<div id="lstnumberx198" class="ltx_listingline"><span class="ltx_text ltx_lst_space">        </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">return</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">true</span>;</div>
+<div id="lstnumberx199" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>}</div>
+</div>
+</figure>
+<div id="S3.SS1.p2" class="ltx_para">
+<p class="ltx_p">Note that in comparison to the previous implementation (as shown in figure <a href="#lst:specialCaseTLBfill" class="ltx_ref"><span class="ltx_text ltx_ref_tag">5.1</span></a>), the
+call to the original <span class="ltx_text ltx_font_typewriter">riscv_cpu_tlb_fill</span> function is not called anymore.
+Either a TLB miss exception is raised, or the TLB is filled with an identity mapping if either the current
+privilege mode is the machine mode or the VM system is configured to use identity mappings only
+<cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib4" class="ltx_ref">34</a>]</cite>.</p>
+</div>
+</section>
+<section id="S3.SS2" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.3.2 </span>Software Page Table Walk</h3>
+
+<figure id="fig:theory:sw_ptw" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/bachelor-thesis/figures/theory-sw-ptw.svg" alt="Figure 5.3" loading="lazy" style="width:564px"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 5.3: </span>Instead of transfering control over to the MMU to fill in the missing mapping,
+the TLB miss exception invokes a software page table walker</figcaption>
+</figure>
+<div id="S3.SS2.p1" class="ltx_para">
+<p class="ltx_p">Now that the TLB miss exception is thrown for every faulting address, it also needs to be handled
+for every address.
+Even though the goal is to explore alternatives to Virtual Memory using page tables, we will
+use a software implementation of the hardware page table walk. This is to verify that the
+general setup including exception invocation, exception handling and TLB writing works as
+expected.
+Listing <a href="#lst:softptw" class="ltx_ref"><span class="ltx_text ltx_ref_tag">5.12</span></a> shows the implementation.</p>
+</div>
+<figure id="lst:softptw" class="ltx_float ltx_lstlisting">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_float">Listing 5.12: </span><span class="ltx_text ltx_font_bold">TLB miss exception Handler with Page Table Walk</span>
+The <span class="ltx_text ltx_font_typewriter">walk_pt()</span> function walks the Sv39 page table with the base address
+encoded in the <span class="ltx_text ltx_font_typewriter">satp</span> register. If a PTE with the valid bit set is found, the function
+returns the address encoded in the PTE.
+Otherwise, the function returns <span class="ltx_text ltx_font_typewriter">0</span>.</figcaption>
+<div class="ltx_listing ltx_lst_language_c ltx_lstlisting ltx_listing">
+
+<div id="lstnumberx200" class="ltx_listingline"><span class="ltx_text ltx_lst_directive ltx_lst_keyword ltx_font_bold">#define</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">SATP2PA</span>(<span class="ltx_text ltx_lst_identifier">satp</span>)<span class="ltx_text ltx_lst_space"> </span>((<span class="ltx_text ltx_lst_identifier">satp</span><span class="ltx_text ltx_lst_space"> </span>&lt;&lt;<span class="ltx_text ltx_lst_space"> </span>12)<span class="ltx_text ltx_lst_space"> </span>&amp;<span class="ltx_text ltx_lst_space"> </span>~(0<span class="ltx_text ltx_lst_identifier">xffull</span><span class="ltx_text ltx_lst_space"> </span>&lt;&lt;<span class="ltx_text ltx_lst_space"> </span>44))</div>
+<div id="lstnumberx201" class="ltx_listingline"></div>
+<div id="lstnumberx202" class="ltx_listingline"><span class="ltx_text ltx_lst_identifier">pte_t</span><span class="ltx_text ltx_lst_space"> </span>*</div>
+<div id="lstnumberx203" class="ltx_listingline"><span class="ltx_text ltx_lst_identifier">walk_pt</span>(<span class="ltx_text ltx_lst_identifier">uint64</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">satp</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">uint64</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">va</span>)</div>
+<div id="lstnumberx204" class="ltx_listingline">{
+</div>
+<div id="lstnumberx205" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_identifier">uint64</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_identifier">pt</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span>(<span class="ltx_text ltx_lst_identifier">uint64</span>*)<span class="ltx_text ltx_lst_identifier">SATP2PA</span>(<span class="ltx_text ltx_lst_identifier">satp</span>);</div>
+<div id="lstnumberx206" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">if</span>(<span class="ltx_text ltx_lst_identifier">va</span><span class="ltx_text ltx_lst_space"> </span>&gt;=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">MAXVA</span>)</div>
+<div id="lstnumberx207" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">panic</span>(<span class="ltx_text ltx_lst_string">”walk”</span>);</div>
+<div id="lstnumberx208" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">for</span>(<span class="ltx_text ltx_lst_keyword ltx_font_bold">int</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">level</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span>2;<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">level</span><span class="ltx_text ltx_lst_space"> </span>&gt;<span class="ltx_text ltx_lst_space"> </span>0;<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">level</span>–)<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx209" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">pte_t</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_identifier">pte</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span>&amp;<span class="ltx_text ltx_lst_identifier">pt</span>[<span class="ltx_text ltx_lst_identifier">PX</span>(<span class="ltx_text ltx_lst_identifier">level</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">va</span>)];</div>
+<div id="lstnumberx210" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">if</span>(*<span class="ltx_text ltx_lst_identifier">pte</span><span class="ltx_text ltx_lst_space"> </span>&amp;<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PTE_V</span>)<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx211" class="ltx_listingline"><span class="ltx_text ltx_lst_space">      </span><span class="ltx_text ltx_lst_identifier">pt</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span>(<span class="ltx_text ltx_lst_identifier">uint64</span>*)<span class="ltx_text ltx_lst_identifier">PTE2PA</span>(*<span class="ltx_text ltx_lst_identifier">pte</span>);</div>
+<div id="lstnumberx212" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>}<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">else</span><span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx213" class="ltx_listingline"><span class="ltx_text ltx_lst_space">      </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">return</span><span class="ltx_text ltx_lst_space"> </span>0;</div>
+<div id="lstnumberx214" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>}</div>
+<div id="lstnumberx215" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span>}</div>
+<div id="lstnumberx216" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">return</span><span class="ltx_text ltx_lst_space"> </span>&amp;<span class="ltx_text ltx_lst_identifier">pt</span>[<span class="ltx_text ltx_lst_identifier">PX</span>(0,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">va</span>)];</div>
+<div id="lstnumberx217" class="ltx_listingline">}
+</div>
+<div id="lstnumberx218" class="ltx_listingline"></div>
+<div id="lstnumberx219" class="ltx_listingline"><span class="ltx_text ltx_lst_keyword ltx_font_bold">void</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">tlb_handle_miss</span>(<span class="ltx_text ltx_lst_identifier">uint64</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">addr</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">uint64</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">satp</span>)<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx220" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">w_tp</span>(<span class="ltx_text ltx_lst_identifier">r_mhartid</span>());</div>
+<div id="lstnumberx221" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">pte_t</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_identifier">pte</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">walk_pt</span>(<span class="ltx_text ltx_lst_identifier">satp</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">addr</span>);</div>
+<div id="lstnumberx222" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">w_tlbh</span>(<span class="ltx_text ltx_lst_identifier">addr</span>);</div>
+<div id="lstnumberx223" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">uint16</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">prot</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_identifier">PTE_R</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PTE_W</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PTE_U</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PTE_V</span>;</div>
+<div id="lstnumberx224" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">w_tlbl</span>(*<span class="ltx_text ltx_lst_identifier">pte</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">prot</span>);</div>
+<div id="lstnumberx225" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">return</span>;</div>
+<div id="lstnumberx226" class="ltx_listingline">}
+</div>
+</div>
+</figure>
+<div id="S3.SS2.p2" class="ltx_para">
+<p class="ltx_p">If the <span class="ltx_text ltx_font_typewriter">walk_pt()</span> function returns 0, the virtual address lead to no valid PTE. This is a
+page fault and would raise a page fault fitting the faulting instructions type of access <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib15" class="ltx_ref">30</a>]</cite>.
+As xv6 does not handle page faults other than by terminating the program <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib2" class="ltx_ref">6</a>]</cite> this
+paper will not provide further detail of page faults for the <span class="ltx_text ltx_font_typewriter">softtlb</span>
+design.</p>
+</div>
+</section>
+</section>
+<section id="S4" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">5.4 </span>Segmented Memory Design using Software-Defined TLB Filling</h2>
+
+<div id="S4.p1" class="ltx_para">
+<p class="ltx_p">After step 3, xv6’s VM system runs completely without using the (emulated) page table
+walking state machine:
+Instead of invoking the page table walker, a TLB miss triggers an exception. This exception is handled by the
+operating system kernel and a TLB entry for the faulting address is generated.
+But at this point, we have not really won anything. We only moved the page table walking to the software side,
+which would certainly be slower at traversing the page table than a real MMU <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib11" class="ltx_ref">19</a>]</cite>. This cost will also be higher when ignoring the memory overhead introduces by the storing of the register state.</p>
+</div>
+<div id="S4.p2" class="ltx_para">
+<p class="ltx_p">While we did not gain any performance, we now have the opportunity to modify the VM system
+completely in software. We do not need to adhere to the rigid structures <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib15" class="ltx_ref">30</a>]</cite> of the memory management hardware anymore.
+We gained a great deal of flexibility.</p>
+</div>
+<div id="S4.p3" class="ltx_para">
+<p class="ltx_p">The rest of this section explores a first idea of how to replace a table-based VM system with an essentially simple function that does not require expensive memory accesses.</p>
+</div>
+<div id="S4.p4" class="ltx_para">
+<p class="ltx_p">The initial idea, as presented in chapter <a href="/bachelor-thesis/theory/" class="ltx_ref"><span class="ltx_text ltx_ref_tag">chapter</span> <span class="ltx_text ltx_ref_tag">4</span></a>, is a segmented memory design. It splits the total
+available memory into parts of equal size, also called segments.
+Each new process acquires one of those segments, if there are any left. If none are left, process creation fails.</p>
+</div>
+<section id="S4.SS1" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.4.1 </span>Address Spaces</h3>
+
+<div id="S4.SS1.p1" class="ltx_para">
+<p class="ltx_p">As with segmentation, the available physical memory is split into evenly sized portions <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib15" class="ltx_ref">30</a>]</cite>from now called address spaces. When a new process is started it tries to acquire an address space by
+checking whether there is a free one and then claiming that free address space.
+The number of address spaces will thus limit the number of concurrently running programs.</p>
+</div>
+<div id="S4.SS1.p2" class="ltx_para">
+<p class="ltx_p">To keep track of which process acquired which address space, the kernel keeps an integer array of process IDs.
+This array has a size equal to the number of address spaces (NAS).
+For a newly created process to acquire an address space, the kernel will (synchronized by a spinlock <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib2" class="ltx_ref">6</a>]</cite>)
+iterate through the array to find an array slot with the value 0. It then writes the process ID into that array.
+The process creation fails if there are no more array slots set to <span class="ltx_text ltx_font_typewriter">0</span>.
+The address space ID (ASID) acquired by the process is also written to the processes control block (PCB).</p>
+</div>
+<div id="S4.SS1.p3" class="ltx_para">
+<p class="ltx_p">NAS is set via a preprocessor definition and thus set at compilation time. More elaborate implementations
+could also allow dynamic resizing of address spaces to provide space for more processes.</p>
+</div>
+<div id="S4.SS1.p4" class="ltx_para">
+<p class="ltx_p">Using the ASID, the address range for a process can be calculated very easily. The macros in listing <a href="#lst:macros" class="ltx_ref"><span class="ltx_text ltx_ref_tag">5.13</span></a>
+are used in different parts of the code to calculate different addresses related to an Address Space.</p>
+</div>
+<figure id="lst:macros" class="ltx_float ltx_lstlisting">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_float">Listing 5.13: </span><span class="ltx_text ltx_font_bold">Simple Macros for Calculating Addresses related to Address Spaces</span></figcaption>
+<div class="ltx_listing ltx_lst_language_c ltx_lstlisting ltx_listing">
+
+<div id="lstnumberx227" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_directive ltx_lst_keyword ltx_font_bold">#define</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">MAX_AS_MEM</span><span class="ltx_text ltx_lst_space"> </span>((((<span class="ltx_text ltx_lst_identifier">PHYSTOP</span><span class="ltx_text ltx_lst_space"> </span>-<span class="ltx_text ltx_lst_space"> </span>(<span class="ltx_text ltx_lst_identifier">PGROUNDUP</span>((<span class="ltx_text ltx_lst_identifier">uint64</span>)<span class="ltx_text ltx_lst_identifier">end</span>)))<span class="ltx_text ltx_lst_space"> </span>/<span class="ltx_text ltx_lst_space"> </span>(<span class="ltx_text ltx_lst_identifier">NAS</span><span class="ltx_text ltx_lst_space"> </span>+<span class="ltx_text ltx_lst_space"> </span>1))<span class="ltx_text ltx_lst_space"> </span>&gt;&gt;<span class="ltx_text ltx_lst_space"> </span>12<span class="ltx_text ltx_lst_space"> </span>)&lt;&lt;<span class="ltx_text ltx_lst_space"> </span>12)</div>
+<div id="lstnumberx228" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_directive ltx_lst_keyword ltx_font_bold">#define</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">AS_START</span>(<span class="ltx_text ltx_lst_identifier">asid</span>)<span class="ltx_text ltx_lst_space"> </span>(<span class="ltx_text ltx_lst_identifier">PGROUNDUP</span>((<span class="ltx_text ltx_lst_identifier">uint64</span>)<span class="ltx_text ltx_lst_identifier">end</span>)<span class="ltx_text ltx_lst_space"> </span>+<span class="ltx_text ltx_lst_space"> </span>((<span class="ltx_text ltx_lst_identifier">asid</span>)<span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">MAX_AS_MEM</span>))</div>
+<div id="lstnumberx229" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_directive ltx_lst_keyword ltx_font_bold">#define</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">AS_N</span>(<span class="ltx_text ltx_lst_identifier">index</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">asid</span>)<span class="ltx_text ltx_lst_space"> </span>(<span class="ltx_text ltx_lst_identifier">PROC_START</span>(<span class="ltx_text ltx_lst_identifier">asid</span>)<span class="ltx_text ltx_lst_space"> </span>+<span class="ltx_text ltx_lst_space"> </span>(<span class="ltx_text ltx_lst_identifier">index</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_space"> </span>(0<span class="ltx_text ltx_lst_identifier">x1000</span>)))</div>
+<div id="lstnumberx230" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_directive ltx_lst_keyword ltx_font_bold">#define</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">AS_END</span>(<span class="ltx_text ltx_lst_identifier">asid</span>)<span class="ltx_text ltx_lst_space"> </span>((<span class="ltx_text ltx_lst_identifier">PGROUNDUP</span>((<span class="ltx_text ltx_lst_identifier">uint64</span>)<span class="ltx_text ltx_lst_identifier">end</span>)<span class="ltx_text ltx_lst_space"> </span>+<span class="ltx_text ltx_lst_space"> </span>((<span class="ltx_text ltx_lst_identifier">asid</span><span class="ltx_text ltx_lst_space"> </span>+<span class="ltx_text ltx_lst_space"> </span>1)<span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">MAX_AS_MEM</span>))-0<span class="ltx_text ltx_lst_identifier">x1000</span>)</div>
+</div>
+</figure>
+</section>
+<section id="S4.SS2" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.4.2 </span>Mapping function for Segmented Memory</h3>
+
+<div id="S4.SS2.p1" class="ltx_para">
+<p class="ltx_p">The ASID of a process is the foundation for calculating the virtual to physical mapping in the exception handler.
+The only other information required is the faulting address.</p>
+</div>
+<div id="S4.SS2.p2" class="ltx_para">
+<p class="ltx_p">The ASID can be used to calculate the actual physical address at which the Address Space starts.
+The faulting address, which would, according to the xv6 process memory model, be an address in the low
+end of the Virtual Memory space, will provide the offset into the Address Space.</p>
+</div>
+<div id="S4.SS2.p3" class="ltx_para">
+<p class="ltx_p">Listing <a href="#lst:handler" class="ltx_ref"><span class="ltx_text ltx_ref_tag">5.14</span></a> shows the implementation of the TLB miss exception handler.</p>
+</div>
+<figure id="lst:handler" class="ltx_float ltx_lstlisting">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_float">Listing 5.14: </span><span class="ltx_text ltx_font_bold">TLB Miss Exception Handler</span></figcaption>
+<div class="ltx_listing ltx_lst_language_c ltx_lstlisting ltx_listing">
+
+<div id="lstnumberx231" class="ltx_listingline"><span class="ltx_text ltx_lst_directive ltx_lst_keyword ltx_font_bold">#include</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_string">”defs.h”</span></div>
+<div id="lstnumberx232" class="ltx_listingline"><span class="ltx_text ltx_lst_directive ltx_lst_keyword ltx_font_bold">#include</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_string">”param.h”</span></div>
+<div id="lstnumberx233" class="ltx_listingline"><span class="ltx_text ltx_lst_directive ltx_lst_keyword ltx_font_bold">#include</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_string">”types.h”</span></div>
+<div id="lstnumberx234" class="ltx_listingline"><span class="ltx_text ltx_lst_directive ltx_lst_keyword ltx_font_bold">#include</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_string">”riscv.h”</span></div>
+<div id="lstnumberx235" class="ltx_listingline"><span class="ltx_text ltx_lst_directive ltx_lst_keyword ltx_font_bold">#include</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_string">”memlayout.h”</span></div>
+<div id="lstnumberx236" class="ltx_listingline"></div>
+<div id="lstnumberx237" class="ltx_listingline"><span class="ltx_text ltx_lst_directive ltx_lst_keyword ltx_font_bold">#define</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">SATP2ASID</span>(<span class="ltx_text ltx_lst_identifier">satp</span>)<span class="ltx_text ltx_lst_space"> </span>((<span class="ltx_text ltx_lst_identifier">satp</span><span class="ltx_text ltx_lst_space"> </span>&lt;&lt;<span class="ltx_text ltx_lst_space"> </span>4)<span class="ltx_text ltx_lst_space"> </span>&gt;&gt;<span class="ltx_text ltx_lst_space"> </span>48)</div>
+<div id="lstnumberx238" class="ltx_listingline"></div>
+<div id="lstnumberx239" class="ltx_listingline"><span class="ltx_text ltx_lst_keyword ltx_font_bold">extern</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">char</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">trampoline</span>[];</div>
+<div id="lstnumberx240" class="ltx_listingline"><span class="ltx_text ltx_lst_identifier">paddr</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">get_mapping</span>(<span class="ltx_text ltx_lst_identifier">vaddr</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">addr</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">uint16</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">asid</span>)<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx241" class="ltx_listingline"></div>
+<div id="lstnumberx242" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">if</span>(<span class="ltx_text ltx_lst_identifier">PGROUNDDOWN</span>(<span class="ltx_text ltx_lst_identifier">addr</span>)<span class="ltx_text ltx_lst_space"> </span>==<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">TRAMPOLINE</span>)<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx243" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">return</span><span class="ltx_text ltx_lst_space"> </span>(<span class="ltx_text ltx_lst_identifier">uint64</span>)<span class="ltx_text ltx_lst_identifier">trampoline</span>;</div>
+<div id="lstnumberx244" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span>}</div>
+<div id="lstnumberx245" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">if</span>(<span class="ltx_text ltx_lst_identifier">asid</span><span class="ltx_text ltx_lst_space"> </span>==<span class="ltx_text ltx_lst_space"> </span>0)<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx246" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">return</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">addr</span>;</div>
+<div id="lstnumberx247" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span>}<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">else</span><span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx248" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">if</span>(<span class="ltx_text ltx_lst_identifier">PGROUNDDOWN</span>(<span class="ltx_text ltx_lst_identifier">addr</span>)<span class="ltx_text ltx_lst_space"> </span>==<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">TRAPFRAME</span>)<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx249" class="ltx_listingline"><span class="ltx_text ltx_lst_space">      </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">return</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">TRAPFRAME_FROM_ASID</span>(<span class="ltx_text ltx_lst_identifier">asid</span>);</div>
+<div id="lstnumberx250" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>}</div>
+<div id="lstnumberx251" class="ltx_listingline"></div>
+<div id="lstnumberx252" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">uint64</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">vpage</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PGROUNDDOWN</span>(<span class="ltx_text ltx_lst_identifier">addr</span>);</div>
+<div id="lstnumberx253" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">if</span>(<span class="ltx_text ltx_lst_identifier">vpage</span><span class="ltx_text ltx_lst_space"> </span>&gt;=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">MAX_AS_MEM</span><span class="ltx_text ltx_lst_space"> </span>-<span class="ltx_text ltx_lst_space"> </span>(0<span class="ltx_text ltx_lst_identifier">x1000</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_space"> </span>4))<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx254" class="ltx_listingline"><span class="ltx_text ltx_lst_space">      </span><span class="ltx_text ltx_lst_identifier">panic</span>(<span class="ltx_text ltx_lst_string">”tlb_manager:<span class="ltx_text ltx_lst_space"> </span>address<span class="ltx_text ltx_lst_space"> </span>to<span class="ltx_text ltx_lst_space"> </span>high!”</span>);</div>
+<div id="lstnumberx255" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>}</div>
+<div id="lstnumberx256" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">return</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">AS_START</span>(<span class="ltx_text ltx_lst_identifier">asid</span>)<span class="ltx_text ltx_lst_space"> </span>+<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">vpage</span>;</div>
+<div id="lstnumberx257" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span>}</div>
+<div id="lstnumberx258" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">return</span><span class="ltx_text ltx_lst_space"> </span>0;</div>
+<div id="lstnumberx259" class="ltx_listingline">}
+</div>
+<div id="lstnumberx260" class="ltx_listingline"></div>
+<div id="lstnumberx261" class="ltx_listingline"><span class="ltx_text ltx_lst_keyword ltx_font_bold">void</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">tlb_handle_miss</span>(<span class="ltx_text ltx_lst_identifier">vaddr</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">addr</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">uint64</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">satp</span>)<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx262" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_identifier">w_tp</span>(<span class="ltx_text ltx_lst_identifier">r_mhartid</span>());<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_comment ltx_font_italic">//fix<span class="ltx_text ltx_lst_space"> </span>problems<span class="ltx_text ltx_lst_space"> </span>with<span class="ltx_text ltx_lst_space"> </span>locks<span class="ltx_text ltx_lst_space"> </span>based<span class="ltx_text ltx_lst_space"> </span>on<span class="ltx_text ltx_lst_space"> </span>cpuid()</span></div>
+<div id="lstnumberx263" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_identifier">vaddr</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">addr_no_mmuid</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">addr</span><span class="ltx_text ltx_lst_space"> </span>&amp;<span class="ltx_text ltx_lst_space"> </span>~0<span class="ltx_text ltx_lst_identifier">xfff</span>;</div>
+<div id="lstnumberx264" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_identifier">paddr</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">pa</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">get_mapping</span>(<span class="ltx_text ltx_lst_identifier">addr_no_mmuid</span>,<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">SATP2ASID</span>(<span class="ltx_text ltx_lst_identifier">satp</span>));</div>
+<div id="lstnumberx265" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_identifier">w_tlbh</span>(<span class="ltx_text ltx_lst_identifier">addr</span>);</div>
+<div id="lstnumberx266" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_identifier">uint16</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">prot</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_identifier">PTE_R</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PTE_W</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PTE_X</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PTE_V</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span>((<span class="ltx_text ltx_lst_identifier">SATP2ASID</span>(<span class="ltx_text ltx_lst_identifier">satp</span>)<span class="ltx_text ltx_lst_space"> </span>!=<span class="ltx_text ltx_lst_space"> </span>0)<span class="ltx_text ltx_lst_space"> </span>?<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PTE_U</span><span class="ltx_text ltx_lst_space"> </span>:<span class="ltx_text ltx_lst_space"> </span>0);</div>
+<div id="lstnumberx267" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_identifier">w_tlbl</span>(<span class="ltx_text ltx_lst_identifier">PA2PTE</span>(<span class="ltx_text ltx_lst_identifier">pa</span>)<span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">prot</span>);</div>
+<div id="lstnumberx268" class="ltx_listingline"><span class="ltx_text ltx_lst_space">  </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">return</span>;</div>
+<div id="lstnumberx269" class="ltx_listingline">}
+</div>
+</div>
+</figure>
+</section>
+<section id="S4.SS3" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.4.3 </span>Special Mappings</h3>
+
+<div id="S4.SS3.p1" class="ltx_para">
+<p class="ltx_p">xv6 needs a trampoline page mapped into the address space of the process for system calls to work properly (see chapter <a href="/bachelor-thesis/theory/" class="ltx_ref"><span class="ltx_text ltx_ref_tag">4</span></a>).
+In both the kernel and in the user processes, it is mapped to the highest possible, virtual page.
+If an address on this page is encountered, the handler will map it to the physical address of the trampoline page.
+The handler takes the same approach for the <span class="ltx_text ltx_font_typewriter">TRAPFRAME</span> page set just below the trampoline.</p>
+</div>
+</section>
+<section id="S4.SS4" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.4.4 </span>Further Changes to the OS</h3>
+
+<div id="S4.SS4.p1" class="ltx_para">
+<p class="ltx_p">Other than the exception handler, other parts of the OS need to be changed to fit the new memory management scheme.</p>
+</div>
+<section id="S4.SS4.SSS0.Px1" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Physical Memory Allocator</h4>
+
+<div id="S4.SS4.SSS0.Px1.p1" class="ltx_para">
+<p class="ltx_p">Demand paging of the VM system was the main customer of the physical memory allocator.
+But some modules like the virtio disk and pipes also rely on being able to access physical pages. Thus, it is not
+possible to get rid of the physical allocator completely.
+Here, its managed memory is merely reduced by assigning it the memory area of the Address Space with index 0.</p>
+</div>
+</section>
+<section id="S4.SS4.SSS0.Px2" class="ltx_paragraph">
+<h4 class="ltx_title ltx_font_typewriter ltx_title_paragraph">copyin() copyout()</h4>
+
+<div id="S4.SS4.SSS0.Px2.p1" class="ltx_para">
+<p class="ltx_p">The copyin() and copyout() functions are used to copy data between
+user space and kernel. They traverse the page table tree to acquire the physical location for the data
+to be either copied in or copied out.
+Both of those functions rely on the <span class="ltx_text ltx_font_typewriter">walkaddr()</span> function to do the walking for them.
+The implementation can be changed to call the <span class="ltx_text ltx_font_typewriter">tlb_manager.c:walk_addr()</span> function instead.</p>
+</div>
+</section>
+<section id="S4.SS4.SSS0.Px3" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Process Loading</h4>
+
+<div id="S4.SS4.SSS0.Px3.p1" class="ltx_para">
+<p class="ltx_p">Usually, if a xv6 process is loaded, the ELF header <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib42" class="ltx_ref">32</a>]</cite> is parsed and the program segments are loaded into memory, page by page <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib2" class="ltx_ref">6</a>]</cite>. For every page in the program image, a new physical page is acquired and a mapping in the page table created. For the segmented design, no page table is created and filled on process creation. Instead, an ASID is acquired and the address space is then filled according to the virtual addresses on top of the physical offset defined by the ASID.</p>
+</div>
+</section>
+<section id="S4.SS4.SSS0.Px4" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">sbrk()</h4>
+
+<div id="S4.SS4.SSS0.Px4.p1" class="ltx_para">
+<p class="ltx_p">The <span class="ltx_text ltx_font_typewriter">sbrk()</span> system call is used by the program to increase the size
+of the programs data segment. Typically, this call would demand a new page from the physical memory allocator
+and then add a new PTE to the page table.
+This system call normally returns the previous program break if it was successful (so basically a pointer to
+the new program area) and <span class="ltx_text ltx_font_typewriter">-1</span> if it was not successful.
+Instead, this design checks if the program size would increase to be bigger than the maximum program size and
+then returns <span class="ltx_text ltx_font_typewriter">-1</span> if it is. Else it will return the previous program break, which is also a pointer to the new memory area <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib41" class="ltx_ref">28</a>]</cite>.</p>
+</div>
+</section>
+</section>
+</section>
+<section id="S5" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">5.5 </span>Debugging</h2>
+
+<div id="S5.p1" class="ltx_para">
+<p class="ltx_p">When making simultaneous changes to both the Qemu emulator and xv6, it can be difficult to determine where bugs originate from. This section first describes how to debug Qemu and xv6 individually and then outlines a combined debugging process. This can be useful, for example, when trying to trace the code path between software and emulated hardware. This is not a guide on using GDB but rather a collection of specific tricks that were useful for debugging the code in this work. Perhaps they will also be helpful in other scenarios.</p>
+</div>
+<section id="S5.SS1" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.5.1 </span>xv6</h3>
+
+<div id="S5.SS1.p1" class="ltx_para">
+<p class="ltx_p">The Makefile in the xv6-riscv source repository has a rule <span class="ltx_text ltx_font_typewriter">qemu-gdb</span> to start xv6 in Qemu with a GDB server. In another terminal, you can then start GDB with the binary you want to debug and connect to the gdbstub using <span class="ltx_text ltx_font_typewriter">target remote:&lt;port&gt;</span>. A comment in the Makefile suggests that this rule is intended for user-mode debugging, but nothing prevents you from also debugging the kernel, which is particularly useful when making changes to the memory system.</p>
+</div>
+<section id="S5.SS1.SSS0.Px1" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Debugging user mode</h4>
+
+<div id="S5.SS1.SSS0.Px1.p1" class="ltx_para">
+<p class="ltx_p">When debugging a user-mode program, you often want to start at the <span class="ltx_text ltx_font_typewriter">main</span> function. If you set a breakpoint at this function, a breakpoint is set at a rather low virtual address. If you set the breakpoint before even starting the kernel, it might stop immediately after starting. This happens because you’re currently in the Qemu boot ROM, which is mapped by Qemu into the emulated memory layout in the range <span class="ltx_text ltx_font_typewriter">0x0 - 0x1000</span>. The debugger does not differentiate between virtual and physical addresses and simply looks at what the program counter (PC) contains.</p>
+</div>
+</section>
+<section id="lst:fake_pt" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Debugging the kernel</h4>
+
+<div id="S5.SS1.SSS0.Px2.p1" class="ltx_para">
+<p class="ltx_p">After replacing the VM system, an interesting effect was observed when debugging the kernel: As soon as the <span class="ltx_text ltx_font_typewriter">satp</span> register is set in the <span class="ltx_text ltx_font_typewriter">kvminithart()</span> function, GDB can no longer display the code at the current address (or any following ones). This is due to the value of the <span class="ltx_text ltx_font_typewriter">satp</span> register. After the VM system was redesigned, it no longer contains the <span class="ltx_text ltx_font_typewriter">PPN</span>. Only the <span class="ltx_text ltx_font_typewriter">MODE</span> and <span class="ltx_text ltx_font_typewriter">ASID</span> fields are relevant for the new system. There is no longer a page table that the PPN could point to. This behavior suggests that the gdbstub implemented by Qemu performs a hardware-emulated page walk to obtain the physical addresses and, consequently, the code. This, of course, does not work without a page table. One way to debug the kernel properly in GDB again would be to rebuild the kernel page table as before. However, since all the kernel mappings are direct mappings, it is sufficient to place a PTE for the address <span class="ltx_text ltx_font_typewriter">0x80000000</span>, where the kernel code begins, behind the PPN in <span class="ltx_text ltx_font_typewriter">satp</span>.</p>
+</div>
+<div id="S5.SS1.SSS0.Px2.p2" class="ltx_para">
+<p class="ltx_p">A whole page was allocated in the code as follows:</p>
+<div class="ltx_listing ltx_lst_language_c ltx_lstlisting ltx_listing">
+
+<div id="lstnumberx270" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">uint64</span><span class="ltx_text ltx_lst_space"> </span>*<span class="ltx_text ltx_lst_identifier">pt</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span>(<span class="ltx_text ltx_lst_identifier">uint64</span>*)<span class="ltx_text ltx_lst_identifier">kalloc</span>();</div>
+<div id="lstnumberx271" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">for</span>(<span class="ltx_text ltx_lst_identifier">uint64</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">i</span><span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span>0<span class="ltx_text ltx_lst_space"> </span>;<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">i</span><span class="ltx_text ltx_lst_space"> </span>&lt;<span class="ltx_text ltx_lst_space"> </span>512;<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">i</span>++)<span class="ltx_text ltx_lst_space"> </span>{</div>
+<div id="lstnumberx272" class="ltx_listingline"><span class="ltx_text ltx_lst_space">      </span><span class="ltx_text ltx_lst_identifier">pt</span>[<span class="ltx_text ltx_lst_identifier">i</span>]<span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span>0<span class="ltx_text ltx_lst_identifier">xffffffffffffffff</span>;</div>
+<div id="lstnumberx273" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>}</div>
+<div id="lstnumberx274" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">pt</span>[2]<span class="ltx_text ltx_lst_space"> </span>=<span class="ltx_text ltx_lst_space"> </span>((0<span class="ltx_text ltx_lst_identifier">x80000000</span><span class="ltx_text ltx_lst_space"> </span>&gt;&gt;<span class="ltx_text ltx_lst_space"> </span>2)|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PTE_V</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PTE_X</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PTE_W</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">PTE_R</span>);</div>
+</div>
+<p class="ltx_p">However, it would also be sufficient to allocate only the space for a single PTE. The PPN must be set so that at least the entry at index 2 is present. Interpreting the address <span class="ltx_text ltx_font_typewriter">0x80000000</span> as a virtual address yields a value of 2 for the <span class="ltx_text ltx_font_typewriter">VPN[2]</span> field. By marking this top-level page table entry as valid, the memory at this address is treated as a 1 GB superpage. This is enough to cover the kernel code, and the code can once again be viewed as usual during debugging.</p>
+</div>
+</section>
+<section id="S5.SS1.SSS0.Px3" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Verifying Addresses in Binaries</h4>
+
+<div id="S5.SS1.SSS0.Px3.p1" class="ltx_para">
+<p class="ltx_p">Implementing the vectored trap vectoring mode
+requires moving the interrupt handler code for the timer interrupt to a specific offset
+from the address specified in the <span class="ltx_text ltx_font_typewriter">mtvec</span> <span class="ltx_text ltx_font_typewriter">BASE</span> field.
+To verify the correct placement of the label, the unix <span class="ltx_text ltx_font_typewriter">nm</span> tool is very useful:
+It lists the symbols of an object file and their addresses.
+Looking back at the code in listing <a href="#lst:defaultTrapHandler" class="ltx_ref"><span class="ltx_text ltx_ref_tag">5.10</span></a>, the label <span class="ltx_text ltx_font_typewriter">IRQ_7</span>
+is supposed to come exactly <span class="ltx_text ltx_font_typewriter">0x1c</span> bytes after the <span class="ltx_text ltx_font_typewriter">mtvec_vector_table</span> label.</p>
+</div>
+<div id="S5.SS1.SSS0.Px3.p2" class="ltx_para">
+<p class="ltx_p">The following call confirms the correct placement of the symbols:</p>
+</div>
+<div id="S5.SS1.SSS0.Px3.p3" class="ltx_para">
+<div class="ltx_listing ltx_lst_language_sh ltx_lstlisting ltx_listing">
+
+<div id="lstnumberx275" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span><span class="ltx_text ltx_lst_identifier">$</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">nm</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">kernel</span>/<span class="ltx_text ltx_lst_identifier">kernel</span><span class="ltx_text ltx_lst_space"> </span>|<span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">grep</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_string">’mtvec_vector_table\|IRQ_7’</span></div>
+<div id="lstnumberx276" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>00000000800092<span class="ltx_text ltx_lst_identifier">cc</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">t</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">IRQ_7</span></div>
+<div id="lstnumberx277" class="ltx_listingline"><span class="ltx_text ltx_lst_space">    </span>00000000800092<span class="ltx_text ltx_lst_identifier">b0</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">T</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">mtvec_vector_table</span></div>
+</div>
+</div>
+</section>
+</section>
+<section id="S5.SS2" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.5.2 </span>QEMU Monitor</h3>
+
+<div id="S5.SS2.p1" class="ltx_para">
+<p class="ltx_p">With the Qemu monitor, all kinds of information about the running emulation can be displayed. Particularly interesting for this work would be the monitor for the mappings currently contained in the emulated TLB. However, for RISC-V, this was not available.</p>
+</div>
+</section>
+<section id="S5.SS3" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.5.3 </span>QEMU Record/Replay</h3>
+
+<div id="S5.SS3.p1" class="ltx_para">
+<p class="ltx_p">QEMUs Record/Replay feature allows a deterministic replay of a machine’s execution by recording
+all non-deterministic events that happened. This can be particularly helpful for investigating bugs
+that occur as a result of an interrupt or that require special preconditions or timings to occur.
+With the Record/Replay feature, it is easy to recreate the situation in which a bug or unexpected
+behavior occurred.
+For this project, especially the mouse and keyboard input and the hardware clock are interesting
+non-deterministic events that influence the execution of the system <cite class="ltx_cite ltx_citemacro_cite">[<a href="/bachelor-thesis/references/#bib29" class="ltx_ref">9</a>]</cite>.</p>
+</div>
+</section>
+<section id="S5.SS4" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.5.4 </span>Double GDB Setup</h3>
+
+<div id="S5.SS4.p1" class="ltx_para">
+<p class="ltx_p">Sometimes it is useful to debug both QEMU and xv6 at the same time to follow the control path between the system running on the emulator and the emulator itself. This is particularly useful when examining the correctness of custom interfaces between the two.</p>
+</div>
+<div id="S5.SS4.p2" class="ltx_para">
+<p class="ltx_p">This set requires QEMU to be started within gdb and with the gdbstub for QEMU enabled. Once QEMU is running in gdb, another terminal can be opened to connect to the gdbstub. From there, xv6 can be started.</p>
+</div>
+<div id="S5.SS4.p3" class="ltx_para">
+<p class="ltx_p">Sensible breakpoints are then necessary to follow the control flow between QEMU and xv6. For debugging the TLB filling path, I used breakpoints in the TLB triggering routine and the exception handler on xv6 side and breaks at the <span class="ltx_text ltx_font_typewriter">tlbh</span> and <span class="ltx_text ltx_font_typewriter">tlbl</span> callbacks on the QEMU side.</p>
+</div>
+</section>
+</section>
+</section>
+

@@ -1,0 +1,7 @@
+{
+  "key": "bachelor", "url": "/bachelor-thesis/", "dir": "bachelor-thesis", "bib": "clean-lit.bib", "label": "Bachelor’s thesis",
+  "title": "Alternative Approaches for Virtual Memory Management",
+  "byline": "Bachelor’s thesis by Max Meidinger, University of Bamberg",
+  "pages": {"Ch1": "introduction", "chap_fund": "fundamentals", "chap_related": "related-work", "chap_theory": "theory", "chap_impl": "implementation",
+            "chap_eval": "evaluation", "chap_conclusion": "conclusion", "appendixa": "abbreviations", "bib": "references"}
+}

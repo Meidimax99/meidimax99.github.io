@@ -1,18 +1,22 @@
 """Turn LaTeXML's HTML into Jekyll pages under <blog>/thesis/, with only the figures they use."""
-import re,sys,html,shutil,subprocess,pathlib,hashlib
+import re,sys,json,html,shutil,subprocess,pathlib,hashlib
 from concurrent.futures import ThreadPoolExecutor
 from lxml import html as H, etree
-src,work,blog=map(pathlib.Path,sys.argv[1:4])
-out=blog/'thesis'; shutil.rmtree(out,ignore_errors=True); (out/'figures').mkdir(parents=True)
-PAGES=[('index','index'),('chap_introduction','introduction'),('chap_background','background'),('dse','design-space-exploration'),
- ('chap_eval','evaluation'),('chap_conclusion','conclusion'),('app_further-experiments','further-experiments'),('app_model-graphs','model-graphs'),('bib','references')]
-slug=dict(PAGES); url=lambda n:'/thesis/' if n=='index' else f'/thesis/{slug[n]}/'
+src,work,blog,conf=map(pathlib.Path,sys.argv[1:5]); conf=json.loads(conf.read_text())
+out=blog/conf['dir']; shutil.rmtree(out,ignore_errors=True); (out/'figures').mkdir(parents=True)
+PAGES=[('index','index'),*conf['pages'].items()]
+slug=dict(PAGES); base=conf['url']; url=lambda n:base if n=='index' else f'{base}{slug[n]}/'
 figs={}
 def figure(path):
     if path not in figs:
-        p=src/'figures'/path
+        p=(work if path.startswith('drawn/') else src/'figures')/path
         figs[path]=(p,re.sub(r'[^a-z0-9.-]+','-',path.lower()).strip('-').rsplit('.',1)[0]+('.svg' if p.suffix=='.pdf' else p.suffix))
     return figs[path][1]
+def natural(path):
+    """Width in CSS pixels."""
+    p=(work if path.startswith('drawn/') else src/'figures')/path
+    if p.suffix=='.pdf': return float(re.search(r'Page size:\s+([\d.]+)',subprocess.run(['pdfinfo',p],capture_output=True,text=True,check=True).stdout)[1])*4/3
+    return float(re.search(r'<svg[^>]*?\swidth="([\d.]+)',p.read_text())[1])
 def unwrap(e): e.drop_tag()
 def cls(e): return (e.get('class') or '').split()
 XH='{http://www.w3.org/1999/xhtml}'
@@ -28,8 +32,9 @@ for name,sl in PAGES:
         _,place,w,path=a.get('href').split(':',3)
         if place in('wide','margin'): f=a.xpath('ancestor::figure')[-1]; f.set('class',f.get('class')+' '+place)
         fig=a.xpath('ancestor::figure')[0]; tag=fig.xpath('./figcaption//*[contains(@class,"ltx_tag")]') or fig.xpath('.//figcaption//*[contains(@class,"ltx_tag")]')
-        img=etree.Element('img',src='/thesis/figures/'+figure(path),alt=re.sub(r'[\s:]+$','',tag[0].text_content()) if tag else 'Figure',loading='lazy')
-        if float(w)<1: img.set('style',f'width:{float(w)*100:g}%')
+        img=etree.Element('img',src=base+'figures/'+figure(path),alt=re.sub(r'[\s:]+$','',tag[0].text_content()) if tag else 'Figure',loading='lazy')
+        if w[0]=='s': img.set('style',f'width:{natural(path)*float(w[1:]):.0f}px')
+        elif float(w)<1: img.set('style',f'width:{float(w)*100:g}%')
         img.tail=a.tail; a.getparent().replace(a,img)
     for e in list(c.iter('span','p')):
         k=cls(e)
@@ -49,7 +54,7 @@ for name,sl in PAGES:
         if e.tag=='a' and e.get('href'):
             m=re.match(r'^([\w-]+)\.html(#.*)?$',e.get('href'))
             if m and m[1] in slug: e.set('href',''+url(m[1])+(m[2] or ''))
-            elif e.get('href')=='./' : e.set('href','/thesis/')
+            elif e.get('href')=='./' : e.set('href',base)
     for e in c.find_class('ltx_missing_label'): e.text='??'
     for t in c.xpath('.//table[contains(@class,"ltx_tabular")]'):
         w=etree.Element('div'); w.set('class','table-scroll'); w.set('tabindex','0'); w.tail=t.tail; t.tail=None; t.getparent().replace(t,w); w.append(t)
@@ -68,6 +73,15 @@ for name,sl in PAGES:
             t=a.text_content()
             if t in seen: a.getprevious().tail=a.tail if a.getprevious() is not None else ''; a.tail=None; a.drop_tree()
             seen.add(t)
+    # code listings: drop the download link, mark added and removed lines of diffs
+    for e in c.find_class('ltx_listing_data'): e.drop_tree()
+    for r in c.find_class('ltx_listingline'):
+        r.text=(r.text or '').lstrip('\n')
+        if len(r): r[-1].tail=(r[-1].tail or '').rstrip('\n')
+    for l in c.find_class('ltx_lst_language_diff'):
+        for r in l.find_class('ltx_listingline'):
+            k={'+':'added','-':'removed','@':'hunk'}.get(r.text_content().strip()[:1])
+            if k: r.set('class',r.get('class')+' '+k)
     # neighbouring half-width figures share a row
     for f in c.xpath('.//figure[contains(concat(" ",@class," ")," half ")]'):
         prev=f.getprevious()
@@ -86,13 +100,13 @@ q=lambda s:'"'+s.replace('\\','\\\\').replace('"','\\"')+'"'
 for i,(name,sl) in enumerate(PAGES):
     title,toc,b=pages[name]
     b=re.sub(r'\{(?=[{%])','{<!-- -->',b)
-    fm=f'---\nlayout: thesis\ntitle: {q(title+" – Master’s thesis" if name!="index" else "Master’s thesis")}\nheading: {q(title)}\npermalink: {url(name)}\n'
+    fm=f'---\nlayout: thesis\nthesis: {conf["key"]}\ntitle: {q(f"{title} – {conf['label']}" if name!="index" else conf['label'])}\nheading: {q(title)}\npermalink: {url(name)}\n'
     if i: fm+=f'prev_page: {{url: {url(PAGES[i-1][0])}, title: {q(pages[PAGES[i-1][0]][0])}}}\n'
     if i+1<len(PAGES): fm+=f'next_page: {{url: {url(PAGES[i+1][0])}, title: {q(pages[PAGES[i+1][0]][0])}}}\n'
     if toc: fm+='sections:\n'+''.join(f'  - {{id: {q(a)}, title: {q(t)}}}\n' for a,t in toc)
     (out/f'{sl}.html').write_text(fm+'---\n'+b+'\n')
-(blog/'_data').mkdir(exist_ok=True)
-(blog/'_data/thesis.yml').write_text('# Generated by the thesis converter\n'+''.join(f'- {{url: {url(n)}, title: {q(pages[n][0])}}}\n' for n,_ in PAGES))
+(blog/'_data/theses').mkdir(parents=True,exist_ok=True)
+(blog/f"_data/theses/{conf['key']}.yml").write_text('# Generated by tools/thesis\n'+''.join(f'{k}: {q(conf[k])}\n' for k in('label','title','byline','url'))+'pages:\n'+''.join(f'  - {{url: {url(n)}, title: {q(pages[n][0])}}}\n' for n,_ in PAGES))
 def copy(v):
     p,n=v; t=out/'figures'/n
     if p.suffix=='.pdf': subprocess.run(['pdftocairo','-svg',p,t],check=True)

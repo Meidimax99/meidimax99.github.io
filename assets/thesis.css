@@ -10,6 +10,8 @@
 .thesis-text h2 + p, h2 + .ltx_para p, h3 + .ltx_para p { margin-top: 0; }
 
 .ltx_font_bold { font-weight: 700; }
+.ltx_font_medium { font-weight: 400; }
+.ltx_font_upright { font-style: normal; }
 .ltx_font_italic { font-style: italic; }
 .ltx_font_typewriter { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
 .ltx_note { display: none; }
@@ -78,3 +80,14 @@
 
 .thesis-text cite { font-style: normal; }
 .ltx_eqn_cell { white-space: nowrap; }
+
+/* Code listings */
+.ltx_listing { margin: 1rem 0; padding: .9rem 1rem; overflow-x: auto; background: var(--code); border-radius: 4px; font: .8125rem/1.55 ui-monospace, Menlo, Consolas, monospace; }
+.ltx_listingline { white-space: pre; min-height: 1.55em; }
+.ltx_listingline .ltx_font_typewriter { font-size: 1em; }
+.ltx_lst_keyword { font-weight: 400; color: var(--accent); }
+.ltx_lst_string { color: var(--string); }
+.ltx_lst_comment, .hunk { color: var(--muted); }
+.ltx_tag_listingline { color: var(--muted); }
+.added { background: color-mix(in srgb, #2e9e44 18%, transparent); }
+.removed { background: color-mix(in srgb, #d33 16%, transparent); }

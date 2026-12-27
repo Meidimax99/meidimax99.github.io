@@ -1,0 +1,33 @@
+---
+layout: thesis
+thesis: bachelor
+title: "Bachelor’s thesis"
+heading: "Abstract"
+permalink: /bachelor-thesis/
+next_page: {url: /bachelor-thesis/introduction/, title: "1 Introduction"}
+---
+<article class="ltx_document">
+
+
+
+<div class="ltx_abstract">
+
+    
+<p class="ltx_p"><em class="ltx_emph ltx_font_italic">Virtual Memory</em> (VM) is a fundamental component of modern computer systems, widely adopted across various computing environments, from embedded devices to large-scale data centers. While it initially served to automate memory management by transparently swapping pages between main memory and secondary storage, it now plays a crucial role in ensuring system security, process isolation, and overall flexibility of memory handling. However, the increasing overhead associated with traditional VM systems — originally designed for resource-constrained environments — has led to performance bottlenecks, particularly in systems with high memory demands and applications with poor spatial locality. The ever-increasing depth of conventional <span class="ltx_text ltx_font_italic">Hierarchical Page Tables</span> further exacerbates these challenges.</p>
+    
+<p class="ltx_p">To address these limitations, alternative approaches like <em class="ltx_emph ltx_font_italic">Inverted Page Tables</em> are used, but they have their own set of downsides. The plethora of designs and approaches to optimizing these designs suggest general performance problems. This thesis proposes an approach that aims to eliminate the need for page tables and main memory accesses altogether by using specialized mapping functions instead of costly page table walks. These mappings promise faster address translation, as they omit the cost associated with the page table accesses, while providing flexibility to system designers by defining them in software. This allows tailoring the VM system to specific use cases.</p>
+    
+<p class="ltx_p">The thesis details the theoretical foundations and practical implementation of a platform designed to facilitate the exploration and experimentation with such mapping functions. It also presents an initial simplified VM system prototype that demonstrates the feasibility of the approach.</p>
+  
+</div>
+
+
+
+
+
+
+
+
+
+</article>
+
