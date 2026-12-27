@@ -1,0 +1,31 @@
+---
+layout: thesis
+title: "Master’s thesis"
+heading: "Abstract"
+permalink: /thesis/
+next_page: {url: /thesis/introduction/, title: "1 Introduction"}
+---
+<article class="ltx_document">
+
+
+
+<div class="ltx_abstract">
+
+    
+<p class="ltx_p">Convolutional Neural Networks (CNNs) have become essential for many computer vision tasks such as image classification, object detection and semantic segmentation. State-of-the-art models come with high computational demands that require efficient acceleration. FPGAs are a popular choice, as they can host energy-efficient, high-throughput inference designs. Streaming dataflow designs are particularly efficient, as they create custom per-layer pipelines which confine most of the data movement on chip. As these accelerators also prefer to keep model parameters on chip, on-chip buffer space becomes a limiting factor. Long skip connections, a ubiquitous structure of today’s networks, aggravate this problem further, as they require large amounts of buffer space to synchronize the diverging branches of the model’s architecture. Off-chip eviction instead moves the activations of skip connections temporarily to off-chip memory, but this puts additional load on the memory bus, which can lead to stalls in the compute pipeline if the processing engines cannot be fed. This problem can be alleviated using lossless compression, but lossless compression is fundamentally limited.</p>
+    
+<p class="ltx_p">This thesis explores lossy compression of the evicted activations instead, trading a bounded loss of inference accuracy for a higher compression ratio, without retraining. Starting from SZ1, a prediction-based compressor whose model fits the streaming paradigm, we develop ASZ (Activation SZ) in a design space exploration, which adds block-level error thresholds, new prediction functions, per-channel selection of the prediction functions, and Huffman coding and downsampling stages. We evaluate ASZ against lossless (Huffman coding, RLE) and lossy baselines (quantization with Huffman coding (QH), Lorenzo prediction, SZ1, downsampling, SVD and JPEG) on the <math id="m1" class="ltx_Math" display="inline"><mn>74</mn></math> skip connections of eight CNN classifiers on ImageNet, CIFAR-10 and CIFAR-100, and estimate the hardware cost of every method.</p>
+    
+<p class="ltx_p">Lossy compression goes well beyond lossless encoding: on every connection, a lossy method exceeds the best lossless one, on <math id="m2" class="ltx_Math" display="inline"><mn>71</mn></math> of them at a cost of at most <math id="m3" class="ltx_Math" display="inline"><mn>0.1</mn></math> pp of top-1 accuracy. Within a budget of <math id="m4" class="ltx_Math" display="inline"><mn>1</mn></math> pp, the streaming-compatible compressors QH, Lorenzo and ASZ reach geometric-mean compression ratios of <math id="m5" class="ltx_Math" display="inline"><mn>3.9</mn></math>, <math id="m6" class="ltx_Math" display="inline"><mn>3.8</mn></math> and <math id="m7" class="ltx_Math" display="inline"><mn>3.5</mn></math>, <math id="m8" class="ltx_Math" display="inline"><mn>2.3</mn></math> to <math id="m9" class="ltx_Math" display="inline"><mn>2.6</mn></math> times the <math id="m10" class="ltx_Math" display="inline"><mn>1.5</mn></math> of Huffman coding, while RLE does not compress on average. ASZ improves on SZ1 (<math id="m11" class="ltx_Math" display="inline"><mn>2.7</mn></math>), but trails the quantizers on most connections, since SZ1-type compressors spend their bits on the choice of a prediction function rather than on the values or their residuals. JPEG reaches <math id="m12" class="ltx_Math" display="inline"><mn>6.6</mn></math>, but buffers eight rows per channel and needs multipliers on the data path. When several connections are compressed, their errors add up and the ratio within the budget falls, least for the error-bounded Lorenzo and SZ1; with three connections, the best lossy method still stays <math id="m13" class="ltx_Math" display="inline"><mn>1.5</mn></math> to <math id="m14" class="ltx_Math" display="inline"><mn>4.3</mn></math> times above Huffman coding. Lossy compression can thus substantially reduce the off-chip traffic of evicted skip connections, and QH, the cheapest lossy compressor and the best streaming-compatible one in ratio, offers the best trade-off between compression ratio and hardware cost.</p>
+  
+</div>
+
+
+
+
+
+
+
+
+</article>
+

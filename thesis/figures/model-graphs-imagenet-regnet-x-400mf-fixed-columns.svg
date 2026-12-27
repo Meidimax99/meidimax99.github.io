@@ -1,0 +1,1118 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="802.0pt" height="583.0pt" viewBox="0 0 802.0 583.0">
+<g transform="translate(0.0 0)">
+<g id="c0_graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 499.75)">
+<polygon fill="white" stroke="none" points="-4,4 -4,-499.75 177.14,-499.75 177.14,4 -4,4"/>
+<!-- x -->
+<g id="c0_node1" class="node">
+<title>x</title>
+<path fill="none" stroke="black" d="M103.25,-495.75C103.25,-495.75 60.64,-495.75 60.64,-495.75 57.79,-495.75 54.95,-492.9 54.95,-490.06 54.95,-490.06 54.95,-484.37 54.95,-484.37 54.95,-481.52 57.79,-478.68 60.64,-478.68 60.64,-478.68 103.25,-478.68 103.25,-478.68 106.1,-478.68 108.95,-481.52 108.95,-484.37 108.95,-484.37 108.95,-490.06 108.95,-490.06 108.95,-492.9 106.1,-495.75 103.25,-495.75"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-484.09" font-family="Helvetica,sans-Serif" font-size="10.00">input</text>
+</g>
+<!-- stem_0 -->
+<g id="c0_node2" class="node">
+<title>stem_0</title>
+<path fill="none" stroke="black" d="M121.45,-466.68C121.45,-466.68 42.44,-466.68 42.44,-466.68 39.6,-466.68 36.75,-463.83 36.75,-460.99 36.75,-460.99 36.75,-455.3 36.75,-455.3 36.75,-452.45 39.6,-449.61 42.44,-449.61 42.44,-449.61 121.45,-449.61 121.45,-449.61 124.3,-449.61 127.14,-452.45 127.14,-455.3 127.14,-455.3 127.14,-460.99 127.14,-460.99 127.14,-463.83 124.3,-466.68 121.45,-466.68"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-455.02" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+</g>
+<!-- x&#45;&gt;stem_0 -->
+<g id="c0_edge1" class="edge">
+<title>x&#45;&gt;stem_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M81.95,-478.24C81.95,-476.6 81.95,-474.83 81.95,-473.06"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="83.7,-473.37 81.95,-468.37 80.2,-473.37 83.7,-473.37"/>
+</g>
+<!-- trunk_output_block1_block1_0_proj_0 -->
+<g id="c0_node3" class="node">
+<title>trunk_output_block1_block1_0_proj_0</title>
+<path fill="none" stroke="black" d="M71.58,-437.61C71.58,-437.61 26.32,-437.61 26.32,-437.61 23.47,-437.61 20.63,-434.76 20.63,-431.92 20.63,-431.92 20.63,-426.23 20.63,-426.23 20.63,-423.38 23.47,-420.54 26.32,-420.54 26.32,-420.54 71.57,-420.54 71.57,-420.54 74.42,-420.54 77.27,-423.38 77.27,-426.23 77.27,-426.23 77.27,-431.92 77.27,-431.92 77.27,-434.76 74.42,-437.61 71.58,-437.61"/>
+<text xml:space="preserve" text-anchor="middle" x="48.95" y="-425.95" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- stem_0&#45;&gt;trunk_output_block1_block1_0_proj_0 -->
+<g id="c0_edge2" class="edge">
+<title>stem_0&#45;&gt;trunk_output_block1_block1_0_proj_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M72.22,-449.17C69.43,-446.88 66.32,-444.33 63.31,-441.86"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="64.62,-440.67 59.65,-438.85 62.4,-443.38 64.62,-440.67"/>
+</g>
+<!-- trunk_output_block1_block1_0_f_a_0 -->
+<g id="c0_node5" class="node">
+<title>trunk_output_block1_block1_0_f_a_0</title>
+<path fill="none" stroke="black" d="M161.14,-408.54C161.14,-408.54 94.75,-408.54 94.75,-408.54 88.75,-408.54 82.75,-402.54 82.75,-396.54 82.75,-396.54 82.75,-377.97 82.75,-377.97 82.75,-371.97 88.75,-365.97 94.75,-365.97 94.75,-365.97 161.14,-365.97 161.14,-365.97 167.14,-365.97 173.14,-371.97 173.14,-377.97 173.14,-377.97 173.14,-396.54 173.14,-396.54 173.14,-402.54 167.14,-408.54 161.14,-408.54"/>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-396.88" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-384.13" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-371.38" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- stem_0&#45;&gt;trunk_output_block1_block1_0_f_a_0 -->
+<g id="c0_edge3" class="edge">
+<title>stem_0&#45;&gt;trunk_output_block1_block1_0_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M87.22,-449.24C92.97,-440.63 102.47,-426.4 110.85,-413.86"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="112.12,-415.1 113.44,-409.97 109.21,-413.16 112.12,-415.1"/>
+</g>
+<!-- trunk_output_block1_block1_0_longskip -->
+<g id="c0_node4" class="node">
+<title>trunk_output_block1_block1_0_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M68.2,-395.79C68.2,-395.79 5.69,-395.79 5.69,-395.79 2.84,-395.79 0,-392.94 0,-390.1 0,-390.1 0,-384.41 0,-384.41 0,-381.56 2.85,-378.72 5.69,-378.72 5.69,-378.72 68.2,-378.72 68.2,-378.72 71.05,-378.72 73.89,-381.56 73.89,-384.41 73.89,-384.41 73.89,-390.1 73.89,-390.1 73.89,-392.94 71.05,-395.79 68.2,-395.79"/>
+<text xml:space="preserve" text-anchor="middle" x="36.95" y="-384.13" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip block1&#45;0</text>
+</g>
+<!-- trunk_output_block1_block1_0_proj_0&#45;&gt;trunk_output_block1_block1_0_longskip -->
+<g id="c0_edge4" class="edge">
+<title>trunk_output_block1_block1_0_proj_0&#45;&gt;trunk_output_block1_block1_0_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M46.63,-420.4C45.06,-415.18 42.93,-408.12 41.07,-401.96"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="42.8,-401.62 39.68,-397.34 39.45,-402.63 42.8,-401.62"/>
+</g>
+<!-- add -->
+<g id="c0_node6" class="node">
+<title>add</title>
+<path fill="none" stroke="black" d="M103.25,-353.97C103.25,-353.97 60.64,-353.97 60.64,-353.97 57.79,-353.97 54.95,-351.12 54.95,-348.28 54.95,-348.28 54.95,-342.59 54.95,-342.59 54.95,-339.75 57.79,-336.9 60.64,-336.9 60.64,-336.9 103.25,-336.9 103.25,-336.9 106.1,-336.9 108.95,-339.75 108.95,-342.59 108.95,-342.59 108.95,-348.28 108.95,-348.28 108.95,-351.12 106.1,-353.97 103.25,-353.97"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-342.31" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block1_block1_0_longskip&#45;&gt;add -->
+<g id="c0_edge5" class="edge">
+<title>trunk_output_block1_block1_0_longskip&#45;&gt;add</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M45.62,-378.58C52.14,-372.81 61.17,-364.81 68.61,-358.24"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="69.5,-359.79 72.08,-355.16 67.18,-357.17 69.5,-359.79"/>
+</g>
+<!-- trunk_output_block1_block1_0_f_a_0&#45;&gt;add -->
+<g id="c0_edge6" class="edge">
+<title>trunk_output_block1_block1_0_f_a_0&#45;&gt;add</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M104.14,-365.65C101.18,-363.08 98.24,-360.54 95.51,-358.18"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="96.71,-356.9 91.79,-354.96 94.42,-359.55 96.71,-356.9"/>
+</g>
+<!-- trunk_output_block2_block2_0_proj_0 -->
+<g id="c0_node7" class="node">
+<title>trunk_output_block2_block2_0_proj_0</title>
+<path fill="none" stroke="black" d="M83.58,-324.9C83.58,-324.9 38.32,-324.9 38.32,-324.9 35.47,-324.9 32.63,-322.06 32.63,-319.21 32.63,-319.21 32.63,-313.52 32.63,-313.52 32.63,-310.68 35.47,-307.83 38.32,-307.83 38.32,-307.83 83.57,-307.83 83.57,-307.83 86.42,-307.83 89.27,-310.68 89.27,-313.52 89.27,-313.52 89.27,-319.21 89.27,-319.21 89.27,-322.06 86.42,-324.9 83.58,-324.9"/>
+<text xml:space="preserve" text-anchor="middle" x="60.95" y="-313.24" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add&#45;&gt;trunk_output_block2_block2_0_proj_0 -->
+<g id="c0_edge7" class="edge">
+<title>add&#45;&gt;trunk_output_block2_block2_0_proj_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M75.76,-336.46C74.23,-334.49 72.56,-332.34 70.91,-330.21"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="72.35,-329.21 67.9,-326.33 69.58,-331.36 72.35,-329.21"/>
+</g>
+<!-- trunk_output_block2_block2_0_f_a_0 -->
+<g id="c0_node9" class="node">
+<title>trunk_output_block2_block2_0_f_a_0</title>
+<path fill="none" stroke="black" d="M161.14,-295.83C161.14,-295.83 94.75,-295.83 94.75,-295.83 88.75,-295.83 82.75,-289.83 82.75,-283.83 82.75,-283.83 82.75,-265.26 82.75,-265.26 82.75,-259.26 88.75,-253.26 94.75,-253.26 94.75,-253.26 161.14,-253.26 161.14,-253.26 167.14,-253.26 173.14,-259.26 173.14,-265.26 173.14,-265.26 173.14,-283.83 173.14,-283.83 173.14,-289.83 167.14,-295.83 161.14,-295.83"/>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-284.17" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-271.42" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-258.67" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add&#45;&gt;trunk_output_block2_block2_0_f_a_0 -->
+<g id="c0_edge8" class="edge">
+<title>add&#45;&gt;trunk_output_block2_block2_0_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M87.22,-336.53C92.97,-327.92 102.47,-313.69 110.85,-301.15"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="112.12,-302.39 113.44,-297.26 109.21,-300.45 112.12,-302.39"/>
+</g>
+<!-- trunk_output_block2_block2_0_longskip -->
+<g id="c0_node8" class="node">
+<title>trunk_output_block2_block2_0_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M68.2,-283.08C68.2,-283.08 5.69,-283.08 5.69,-283.08 2.84,-283.08 0,-280.24 0,-277.39 0,-277.39 0,-271.7 0,-271.7 0,-268.86 2.85,-266.01 5.69,-266.01 5.69,-266.01 68.2,-266.01 68.2,-266.01 71.05,-266.01 73.89,-268.86 73.89,-271.7 73.89,-271.7 73.89,-277.39 73.89,-277.39 73.89,-280.24 71.05,-283.08 68.2,-283.08"/>
+<text xml:space="preserve" text-anchor="middle" x="36.95" y="-271.42" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip block2&#45;0</text>
+</g>
+<!-- trunk_output_block2_block2_0_proj_0&#45;&gt;trunk_output_block2_block2_0_longskip -->
+<g id="c0_edge9" class="edge">
+<title>trunk_output_block2_block2_0_proj_0&#45;&gt;trunk_output_block2_block2_0_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M56.32,-307.69C53.04,-302.25 48.56,-294.82 44.74,-288.48"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="46.43,-287.89 42.35,-284.51 43.43,-289.69 46.43,-287.89"/>
+</g>
+<!-- add_1 -->
+<g id="c0_node10" class="node">
+<title>add_1</title>
+<path fill="none" stroke="black" d="M103.26,-241.26C103.26,-241.26 60.64,-241.26 60.64,-241.26 57.79,-241.26 54.95,-238.42 54.95,-235.57 54.95,-235.57 54.95,-229.88 54.95,-229.88 54.95,-227.04 57.79,-224.19 60.64,-224.19 60.64,-224.19 103.26,-224.19 103.26,-224.19 106.1,-224.19 108.95,-227.04 108.95,-229.88 108.95,-229.88 108.95,-235.57 108.95,-235.57 108.95,-238.42 106.1,-241.26 103.26,-241.26"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-229.6" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block2_block2_0_longskip&#45;&gt;add_1 -->
+<g id="c0_edge10" class="edge">
+<title>trunk_output_block2_block2_0_longskip&#45;&gt;add_1</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M45.62,-265.87C52.14,-260.1 61.17,-252.1 68.61,-245.53"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="69.5,-247.08 72.08,-242.45 67.18,-244.46 69.5,-247.08"/>
+</g>
+<!-- trunk_output_block2_block2_0_f_a_0&#45;&gt;add_1 -->
+<g id="c0_edge11" class="edge">
+<title>trunk_output_block2_block2_0_f_a_0&#45;&gt;add_1</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M104.14,-252.94C101.18,-250.37 98.24,-247.83 95.51,-245.47"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="96.71,-244.19 91.79,-242.25 94.42,-246.84 96.71,-244.19"/>
+</g>
+<!-- trunk_output_block2_block2_1_longskip -->
+<g id="c0_node11" class="node">
+<title>trunk_output_block2_block2_1_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M68.2,-199.44C68.2,-199.44 5.69,-199.44 5.69,-199.44 2.84,-199.44 0,-196.6 0,-193.75 0,-193.75 0,-188.06 0,-188.06 0,-185.22 2.85,-182.37 5.69,-182.37 5.69,-182.37 68.2,-182.37 68.2,-182.37 71.05,-182.37 73.89,-185.22 73.89,-188.06 73.89,-188.06 73.89,-193.75 73.89,-193.75 73.89,-196.6 71.05,-199.44 68.2,-199.44"/>
+<text xml:space="preserve" text-anchor="middle" x="36.95" y="-187.78" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip block2&#45;1</text>
+</g>
+<!-- add_1&#45;&gt;trunk_output_block2_block2_1_longskip -->
+<g id="c0_edge12" class="edge">
+<title>add_1&#45;&gt;trunk_output_block2_block2_1_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M73.27,-224.05C66.75,-218.28 57.72,-210.28 50.28,-203.71"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="51.71,-202.64 46.81,-200.63 49.39,-205.26 51.71,-202.64"/>
+</g>
+<!-- trunk_output_block2_block2_1_f_a_0 -->
+<g id="c0_node12" class="node">
+<title>trunk_output_block2_block2_1_f_a_0</title>
+<path fill="none" stroke="black" d="M161.14,-212.19C161.14,-212.19 94.75,-212.19 94.75,-212.19 88.75,-212.19 82.75,-206.19 82.75,-200.19 82.75,-200.19 82.75,-181.62 82.75,-181.62 82.75,-175.62 88.75,-169.62 94.75,-169.62 94.75,-169.62 161.14,-169.62 161.14,-169.62 167.14,-169.62 173.14,-175.62 173.14,-181.62 173.14,-181.62 173.14,-200.19 173.14,-200.19 173.14,-206.19 167.14,-212.19 161.14,-212.19"/>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-200.53" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-187.78" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-175.03" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_1&#45;&gt;trunk_output_block2_block2_1_f_a_0 -->
+<g id="c0_edge13" class="edge">
+<title>add_1&#45;&gt;trunk_output_block2_block2_1_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M90.81,-224.05C93.47,-221.75 96.54,-219.09 99.75,-216.31"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="100.64,-217.86 103.27,-213.26 98.35,-215.21 100.64,-217.86"/>
+</g>
+<!-- add_2 -->
+<g id="c0_node13" class="node">
+<title>add_2</title>
+<path fill="none" stroke="black" d="M103.26,-157.62C103.26,-157.62 60.64,-157.62 60.64,-157.62 57.79,-157.62 54.95,-154.78 54.95,-151.93 54.95,-151.93 54.95,-146.24 54.95,-146.24 54.95,-143.4 57.79,-140.55 60.64,-140.55 60.64,-140.55 103.26,-140.55 103.26,-140.55 106.1,-140.55 108.95,-143.4 108.95,-146.24 108.95,-146.24 108.95,-151.93 108.95,-151.93 108.95,-154.78 106.1,-157.62 103.26,-157.62"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-145.96" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block2_block2_1_longskip&#45;&gt;add_2 -->
+<g id="c0_edge14" class="edge">
+<title>trunk_output_block2_block2_1_longskip&#45;&gt;add_2</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M45.62,-182.23C52.14,-176.46 61.17,-168.46 68.61,-161.89"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="69.5,-163.44 72.08,-158.81 67.18,-160.82 69.5,-163.44"/>
+</g>
+<!-- trunk_output_block2_block2_1_f_a_0&#45;&gt;add_2 -->
+<g id="c0_edge15" class="edge">
+<title>trunk_output_block2_block2_1_f_a_0&#45;&gt;add_2</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M104.14,-169.3C101.18,-166.73 98.24,-164.19 95.51,-161.83"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="96.71,-160.55 91.79,-158.61 94.42,-163.2 96.71,-160.55"/>
+</g>
+<!-- trunk_output_block3_block3_0_proj_0 -->
+<g id="c0_node14" class="node">
+<title>trunk_output_block3_block3_0_proj_0</title>
+<path fill="none" stroke="black" d="M83.58,-128.55C83.58,-128.55 38.32,-128.55 38.32,-128.55 35.47,-128.55 32.63,-125.71 32.63,-122.86 32.63,-122.86 32.63,-117.17 32.63,-117.17 32.63,-114.33 35.47,-111.48 38.32,-111.48 38.32,-111.48 83.58,-111.48 83.58,-111.48 86.42,-111.48 89.27,-114.33 89.27,-117.17 89.27,-117.17 89.27,-122.86 89.27,-122.86 89.27,-125.71 86.42,-128.55 83.58,-128.55"/>
+<text xml:space="preserve" text-anchor="middle" x="60.95" y="-116.89" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_2&#45;&gt;trunk_output_block3_block3_0_proj_0 -->
+<g id="c0_edge16" class="edge">
+<title>add_2&#45;&gt;trunk_output_block3_block3_0_proj_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M75.76,-140.11C74.23,-138.14 72.56,-135.99 70.91,-133.86"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="72.35,-132.86 67.9,-129.98 69.58,-135.01 72.35,-132.86"/>
+</g>
+<!-- trunk_output_block3_block3_0_f_a_0 -->
+<g id="c0_node16" class="node">
+<title>trunk_output_block3_block3_0_f_a_0</title>
+<path fill="none" stroke="black" d="M161.14,-99.48C161.14,-99.48 94.75,-99.48 94.75,-99.48 88.75,-99.48 82.75,-93.48 82.75,-87.48 82.75,-87.48 82.75,-68.91 82.75,-68.91 82.75,-62.91 88.75,-56.91 94.75,-56.91 94.75,-56.91 161.14,-56.91 161.14,-56.91 167.14,-56.91 173.14,-62.91 173.14,-68.91 173.14,-68.91 173.14,-87.48 173.14,-87.48 173.14,-93.48 167.14,-99.48 161.14,-99.48"/>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-87.82" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-75.07" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-62.32" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_2&#45;&gt;trunk_output_block3_block3_0_f_a_0 -->
+<g id="c0_edge17" class="edge">
+<title>add_2&#45;&gt;trunk_output_block3_block3_0_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M87.22,-140.18C92.97,-131.57 102.47,-117.34 110.85,-104.8"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="112.12,-106.04 113.44,-100.91 109.21,-104.1 112.12,-106.04"/>
+</g>
+<!-- trunk_output_block3_block3_0_longskip -->
+<g id="c0_node15" class="node">
+<title>trunk_output_block3_block3_0_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M68.2,-86.73C68.2,-86.73 5.69,-86.73 5.69,-86.73 2.84,-86.73 0,-83.89 0,-81.04 0,-81.04 0,-75.35 0,-75.35 0,-72.51 2.85,-69.66 5.69,-69.66 5.69,-69.66 68.2,-69.66 68.2,-69.66 71.05,-69.66 73.89,-72.51 73.89,-75.35 73.89,-75.35 73.89,-81.04 73.89,-81.04 73.89,-83.89 71.05,-86.73 68.2,-86.73"/>
+<text xml:space="preserve" text-anchor="middle" x="36.95" y="-75.07" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip block3&#45;0</text>
+</g>
+<!-- trunk_output_block3_block3_0_proj_0&#45;&gt;trunk_output_block3_block3_0_longskip -->
+<g id="c0_edge18" class="edge">
+<title>trunk_output_block3_block3_0_proj_0&#45;&gt;trunk_output_block3_block3_0_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M56.32,-111.34C53.04,-105.9 48.56,-98.47 44.74,-92.13"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="46.43,-91.54 42.35,-88.16 43.43,-93.34 46.43,-91.54"/>
+</g>
+<!-- add_3 -->
+<g id="c0_node17" class="node">
+<title>add_3</title>
+<path fill="none" stroke="black" d="M103.26,-44.91C103.26,-44.91 60.64,-44.91 60.64,-44.91 57.79,-44.91 54.95,-42.06 54.95,-39.22 54.95,-39.22 54.95,-33.53 54.95,-33.53 54.95,-30.68 57.79,-27.84 60.64,-27.84 60.64,-27.84 103.26,-27.84 103.26,-27.84 106.1,-27.84 108.95,-30.68 108.95,-33.53 108.95,-33.53 108.95,-39.22 108.95,-39.22 108.95,-42.06 106.1,-44.91 103.26,-44.91"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-33.25" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block3_block3_0_longskip&#45;&gt;add_3 -->
+<g id="c0_edge19" class="edge">
+<title>trunk_output_block3_block3_0_longskip&#45;&gt;add_3</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M45.62,-69.52C52.14,-63.75 61.17,-55.75 68.61,-49.18"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="69.5,-50.73 72.08,-46.1 67.18,-48.11 69.5,-50.73"/>
+</g>
+<!-- trunk_output_block3_block3_0_f_a_0&#45;&gt;add_3 -->
+<g id="c0_edge20" class="edge">
+<title>trunk_output_block3_block3_0_f_a_0&#45;&gt;add_3</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M104.14,-56.59C101.18,-54.02 98.24,-51.48 95.51,-49.12"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="96.71,-47.84 91.79,-45.9 94.42,-50.49 96.71,-47.84"/>
+</g>
+<!-- to -->
+<g id="c0_node18" class="node">
+<title>to</title>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-5" font-family="Helvetica,sans-Serif" font-size="9.00">to column 2</text>
+</g>
+<!-- add_3&#45;&gt;to -->
+<g id="c0_edge21" class="edge">
+<title>add_3&#45;&gt;to</title>
+<path fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="5,2" d="M81.95,-27.58C81.95,-25.69 81.95,-23.62 81.95,-21.57"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="83.7,-21.88 81.95,-16.88 80.2,-21.88 83.7,-21.88"/>
+</g>
+</g>
+</g>
+<g transform="translate(205.0 0)">
+<g id="c1_graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 549.52)">
+<polygon fill="white" stroke="none" points="-4,4 -4,-549.52 177.14,-549.52 177.14,4 -4,4"/>
+<!-- trunk_output_block3_block3_1_longskip -->
+<g id="c1_node1" class="node">
+<title>trunk_output_block3_block3_1_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M68.2,-504.93C68.2,-504.93 5.69,-504.93 5.69,-504.93 2.84,-504.93 0,-502.08 0,-499.24 0,-499.24 0,-493.55 0,-493.55 0,-490.7 2.85,-487.86 5.69,-487.86 5.69,-487.86 68.2,-487.86 68.2,-487.86 71.05,-487.86 73.89,-490.7 73.89,-493.55 73.89,-493.55 73.89,-499.24 73.89,-499.24 73.89,-502.08 71.05,-504.93 68.2,-504.93"/>
+<text xml:space="preserve" text-anchor="middle" x="36.95" y="-493.27" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip block3&#45;1</text>
+</g>
+<!-- add_4 -->
+<g id="c1_node3" class="node">
+<title>add_4</title>
+<path fill="none" stroke="black" d="M103.25,-463.11C103.25,-463.11 60.64,-463.11 60.64,-463.11 57.79,-463.11 54.95,-460.26 54.95,-457.42 54.95,-457.42 54.95,-451.73 54.95,-451.73 54.95,-448.88 57.79,-446.04 60.64,-446.04 60.64,-446.04 103.25,-446.04 103.25,-446.04 106.1,-446.04 108.95,-448.88 108.95,-451.73 108.95,-451.73 108.95,-457.42 108.95,-457.42 108.95,-460.26 106.1,-463.11 103.25,-463.11"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-451.45" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block3_block3_1_longskip&#45;&gt;add_4 -->
+<g id="c1_edge3" class="edge">
+<title>trunk_output_block3_block3_1_longskip&#45;&gt;add_4</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M45.62,-487.72C52.14,-481.95 61.17,-473.95 68.61,-467.38"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="69.5,-468.93 72.08,-464.3 67.18,-466.31 69.5,-468.93"/>
+</g>
+<!-- trunk_output_block3_block3_1_f_a_0 -->
+<g id="c1_node2" class="node">
+<title>trunk_output_block3_block3_1_f_a_0</title>
+<path fill="none" stroke="black" d="M161.14,-517.68C161.14,-517.68 94.75,-517.68 94.75,-517.68 88.75,-517.68 82.75,-511.68 82.75,-505.68 82.75,-505.68 82.75,-487.11 82.75,-487.11 82.75,-481.11 88.75,-475.11 94.75,-475.11 94.75,-475.11 161.14,-475.11 161.14,-475.11 167.14,-475.11 173.14,-481.11 173.14,-487.11 173.14,-487.11 173.14,-505.68 173.14,-505.68 173.14,-511.68 167.14,-517.68 161.14,-517.68"/>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-506.02" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-493.27" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-480.52" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- trunk_output_block3_block3_1_f_a_0&#45;&gt;add_4 -->
+<g id="c1_edge4" class="edge">
+<title>trunk_output_block3_block3_1_f_a_0&#45;&gt;add_4</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M104.14,-474.79C101.18,-472.22 98.24,-469.68 95.51,-467.32"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="96.71,-466.04 91.79,-464.1 94.42,-468.69 96.71,-466.04"/>
+</g>
+<!-- trunk_output_block3_block3_2_longskip -->
+<g id="c1_node4" class="node">
+<title>trunk_output_block3_block3_2_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M68.2,-421.29C68.2,-421.29 5.69,-421.29 5.69,-421.29 2.84,-421.29 0,-418.44 0,-415.6 0,-415.6 0,-409.91 0,-409.91 0,-407.06 2.85,-404.22 5.69,-404.22 5.69,-404.22 68.2,-404.22 68.2,-404.22 71.05,-404.22 73.89,-407.06 73.89,-409.91 73.89,-409.91 73.89,-415.6 73.89,-415.6 73.89,-418.44 71.05,-421.29 68.2,-421.29"/>
+<text xml:space="preserve" text-anchor="middle" x="36.95" y="-409.63" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip block3&#45;2</text>
+</g>
+<!-- add_4&#45;&gt;trunk_output_block3_block3_2_longskip -->
+<g id="c1_edge5" class="edge">
+<title>add_4&#45;&gt;trunk_output_block3_block3_2_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M73.27,-445.9C66.75,-440.13 57.72,-432.13 50.28,-425.56"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="51.71,-424.49 46.81,-422.48 49.39,-427.11 51.71,-424.49"/>
+</g>
+<!-- trunk_output_block3_block3_2_f_a_0 -->
+<g id="c1_node5" class="node">
+<title>trunk_output_block3_block3_2_f_a_0</title>
+<path fill="none" stroke="black" d="M161.14,-434.04C161.14,-434.04 94.75,-434.04 94.75,-434.04 88.75,-434.04 82.75,-428.04 82.75,-422.04 82.75,-422.04 82.75,-403.47 82.75,-403.47 82.75,-397.47 88.75,-391.47 94.75,-391.47 94.75,-391.47 161.14,-391.47 161.14,-391.47 167.14,-391.47 173.14,-397.47 173.14,-403.47 173.14,-403.47 173.14,-422.04 173.14,-422.04 173.14,-428.04 167.14,-434.04 161.14,-434.04"/>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-422.38" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-409.63" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-396.88" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_4&#45;&gt;trunk_output_block3_block3_2_f_a_0 -->
+<g id="c1_edge6" class="edge">
+<title>add_4&#45;&gt;trunk_output_block3_block3_2_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M90.81,-445.9C93.47,-443.6 96.54,-440.94 99.75,-438.16"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="100.64,-439.71 103.27,-435.11 98.35,-437.06 100.64,-439.71"/>
+</g>
+<!-- add_5 -->
+<g id="c1_node6" class="node">
+<title>add_5</title>
+<path fill="none" stroke="black" d="M103.25,-379.47C103.25,-379.47 60.64,-379.47 60.64,-379.47 57.79,-379.47 54.95,-376.62 54.95,-373.78 54.95,-373.78 54.95,-368.09 54.95,-368.09 54.95,-365.25 57.79,-362.4 60.64,-362.4 60.64,-362.4 103.25,-362.4 103.25,-362.4 106.1,-362.4 108.95,-365.25 108.95,-368.09 108.95,-368.09 108.95,-373.78 108.95,-373.78 108.95,-376.62 106.1,-379.47 103.25,-379.47"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-367.81" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block3_block3_2_longskip&#45;&gt;add_5 -->
+<g id="c1_edge7" class="edge">
+<title>trunk_output_block3_block3_2_longskip&#45;&gt;add_5</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M45.62,-404.08C52.14,-398.31 61.17,-390.31 68.61,-383.74"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="69.5,-385.29 72.08,-380.66 67.18,-382.67 69.5,-385.29"/>
+</g>
+<!-- trunk_output_block3_block3_2_f_a_0&#45;&gt;add_5 -->
+<g id="c1_edge8" class="edge">
+<title>trunk_output_block3_block3_2_f_a_0&#45;&gt;add_5</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M104.14,-391.15C101.18,-388.58 98.24,-386.04 95.51,-383.68"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="96.71,-382.4 91.79,-380.46 94.42,-385.05 96.71,-382.4"/>
+</g>
+<!-- trunk_output_block3_block3_3_longskip -->
+<g id="c1_node7" class="node">
+<title>trunk_output_block3_block3_3_longskip</title>
+<path fill="lightgreen" stroke="black" d="M68.2,-337.65C68.2,-337.65 5.69,-337.65 5.69,-337.65 2.84,-337.65 0,-334.81 0,-331.96 0,-331.96 0,-326.27 0,-326.27 0,-323.43 2.85,-320.58 5.69,-320.58 5.69,-320.58 68.2,-320.58 68.2,-320.58 71.05,-320.58 73.89,-323.43 73.89,-326.27 73.89,-326.27 73.89,-331.96 73.89,-331.96 73.89,-334.81 71.05,-337.65 68.2,-337.65"/>
+<text xml:space="preserve" text-anchor="middle" x="36.95" y="-325.99" font-family="Helvetica,sans-Serif" font-size="10.00">skip block3&#45;3</text>
+</g>
+<!-- add_5&#45;&gt;trunk_output_block3_block3_3_longskip -->
+<g id="c1_edge9" class="edge">
+<title>add_5&#45;&gt;trunk_output_block3_block3_3_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M73.27,-362.26C66.75,-356.49 57.72,-348.49 50.28,-341.92"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="51.71,-340.85 46.81,-338.84 49.39,-343.47 51.71,-340.85"/>
+</g>
+<!-- trunk_output_block3_block3_3_f_a_0 -->
+<g id="c1_node8" class="node">
+<title>trunk_output_block3_block3_3_f_a_0</title>
+<path fill="none" stroke="black" d="M161.14,-350.4C161.14,-350.4 94.75,-350.4 94.75,-350.4 88.75,-350.4 82.75,-344.4 82.75,-338.4 82.75,-338.4 82.75,-319.83 82.75,-319.83 82.75,-313.83 88.75,-307.83 94.75,-307.83 94.75,-307.83 161.14,-307.83 161.14,-307.83 167.14,-307.83 173.14,-313.83 173.14,-319.83 173.14,-319.83 173.14,-338.4 173.14,-338.4 173.14,-344.4 167.14,-350.4 161.14,-350.4"/>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-338.74" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-325.99" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-313.24" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_5&#45;&gt;trunk_output_block3_block3_3_f_a_0 -->
+<g id="c1_edge10" class="edge">
+<title>add_5&#45;&gt;trunk_output_block3_block3_3_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M90.81,-362.26C93.47,-359.96 96.54,-357.3 99.75,-354.52"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="100.64,-356.07 103.27,-351.47 98.35,-353.42 100.64,-356.07"/>
+</g>
+<!-- add_6 -->
+<g id="c1_node9" class="node">
+<title>add_6</title>
+<path fill="none" stroke="black" d="M103.25,-295.83C103.25,-295.83 60.64,-295.83 60.64,-295.83 57.79,-295.83 54.95,-292.99 54.95,-290.14 54.95,-290.14 54.95,-284.45 54.95,-284.45 54.95,-281.61 57.79,-278.76 60.64,-278.76 60.64,-278.76 103.25,-278.76 103.25,-278.76 106.1,-278.76 108.95,-281.61 108.95,-284.45 108.95,-284.45 108.95,-290.14 108.95,-290.14 108.95,-292.99 106.1,-295.83 103.25,-295.83"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-284.17" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block3_block3_3_longskip&#45;&gt;add_6 -->
+<g id="c1_edge11" class="edge">
+<title>trunk_output_block3_block3_3_longskip&#45;&gt;add_6</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M45.62,-320.44C52.14,-314.67 61.17,-306.67 68.61,-300.1"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="69.5,-301.65 72.08,-297.02 67.18,-299.03 69.5,-301.65"/>
+</g>
+<!-- trunk_output_block3_block3_3_f_a_0&#45;&gt;add_6 -->
+<g id="c1_edge12" class="edge">
+<title>trunk_output_block3_block3_3_f_a_0&#45;&gt;add_6</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M104.14,-307.51C101.18,-304.94 98.24,-302.4 95.51,-300.04"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="96.71,-298.76 91.79,-296.82 94.42,-301.41 96.71,-298.76"/>
+</g>
+<!-- trunk_output_block3_block3_4_longskip -->
+<g id="c1_node10" class="node">
+<title>trunk_output_block3_block3_4_longskip</title>
+<path fill="lightgreen" stroke="black" d="M68.2,-254.01C68.2,-254.01 5.69,-254.01 5.69,-254.01 2.84,-254.01 0,-251.17 0,-248.32 0,-248.32 0,-242.63 0,-242.63 0,-239.79 2.85,-236.94 5.69,-236.94 5.69,-236.94 68.2,-236.94 68.2,-236.94 71.05,-236.94 73.89,-239.79 73.89,-242.63 73.89,-242.63 73.89,-248.32 73.89,-248.32 73.89,-251.17 71.05,-254.01 68.2,-254.01"/>
+<text xml:space="preserve" text-anchor="middle" x="36.95" y="-242.35" font-family="Helvetica,sans-Serif" font-size="10.00">skip block3&#45;4</text>
+</g>
+<!-- add_6&#45;&gt;trunk_output_block3_block3_4_longskip -->
+<g id="c1_edge13" class="edge">
+<title>add_6&#45;&gt;trunk_output_block3_block3_4_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M73.27,-278.62C66.75,-272.85 57.72,-264.85 50.28,-258.28"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="51.71,-257.21 46.81,-255.2 49.39,-259.83 51.71,-257.21"/>
+</g>
+<!-- trunk_output_block3_block3_4_f_a_0 -->
+<g id="c1_node11" class="node">
+<title>trunk_output_block3_block3_4_f_a_0</title>
+<path fill="none" stroke="black" d="M161.14,-266.76C161.14,-266.76 94.75,-266.76 94.75,-266.76 88.75,-266.76 82.75,-260.76 82.75,-254.76 82.75,-254.76 82.75,-236.19 82.75,-236.19 82.75,-230.19 88.75,-224.19 94.75,-224.19 94.75,-224.19 161.14,-224.19 161.14,-224.19 167.14,-224.19 173.14,-230.19 173.14,-236.19 173.14,-236.19 173.14,-254.76 173.14,-254.76 173.14,-260.76 167.14,-266.76 161.14,-266.76"/>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-255.1" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-242.35" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-229.6" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_6&#45;&gt;trunk_output_block3_block3_4_f_a_0 -->
+<g id="c1_edge14" class="edge">
+<title>add_6&#45;&gt;trunk_output_block3_block3_4_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M90.81,-278.62C93.47,-276.32 96.54,-273.66 99.75,-270.88"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="100.64,-272.43 103.27,-267.83 98.35,-269.78 100.64,-272.43"/>
+</g>
+<!-- add_7 -->
+<g id="c1_node12" class="node">
+<title>add_7</title>
+<path fill="none" stroke="black" d="M103.26,-212.19C103.26,-212.19 60.64,-212.19 60.64,-212.19 57.79,-212.19 54.95,-209.35 54.95,-206.5 54.95,-206.5 54.95,-200.81 54.95,-200.81 54.95,-197.97 57.79,-195.12 60.64,-195.12 60.64,-195.12 103.26,-195.12 103.26,-195.12 106.1,-195.12 108.95,-197.97 108.95,-200.81 108.95,-200.81 108.95,-206.5 108.95,-206.5 108.95,-209.35 106.1,-212.19 103.26,-212.19"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-200.53" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block3_block3_4_longskip&#45;&gt;add_7 -->
+<g id="c1_edge15" class="edge">
+<title>trunk_output_block3_block3_4_longskip&#45;&gt;add_7</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M45.62,-236.8C52.14,-231.03 61.17,-223.03 68.61,-216.46"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="69.5,-218.01 72.08,-213.38 67.18,-215.39 69.5,-218.01"/>
+</g>
+<!-- trunk_output_block3_block3_4_f_a_0&#45;&gt;add_7 -->
+<g id="c1_edge16" class="edge">
+<title>trunk_output_block3_block3_4_f_a_0&#45;&gt;add_7</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M104.14,-223.87C101.18,-221.3 98.24,-218.76 95.51,-216.4"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="96.71,-215.12 91.79,-213.18 94.42,-217.77 96.71,-215.12"/>
+</g>
+<!-- trunk_output_block3_block3_5_longskip -->
+<g id="c1_node13" class="node">
+<title>trunk_output_block3_block3_5_longskip</title>
+<path fill="lightgreen" stroke="black" d="M68.2,-170.37C68.2,-170.37 5.69,-170.37 5.69,-170.37 2.84,-170.37 0,-167.53 0,-164.68 0,-164.68 0,-158.99 0,-158.99 0,-156.15 2.85,-153.3 5.69,-153.3 5.69,-153.3 68.2,-153.3 68.2,-153.3 71.05,-153.3 73.89,-156.15 73.89,-158.99 73.89,-158.99 73.89,-164.68 73.89,-164.68 73.89,-167.53 71.05,-170.37 68.2,-170.37"/>
+<text xml:space="preserve" text-anchor="middle" x="36.95" y="-158.71" font-family="Helvetica,sans-Serif" font-size="10.00">skip block3&#45;5</text>
+</g>
+<!-- add_7&#45;&gt;trunk_output_block3_block3_5_longskip -->
+<g id="c1_edge17" class="edge">
+<title>add_7&#45;&gt;trunk_output_block3_block3_5_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M73.27,-194.98C66.75,-189.21 57.72,-181.21 50.28,-174.64"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="51.71,-173.57 46.81,-171.56 49.39,-176.19 51.71,-173.57"/>
+</g>
+<!-- trunk_output_block3_block3_5_f_a_0 -->
+<g id="c1_node14" class="node">
+<title>trunk_output_block3_block3_5_f_a_0</title>
+<path fill="none" stroke="black" d="M161.14,-183.12C161.14,-183.12 94.75,-183.12 94.75,-183.12 88.75,-183.12 82.75,-177.12 82.75,-171.12 82.75,-171.12 82.75,-152.55 82.75,-152.55 82.75,-146.55 88.75,-140.55 94.75,-140.55 94.75,-140.55 161.14,-140.55 161.14,-140.55 167.14,-140.55 173.14,-146.55 173.14,-152.55 173.14,-152.55 173.14,-171.12 173.14,-171.12 173.14,-177.12 167.14,-183.12 161.14,-183.12"/>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-171.46" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-158.71" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-145.96" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_7&#45;&gt;trunk_output_block3_block3_5_f_a_0 -->
+<g id="c1_edge18" class="edge">
+<title>add_7&#45;&gt;trunk_output_block3_block3_5_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M90.81,-194.98C93.47,-192.68 96.54,-190.02 99.75,-187.24"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="100.64,-188.79 103.27,-184.19 98.35,-186.14 100.64,-188.79"/>
+</g>
+<!-- add_8 -->
+<g id="c1_node15" class="node">
+<title>add_8</title>
+<path fill="none" stroke="black" d="M103.26,-128.55C103.26,-128.55 60.64,-128.55 60.64,-128.55 57.79,-128.55 54.95,-125.71 54.95,-122.86 54.95,-122.86 54.95,-117.17 54.95,-117.17 54.95,-114.33 57.79,-111.48 60.64,-111.48 60.64,-111.48 103.26,-111.48 103.26,-111.48 106.1,-111.48 108.95,-114.33 108.95,-117.17 108.95,-117.17 108.95,-122.86 108.95,-122.86 108.95,-125.71 106.1,-128.55 103.26,-128.55"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-116.89" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block3_block3_5_longskip&#45;&gt;add_8 -->
+<g id="c1_edge19" class="edge">
+<title>trunk_output_block3_block3_5_longskip&#45;&gt;add_8</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M45.62,-153.16C52.14,-147.39 61.17,-139.39 68.61,-132.82"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="69.5,-134.37 72.08,-129.74 67.18,-131.75 69.5,-134.37"/>
+</g>
+<!-- trunk_output_block3_block3_5_f_a_0&#45;&gt;add_8 -->
+<g id="c1_edge20" class="edge">
+<title>trunk_output_block3_block3_5_f_a_0&#45;&gt;add_8</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M104.14,-140.23C101.18,-137.66 98.24,-135.12 95.51,-132.76"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="96.71,-131.48 91.79,-129.54 94.42,-134.13 96.71,-131.48"/>
+</g>
+<!-- trunk_output_block3_block3_6_longskip -->
+<g id="c1_node16" class="node">
+<title>trunk_output_block3_block3_6_longskip</title>
+<path fill="lightgreen" stroke="black" d="M68.2,-86.73C68.2,-86.73 5.69,-86.73 5.69,-86.73 2.84,-86.73 0,-83.89 0,-81.04 0,-81.04 0,-75.35 0,-75.35 0,-72.51 2.85,-69.66 5.69,-69.66 5.69,-69.66 68.2,-69.66 68.2,-69.66 71.05,-69.66 73.89,-72.51 73.89,-75.35 73.89,-75.35 73.89,-81.04 73.89,-81.04 73.89,-83.89 71.05,-86.73 68.2,-86.73"/>
+<text xml:space="preserve" text-anchor="middle" x="36.95" y="-75.07" font-family="Helvetica,sans-Serif" font-size="10.00">skip block3&#45;6</text>
+</g>
+<!-- add_8&#45;&gt;trunk_output_block3_block3_6_longskip -->
+<g id="c1_edge21" class="edge">
+<title>add_8&#45;&gt;trunk_output_block3_block3_6_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M73.27,-111.34C66.75,-105.57 57.72,-97.57 50.28,-91"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="51.71,-89.93 46.81,-87.92 49.39,-92.55 51.71,-89.93"/>
+</g>
+<!-- trunk_output_block3_block3_6_f_a_0 -->
+<g id="c1_node17" class="node">
+<title>trunk_output_block3_block3_6_f_a_0</title>
+<path fill="none" stroke="black" d="M161.14,-99.48C161.14,-99.48 94.75,-99.48 94.75,-99.48 88.75,-99.48 82.75,-93.48 82.75,-87.48 82.75,-87.48 82.75,-68.91 82.75,-68.91 82.75,-62.91 88.75,-56.91 94.75,-56.91 94.75,-56.91 161.14,-56.91 161.14,-56.91 167.14,-56.91 173.14,-62.91 173.14,-68.91 173.14,-68.91 173.14,-87.48 173.14,-87.48 173.14,-93.48 167.14,-99.48 161.14,-99.48"/>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-87.82" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-75.07" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-62.32" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_8&#45;&gt;trunk_output_block3_block3_6_f_a_0 -->
+<g id="c1_edge22" class="edge">
+<title>add_8&#45;&gt;trunk_output_block3_block3_6_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M90.81,-111.34C93.47,-109.04 96.54,-106.38 99.75,-103.6"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="100.64,-105.15 103.27,-100.55 98.35,-102.5 100.64,-105.15"/>
+</g>
+<!-- add_9 -->
+<g id="c1_node18" class="node">
+<title>add_9</title>
+<path fill="none" stroke="black" d="M103.26,-44.91C103.26,-44.91 60.64,-44.91 60.64,-44.91 57.79,-44.91 54.95,-42.06 54.95,-39.22 54.95,-39.22 54.95,-33.53 54.95,-33.53 54.95,-30.68 57.79,-27.84 60.64,-27.84 60.64,-27.84 103.26,-27.84 103.26,-27.84 106.1,-27.84 108.95,-30.68 108.95,-33.53 108.95,-33.53 108.95,-39.22 108.95,-39.22 108.95,-42.06 106.1,-44.91 103.26,-44.91"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-33.25" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block3_block3_6_longskip&#45;&gt;add_9 -->
+<g id="c1_edge23" class="edge">
+<title>trunk_output_block3_block3_6_longskip&#45;&gt;add_9</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M45.62,-69.52C52.14,-63.75 61.17,-55.75 68.61,-49.18"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="69.5,-50.73 72.08,-46.1 67.18,-48.11 69.5,-50.73"/>
+</g>
+<!-- trunk_output_block3_block3_6_f_a_0&#45;&gt;add_9 -->
+<g id="c1_edge24" class="edge">
+<title>trunk_output_block3_block3_6_f_a_0&#45;&gt;add_9</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M104.14,-56.59C101.18,-54.02 98.24,-51.48 95.51,-49.12"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="96.71,-47.84 91.79,-45.9 94.42,-50.49 96.71,-47.84"/>
+</g>
+<!-- to -->
+<g id="c1_node20" class="node">
+<title>to</title>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-5" font-family="Helvetica,sans-Serif" font-size="9.00">to column 3</text>
+</g>
+<!-- add_9&#45;&gt;to -->
+<g id="c1_edge25" class="edge">
+<title>add_9&#45;&gt;to</title>
+<path fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="5,2" d="M81.95,-27.58C81.95,-25.69 81.95,-23.62 81.95,-21.57"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="83.7,-21.88 81.95,-16.88 80.2,-21.88 83.7,-21.88"/>
+</g>
+<!-- from -->
+<g id="c1_node19" class="node">
+<title>from</title>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-534.68" font-family="Helvetica,sans-Serif" font-size="9.00">from column 1</text>
+</g>
+<!-- from&#45;&gt;trunk_output_block3_block3_1_longskip -->
+<g id="c1_edge1" class="edge">
+<title>from&#45;&gt;trunk_output_block3_block3_1_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="5,2" d="M74.11,-529.77C67.6,-524.1 58.2,-515.91 50.48,-509.18"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="51.76,-507.98 46.84,-506.02 49.46,-510.62 51.76,-507.98"/>
+</g>
+<!-- from&#45;&gt;trunk_output_block3_block3_1_f_a_0 -->
+<g id="c1_edge2" class="edge">
+<title>from&#45;&gt;trunk_output_block3_block3_1_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="5,2" d="M89.96,-529.77C92.65,-527.48 95.82,-524.77 99.17,-521.92"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="100.22,-523.32 102.9,-518.74 97.95,-520.66 100.22,-523.32"/>
+</g>
+</g>
+</g>
+<g transform="translate(410.0 0)">
+<g id="c2_graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 578.59)">
+<polygon fill="white" stroke="none" points="-4,4 -4,-578.59 177.14,-578.59 177.14,4 -4,4"/>
+<!-- trunk_output_block4_block4_0_proj_0 -->
+<g id="c2_node1" class="node">
+<title>trunk_output_block4_block4_0_proj_0</title>
+<path fill="none" stroke="black" d="M83.58,-546.75C83.58,-546.75 38.31,-546.75 38.31,-546.75 35.47,-546.75 32.63,-543.9 32.63,-541.06 32.63,-541.06 32.63,-535.37 32.63,-535.37 32.63,-532.53 35.47,-529.68 38.31,-529.68 38.31,-529.68 83.58,-529.68 83.58,-529.68 86.42,-529.68 89.27,-532.53 89.27,-535.37 89.27,-535.37 89.27,-541.06 89.27,-541.06 89.27,-543.9 86.42,-546.75 83.58,-546.75"/>
+<text xml:space="preserve" text-anchor="middle" x="60.95" y="-535.09" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- trunk_output_block4_block4_0_longskip -->
+<g id="c2_node2" class="node">
+<title>trunk_output_block4_block4_0_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M68.2,-504.93C68.2,-504.93 5.69,-504.93 5.69,-504.93 2.84,-504.93 0,-502.08 0,-499.24 0,-499.24 0,-493.55 0,-493.55 0,-490.7 2.85,-487.86 5.69,-487.86 5.69,-487.86 68.2,-487.86 68.2,-487.86 71.05,-487.86 73.89,-490.7 73.89,-493.55 73.89,-493.55 73.89,-499.24 73.89,-499.24 73.89,-502.08 71.05,-504.93 68.2,-504.93"/>
+<text xml:space="preserve" text-anchor="middle" x="36.95" y="-493.27" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip block4&#45;0</text>
+</g>
+<!-- trunk_output_block4_block4_0_proj_0&#45;&gt;trunk_output_block4_block4_0_longskip -->
+<g id="c2_edge3" class="edge">
+<title>trunk_output_block4_block4_0_proj_0&#45;&gt;trunk_output_block4_block4_0_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M56.32,-529.54C53.04,-524.1 48.56,-516.67 44.74,-510.33"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="46.43,-509.74 42.35,-506.36 43.43,-511.54 46.43,-509.74"/>
+</g>
+<!-- add_10 -->
+<g id="c2_node4" class="node">
+<title>add_10</title>
+<path fill="none" stroke="black" d="M103.25,-463.11C103.25,-463.11 60.64,-463.11 60.64,-463.11 57.79,-463.11 54.95,-460.26 54.95,-457.42 54.95,-457.42 54.95,-451.73 54.95,-451.73 54.95,-448.88 57.79,-446.04 60.64,-446.04 60.64,-446.04 103.25,-446.04 103.25,-446.04 106.1,-446.04 108.95,-448.88 108.95,-451.73 108.95,-451.73 108.95,-457.42 108.95,-457.42 108.95,-460.26 106.1,-463.11 103.25,-463.11"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-451.45" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block4_block4_0_longskip&#45;&gt;add_10 -->
+<g id="c2_edge4" class="edge">
+<title>trunk_output_block4_block4_0_longskip&#45;&gt;add_10</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M45.62,-487.72C52.14,-481.95 61.17,-473.95 68.61,-467.38"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="69.5,-468.93 72.08,-464.3 67.18,-466.31 69.5,-468.93"/>
+</g>
+<!-- trunk_output_block4_block4_0_f_a_0 -->
+<g id="c2_node3" class="node">
+<title>trunk_output_block4_block4_0_f_a_0</title>
+<path fill="none" stroke="black" d="M161.14,-517.68C161.14,-517.68 94.75,-517.68 94.75,-517.68 88.75,-517.68 82.75,-511.68 82.75,-505.68 82.75,-505.68 82.75,-487.11 82.75,-487.11 82.75,-481.11 88.75,-475.11 94.75,-475.11 94.75,-475.11 161.14,-475.11 161.14,-475.11 167.14,-475.11 173.14,-481.11 173.14,-487.11 173.14,-487.11 173.14,-505.68 173.14,-505.68 173.14,-511.68 167.14,-517.68 161.14,-517.68"/>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-506.02" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-493.27" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-480.52" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- trunk_output_block4_block4_0_f_a_0&#45;&gt;add_10 -->
+<g id="c2_edge5" class="edge">
+<title>trunk_output_block4_block4_0_f_a_0&#45;&gt;add_10</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M104.14,-474.79C101.18,-472.22 98.24,-469.68 95.51,-467.32"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="96.71,-466.04 91.79,-464.1 94.42,-468.69 96.71,-466.04"/>
+</g>
+<!-- trunk_output_block4_block4_1_longskip -->
+<g id="c2_node5" class="node">
+<title>trunk_output_block4_block4_1_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M68.2,-421.29C68.2,-421.29 5.69,-421.29 5.69,-421.29 2.84,-421.29 0,-418.44 0,-415.6 0,-415.6 0,-409.91 0,-409.91 0,-407.06 2.85,-404.22 5.69,-404.22 5.69,-404.22 68.2,-404.22 68.2,-404.22 71.05,-404.22 73.89,-407.06 73.89,-409.91 73.89,-409.91 73.89,-415.6 73.89,-415.6 73.89,-418.44 71.05,-421.29 68.2,-421.29"/>
+<text xml:space="preserve" text-anchor="middle" x="36.95" y="-409.63" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip block4&#45;1</text>
+</g>
+<!-- add_10&#45;&gt;trunk_output_block4_block4_1_longskip -->
+<g id="c2_edge6" class="edge">
+<title>add_10&#45;&gt;trunk_output_block4_block4_1_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M73.27,-445.9C66.75,-440.13 57.72,-432.13 50.28,-425.56"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="51.71,-424.49 46.81,-422.48 49.39,-427.11 51.71,-424.49"/>
+</g>
+<!-- trunk_output_block4_block4_1_f_a_0 -->
+<g id="c2_node6" class="node">
+<title>trunk_output_block4_block4_1_f_a_0</title>
+<path fill="none" stroke="black" d="M161.14,-434.04C161.14,-434.04 94.75,-434.04 94.75,-434.04 88.75,-434.04 82.75,-428.04 82.75,-422.04 82.75,-422.04 82.75,-403.47 82.75,-403.47 82.75,-397.47 88.75,-391.47 94.75,-391.47 94.75,-391.47 161.14,-391.47 161.14,-391.47 167.14,-391.47 173.14,-397.47 173.14,-403.47 173.14,-403.47 173.14,-422.04 173.14,-422.04 173.14,-428.04 167.14,-434.04 161.14,-434.04"/>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-422.38" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-409.63" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-396.88" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_10&#45;&gt;trunk_output_block4_block4_1_f_a_0 -->
+<g id="c2_edge7" class="edge">
+<title>add_10&#45;&gt;trunk_output_block4_block4_1_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M90.81,-445.9C93.47,-443.6 96.54,-440.94 99.75,-438.16"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="100.64,-439.71 103.27,-435.11 98.35,-437.06 100.64,-439.71"/>
+</g>
+<!-- add_11 -->
+<g id="c2_node7" class="node">
+<title>add_11</title>
+<path fill="none" stroke="black" d="M103.25,-379.47C103.25,-379.47 60.64,-379.47 60.64,-379.47 57.79,-379.47 54.95,-376.62 54.95,-373.78 54.95,-373.78 54.95,-368.09 54.95,-368.09 54.95,-365.25 57.79,-362.4 60.64,-362.4 60.64,-362.4 103.25,-362.4 103.25,-362.4 106.1,-362.4 108.95,-365.25 108.95,-368.09 108.95,-368.09 108.95,-373.78 108.95,-373.78 108.95,-376.62 106.1,-379.47 103.25,-379.47"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-367.81" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block4_block4_1_longskip&#45;&gt;add_11 -->
+<g id="c2_edge8" class="edge">
+<title>trunk_output_block4_block4_1_longskip&#45;&gt;add_11</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M45.62,-404.08C52.14,-398.31 61.17,-390.31 68.61,-383.74"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="69.5,-385.29 72.08,-380.66 67.18,-382.67 69.5,-385.29"/>
+</g>
+<!-- trunk_output_block4_block4_1_f_a_0&#45;&gt;add_11 -->
+<g id="c2_edge9" class="edge">
+<title>trunk_output_block4_block4_1_f_a_0&#45;&gt;add_11</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M104.14,-391.15C101.18,-388.58 98.24,-386.04 95.51,-383.68"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="96.71,-382.4 91.79,-380.46 94.42,-385.05 96.71,-382.4"/>
+</g>
+<!-- trunk_output_block4_block4_2_longskip -->
+<g id="c2_node8" class="node">
+<title>trunk_output_block4_block4_2_longskip</title>
+<path fill="lightgreen" stroke="black" d="M68.2,-337.65C68.2,-337.65 5.69,-337.65 5.69,-337.65 2.84,-337.65 0,-334.81 0,-331.96 0,-331.96 0,-326.27 0,-326.27 0,-323.43 2.85,-320.58 5.69,-320.58 5.69,-320.58 68.2,-320.58 68.2,-320.58 71.05,-320.58 73.89,-323.43 73.89,-326.27 73.89,-326.27 73.89,-331.96 73.89,-331.96 73.89,-334.81 71.05,-337.65 68.2,-337.65"/>
+<text xml:space="preserve" text-anchor="middle" x="36.95" y="-325.99" font-family="Helvetica,sans-Serif" font-size="10.00">skip block4&#45;2</text>
+</g>
+<!-- add_11&#45;&gt;trunk_output_block4_block4_2_longskip -->
+<g id="c2_edge10" class="edge">
+<title>add_11&#45;&gt;trunk_output_block4_block4_2_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M73.27,-362.26C66.75,-356.49 57.72,-348.49 50.28,-341.92"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="51.71,-340.85 46.81,-338.84 49.39,-343.47 51.71,-340.85"/>
+</g>
+<!-- trunk_output_block4_block4_2_f_a_0 -->
+<g id="c2_node9" class="node">
+<title>trunk_output_block4_block4_2_f_a_0</title>
+<path fill="none" stroke="black" d="M161.14,-350.4C161.14,-350.4 94.75,-350.4 94.75,-350.4 88.75,-350.4 82.75,-344.4 82.75,-338.4 82.75,-338.4 82.75,-319.83 82.75,-319.83 82.75,-313.83 88.75,-307.83 94.75,-307.83 94.75,-307.83 161.14,-307.83 161.14,-307.83 167.14,-307.83 173.14,-313.83 173.14,-319.83 173.14,-319.83 173.14,-338.4 173.14,-338.4 173.14,-344.4 167.14,-350.4 161.14,-350.4"/>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-338.74" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-325.99" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-313.24" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_11&#45;&gt;trunk_output_block4_block4_2_f_a_0 -->
+<g id="c2_edge11" class="edge">
+<title>add_11&#45;&gt;trunk_output_block4_block4_2_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M90.81,-362.26C93.47,-359.96 96.54,-357.3 99.75,-354.52"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="100.64,-356.07 103.27,-351.47 98.35,-353.42 100.64,-356.07"/>
+</g>
+<!-- add_12 -->
+<g id="c2_node10" class="node">
+<title>add_12</title>
+<path fill="none" stroke="black" d="M103.25,-295.83C103.25,-295.83 60.64,-295.83 60.64,-295.83 57.79,-295.83 54.95,-292.99 54.95,-290.14 54.95,-290.14 54.95,-284.45 54.95,-284.45 54.95,-281.61 57.79,-278.76 60.64,-278.76 60.64,-278.76 103.25,-278.76 103.25,-278.76 106.1,-278.76 108.95,-281.61 108.95,-284.45 108.95,-284.45 108.95,-290.14 108.95,-290.14 108.95,-292.99 106.1,-295.83 103.25,-295.83"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-284.17" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block4_block4_2_longskip&#45;&gt;add_12 -->
+<g id="c2_edge12" class="edge">
+<title>trunk_output_block4_block4_2_longskip&#45;&gt;add_12</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M45.62,-320.44C52.14,-314.67 61.17,-306.67 68.61,-300.1"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="69.5,-301.65 72.08,-297.02 67.18,-299.03 69.5,-301.65"/>
+</g>
+<!-- trunk_output_block4_block4_2_f_a_0&#45;&gt;add_12 -->
+<g id="c2_edge13" class="edge">
+<title>trunk_output_block4_block4_2_f_a_0&#45;&gt;add_12</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M104.14,-307.51C101.18,-304.94 98.24,-302.4 95.51,-300.04"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="96.71,-298.76 91.79,-296.82 94.42,-301.41 96.71,-298.76"/>
+</g>
+<!-- trunk_output_block4_block4_3_longskip -->
+<g id="c2_node11" class="node">
+<title>trunk_output_block4_block4_3_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M68.2,-254.01C68.2,-254.01 5.69,-254.01 5.69,-254.01 2.84,-254.01 0,-251.17 0,-248.32 0,-248.32 0,-242.63 0,-242.63 0,-239.79 2.85,-236.94 5.69,-236.94 5.69,-236.94 68.2,-236.94 68.2,-236.94 71.05,-236.94 73.89,-239.79 73.89,-242.63 73.89,-242.63 73.89,-248.32 73.89,-248.32 73.89,-251.17 71.05,-254.01 68.2,-254.01"/>
+<text xml:space="preserve" text-anchor="middle" x="36.95" y="-242.35" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip block4&#45;3</text>
+</g>
+<!-- add_12&#45;&gt;trunk_output_block4_block4_3_longskip -->
+<g id="c2_edge14" class="edge">
+<title>add_12&#45;&gt;trunk_output_block4_block4_3_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M73.27,-278.62C66.75,-272.85 57.72,-264.85 50.28,-258.28"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="51.71,-257.21 46.81,-255.2 49.39,-259.83 51.71,-257.21"/>
+</g>
+<!-- trunk_output_block4_block4_3_f_a_0 -->
+<g id="c2_node12" class="node">
+<title>trunk_output_block4_block4_3_f_a_0</title>
+<path fill="none" stroke="black" d="M161.14,-266.76C161.14,-266.76 94.75,-266.76 94.75,-266.76 88.75,-266.76 82.75,-260.76 82.75,-254.76 82.75,-254.76 82.75,-236.19 82.75,-236.19 82.75,-230.19 88.75,-224.19 94.75,-224.19 94.75,-224.19 161.14,-224.19 161.14,-224.19 167.14,-224.19 173.14,-230.19 173.14,-236.19 173.14,-236.19 173.14,-254.76 173.14,-254.76 173.14,-260.76 167.14,-266.76 161.14,-266.76"/>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-255.1" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-242.35" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-229.6" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_12&#45;&gt;trunk_output_block4_block4_3_f_a_0 -->
+<g id="c2_edge15" class="edge">
+<title>add_12&#45;&gt;trunk_output_block4_block4_3_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M90.81,-278.62C93.47,-276.32 96.54,-273.66 99.75,-270.88"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="100.64,-272.43 103.27,-267.83 98.35,-269.78 100.64,-272.43"/>
+</g>
+<!-- add_13 -->
+<g id="c2_node13" class="node">
+<title>add_13</title>
+<path fill="none" stroke="black" d="M103.26,-212.19C103.26,-212.19 60.64,-212.19 60.64,-212.19 57.79,-212.19 54.95,-209.35 54.95,-206.5 54.95,-206.5 54.95,-200.81 54.95,-200.81 54.95,-197.97 57.79,-195.12 60.64,-195.12 60.64,-195.12 103.26,-195.12 103.26,-195.12 106.1,-195.12 108.95,-197.97 108.95,-200.81 108.95,-200.81 108.95,-206.5 108.95,-206.5 108.95,-209.35 106.1,-212.19 103.26,-212.19"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-200.53" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block4_block4_3_longskip&#45;&gt;add_13 -->
+<g id="c2_edge16" class="edge">
+<title>trunk_output_block4_block4_3_longskip&#45;&gt;add_13</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M45.62,-236.8C52.14,-231.03 61.17,-223.03 68.61,-216.46"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="69.5,-218.01 72.08,-213.38 67.18,-215.39 69.5,-218.01"/>
+</g>
+<!-- trunk_output_block4_block4_3_f_a_0&#45;&gt;add_13 -->
+<g id="c2_edge17" class="edge">
+<title>trunk_output_block4_block4_3_f_a_0&#45;&gt;add_13</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M104.14,-223.87C101.18,-221.3 98.24,-218.76 95.51,-216.4"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="96.71,-215.12 91.79,-213.18 94.42,-217.77 96.71,-215.12"/>
+</g>
+<!-- trunk_output_block4_block4_4_longskip -->
+<g id="c2_node14" class="node">
+<title>trunk_output_block4_block4_4_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M68.2,-170.37C68.2,-170.37 5.69,-170.37 5.69,-170.37 2.84,-170.37 0,-167.53 0,-164.68 0,-164.68 0,-158.99 0,-158.99 0,-156.15 2.85,-153.3 5.69,-153.3 5.69,-153.3 68.2,-153.3 68.2,-153.3 71.05,-153.3 73.89,-156.15 73.89,-158.99 73.89,-158.99 73.89,-164.68 73.89,-164.68 73.89,-167.53 71.05,-170.37 68.2,-170.37"/>
+<text xml:space="preserve" text-anchor="middle" x="36.95" y="-158.71" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip block4&#45;4</text>
+</g>
+<!-- add_13&#45;&gt;trunk_output_block4_block4_4_longskip -->
+<g id="c2_edge18" class="edge">
+<title>add_13&#45;&gt;trunk_output_block4_block4_4_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M73.27,-194.98C66.75,-189.21 57.72,-181.21 50.28,-174.64"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="51.71,-173.57 46.81,-171.56 49.39,-176.19 51.71,-173.57"/>
+</g>
+<!-- trunk_output_block4_block4_4_f_a_0 -->
+<g id="c2_node15" class="node">
+<title>trunk_output_block4_block4_4_f_a_0</title>
+<path fill="none" stroke="black" d="M161.14,-183.12C161.14,-183.12 94.75,-183.12 94.75,-183.12 88.75,-183.12 82.75,-177.12 82.75,-171.12 82.75,-171.12 82.75,-152.55 82.75,-152.55 82.75,-146.55 88.75,-140.55 94.75,-140.55 94.75,-140.55 161.14,-140.55 161.14,-140.55 167.14,-140.55 173.14,-146.55 173.14,-152.55 173.14,-152.55 173.14,-171.12 173.14,-171.12 173.14,-177.12 167.14,-183.12 161.14,-183.12"/>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-171.46" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-158.71" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-145.96" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_13&#45;&gt;trunk_output_block4_block4_4_f_a_0 -->
+<g id="c2_edge19" class="edge">
+<title>add_13&#45;&gt;trunk_output_block4_block4_4_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M90.81,-194.98C93.47,-192.68 96.54,-190.02 99.75,-187.24"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="100.64,-188.79 103.27,-184.19 98.35,-186.14 100.64,-188.79"/>
+</g>
+<!-- add_14 -->
+<g id="c2_node16" class="node">
+<title>add_14</title>
+<path fill="none" stroke="black" d="M103.26,-128.55C103.26,-128.55 60.64,-128.55 60.64,-128.55 57.79,-128.55 54.95,-125.71 54.95,-122.86 54.95,-122.86 54.95,-117.17 54.95,-117.17 54.95,-114.33 57.79,-111.48 60.64,-111.48 60.64,-111.48 103.26,-111.48 103.26,-111.48 106.1,-111.48 108.95,-114.33 108.95,-117.17 108.95,-117.17 108.95,-122.86 108.95,-122.86 108.95,-125.71 106.1,-128.55 103.26,-128.55"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-116.89" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block4_block4_4_longskip&#45;&gt;add_14 -->
+<g id="c2_edge20" class="edge">
+<title>trunk_output_block4_block4_4_longskip&#45;&gt;add_14</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M45.62,-153.16C52.14,-147.39 61.17,-139.39 68.61,-132.82"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="69.5,-134.37 72.08,-129.74 67.18,-131.75 69.5,-134.37"/>
+</g>
+<!-- trunk_output_block4_block4_4_f_a_0&#45;&gt;add_14 -->
+<g id="c2_edge21" class="edge">
+<title>trunk_output_block4_block4_4_f_a_0&#45;&gt;add_14</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M104.14,-140.23C101.18,-137.66 98.24,-135.12 95.51,-132.76"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="96.71,-131.48 91.79,-129.54 94.42,-134.13 96.71,-131.48"/>
+</g>
+<!-- trunk_output_block4_block4_5_longskip -->
+<g id="c2_node17" class="node">
+<title>trunk_output_block4_block4_5_longskip</title>
+<path fill="lightgreen" stroke="black" d="M68.2,-86.73C68.2,-86.73 5.69,-86.73 5.69,-86.73 2.84,-86.73 0,-83.89 0,-81.04 0,-81.04 0,-75.35 0,-75.35 0,-72.51 2.85,-69.66 5.69,-69.66 5.69,-69.66 68.2,-69.66 68.2,-69.66 71.05,-69.66 73.89,-72.51 73.89,-75.35 73.89,-75.35 73.89,-81.04 73.89,-81.04 73.89,-83.89 71.05,-86.73 68.2,-86.73"/>
+<text xml:space="preserve" text-anchor="middle" x="36.95" y="-75.07" font-family="Helvetica,sans-Serif" font-size="10.00">skip block4&#45;5</text>
+</g>
+<!-- add_14&#45;&gt;trunk_output_block4_block4_5_longskip -->
+<g id="c2_edge22" class="edge">
+<title>add_14&#45;&gt;trunk_output_block4_block4_5_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M73.27,-111.34C66.75,-105.57 57.72,-97.57 50.28,-91"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="51.71,-89.93 46.81,-87.92 49.39,-92.55 51.71,-89.93"/>
+</g>
+<!-- trunk_output_block4_block4_5_f_a_0 -->
+<g id="c2_node18" class="node">
+<title>trunk_output_block4_block4_5_f_a_0</title>
+<path fill="none" stroke="black" d="M161.14,-99.48C161.14,-99.48 94.75,-99.48 94.75,-99.48 88.75,-99.48 82.75,-93.48 82.75,-87.48 82.75,-87.48 82.75,-68.91 82.75,-68.91 82.75,-62.91 88.75,-56.91 94.75,-56.91 94.75,-56.91 161.14,-56.91 161.14,-56.91 167.14,-56.91 173.14,-62.91 173.14,-68.91 173.14,-68.91 173.14,-87.48 173.14,-87.48 173.14,-93.48 167.14,-99.48 161.14,-99.48"/>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-87.82" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-75.07" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="127.95" y="-62.32" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_14&#45;&gt;trunk_output_block4_block4_5_f_a_0 -->
+<g id="c2_edge23" class="edge">
+<title>add_14&#45;&gt;trunk_output_block4_block4_5_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M90.81,-111.34C93.47,-109.04 96.54,-106.38 99.75,-103.6"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="100.64,-105.15 103.27,-100.55 98.35,-102.5 100.64,-105.15"/>
+</g>
+<!-- add_15 -->
+<g id="c2_node19" class="node">
+<title>add_15</title>
+<path fill="none" stroke="black" d="M103.26,-44.91C103.26,-44.91 60.64,-44.91 60.64,-44.91 57.79,-44.91 54.95,-42.06 54.95,-39.22 54.95,-39.22 54.95,-33.53 54.95,-33.53 54.95,-30.68 57.79,-27.84 60.64,-27.84 60.64,-27.84 103.26,-27.84 103.26,-27.84 106.1,-27.84 108.95,-30.68 108.95,-33.53 108.95,-33.53 108.95,-39.22 108.95,-39.22 108.95,-42.06 106.1,-44.91 103.26,-44.91"/>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-33.25" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block4_block4_5_longskip&#45;&gt;add_15 -->
+<g id="c2_edge24" class="edge">
+<title>trunk_output_block4_block4_5_longskip&#45;&gt;add_15</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M45.62,-69.52C52.14,-63.75 61.17,-55.75 68.61,-49.18"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="69.5,-50.73 72.08,-46.1 67.18,-48.11 69.5,-50.73"/>
+</g>
+<!-- trunk_output_block4_block4_5_f_a_0&#45;&gt;add_15 -->
+<g id="c2_edge25" class="edge">
+<title>trunk_output_block4_block4_5_f_a_0&#45;&gt;add_15</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M104.14,-56.59C101.18,-54.02 98.24,-51.48 95.51,-49.12"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="96.71,-47.84 91.79,-45.9 94.42,-50.49 96.71,-47.84"/>
+</g>
+<!-- to -->
+<g id="c2_node21" class="node">
+<title>to</title>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-5" font-family="Helvetica,sans-Serif" font-size="9.00">to column 4</text>
+</g>
+<!-- add_15&#45;&gt;to -->
+<g id="c2_edge26" class="edge">
+<title>add_15&#45;&gt;to</title>
+<path fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="5,2" d="M81.95,-27.58C81.95,-25.69 81.95,-23.62 81.95,-21.57"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="83.7,-21.88 81.95,-16.88 80.2,-21.88 83.7,-21.88"/>
+</g>
+<!-- from -->
+<g id="c2_node20" class="node">
+<title>from</title>
+<text xml:space="preserve" text-anchor="middle" x="81.95" y="-563.75" font-family="Helvetica,sans-Serif" font-size="9.00">from column 2</text>
+</g>
+<!-- from&#45;&gt;trunk_output_block4_block4_0_proj_0 -->
+<g id="c2_edge1" class="edge">
+<title>from&#45;&gt;trunk_output_block4_block4_0_proj_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="5,2" d="M76.65,-558.99C74.82,-556.7 72.72,-554.05 70.66,-551.45"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="72.29,-550.7 67.81,-547.87 69.55,-552.87 72.29,-550.7"/>
+</g>
+<!-- from&#45;&gt;trunk_output_block4_block4_0_f_a_0 -->
+<g id="c2_edge2" class="edge">
+<title>from&#45;&gt;trunk_output_block4_block4_0_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="5,2" d="M86.52,-558.87C92.14,-550.54 101.99,-535.92 110.67,-523.03"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="112.04,-524.14 113.38,-519.01 109.14,-522.18 112.04,-524.14"/>
+</g>
+</g>
+</g>
+<g transform="translate(615.0 0)">
+<g id="c3_graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 563.5)">
+<polygon fill="white" stroke="none" points="-4,4 -4,-563.5 183.14,-563.5 183.14,4 -4,4"/>
+<!-- trunk_output_block4_block4_6_longskip -->
+<g id="c3_node1" class="node">
+<title>trunk_output_block4_block4_6_longskip</title>
+<path fill="lightgreen" stroke="black" d="M73.2,-518.91C73.2,-518.91 10.69,-518.91 10.69,-518.91 7.85,-518.91 5,-516.06 5,-513.22 5,-513.22 5,-507.53 5,-507.53 5,-504.68 7.85,-501.84 10.69,-501.84 10.69,-501.84 73.2,-501.84 73.2,-501.84 76.04,-501.84 78.89,-504.68 78.89,-507.53 78.89,-507.53 78.89,-513.22 78.89,-513.22 78.89,-516.06 76.04,-518.91 73.2,-518.91"/>
+<text xml:space="preserve" text-anchor="middle" x="41.94" y="-507.25" font-family="Helvetica,sans-Serif" font-size="10.00">skip block4&#45;6</text>
+</g>
+<!-- add_16 -->
+<g id="c3_node3" class="node">
+<title>add_16</title>
+<path fill="none" stroke="black" d="M108.25,-477.09C108.25,-477.09 65.64,-477.09 65.64,-477.09 62.79,-477.09 59.94,-474.24 59.94,-471.4 59.94,-471.4 59.94,-465.71 59.94,-465.71 59.94,-462.86 62.79,-460.02 65.64,-460.02 65.64,-460.02 108.25,-460.02 108.25,-460.02 111.1,-460.02 113.94,-462.86 113.94,-465.71 113.94,-465.71 113.94,-471.4 113.94,-471.4 113.94,-474.24 111.1,-477.09 108.25,-477.09"/>
+<text xml:space="preserve" text-anchor="middle" x="86.94" y="-465.43" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block4_block4_6_longskip&#45;&gt;add_16 -->
+<g id="c3_edge3" class="edge">
+<title>trunk_output_block4_block4_6_longskip&#45;&gt;add_16</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M50.62,-501.7C57.14,-495.93 66.17,-487.93 73.61,-481.36"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="74.5,-482.91 77.08,-478.28 72.18,-480.29 74.5,-482.91"/>
+</g>
+<!-- trunk_output_block4_block4_6_f_a_0 -->
+<g id="c3_node2" class="node">
+<title>trunk_output_block4_block4_6_f_a_0</title>
+<path fill="none" stroke="black" d="M166.14,-531.66C166.14,-531.66 99.75,-531.66 99.75,-531.66 93.75,-531.66 87.75,-525.66 87.75,-519.66 87.75,-519.66 87.75,-501.09 87.75,-501.09 87.75,-495.09 93.75,-489.09 99.75,-489.09 99.75,-489.09 166.14,-489.09 166.14,-489.09 172.14,-489.09 178.14,-495.09 178.14,-501.09 178.14,-501.09 178.14,-519.66 178.14,-519.66 178.14,-525.66 172.14,-531.66 166.14,-531.66"/>
+<text xml:space="preserve" text-anchor="middle" x="132.94" y="-520" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="132.94" y="-507.25" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="132.94" y="-494.5" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- trunk_output_block4_block4_6_f_a_0&#45;&gt;add_16 -->
+<g id="c3_edge4" class="edge">
+<title>trunk_output_block4_block4_6_f_a_0&#45;&gt;add_16</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M109.14,-488.77C106.18,-486.2 103.24,-483.66 100.51,-481.3"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="101.71,-480.02 96.79,-478.08 99.42,-482.67 101.71,-480.02"/>
+</g>
+<!-- trunk_output_block4_block4_7_longskip -->
+<g id="c3_node4" class="node">
+<title>trunk_output_block4_block4_7_longskip</title>
+<path fill="lightgreen" stroke="black" d="M73.2,-435.27C73.2,-435.27 10.69,-435.27 10.69,-435.27 7.85,-435.27 5,-432.42 5,-429.58 5,-429.58 5,-423.89 5,-423.89 5,-421.04 7.85,-418.2 10.69,-418.2 10.69,-418.2 73.2,-418.2 73.2,-418.2 76.04,-418.2 78.89,-421.04 78.89,-423.89 78.89,-423.89 78.89,-429.58 78.89,-429.58 78.89,-432.42 76.04,-435.27 73.2,-435.27"/>
+<text xml:space="preserve" text-anchor="middle" x="41.94" y="-423.61" font-family="Helvetica,sans-Serif" font-size="10.00">skip block4&#45;7</text>
+</g>
+<!-- add_16&#45;&gt;trunk_output_block4_block4_7_longskip -->
+<g id="c3_edge5" class="edge">
+<title>add_16&#45;&gt;trunk_output_block4_block4_7_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M78.27,-459.88C71.75,-454.11 62.72,-446.11 55.28,-439.54"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="56.71,-438.47 51.81,-436.46 54.39,-441.09 56.71,-438.47"/>
+</g>
+<!-- trunk_output_block4_block4_7_f_a_0 -->
+<g id="c3_node5" class="node">
+<title>trunk_output_block4_block4_7_f_a_0</title>
+<path fill="none" stroke="black" d="M166.14,-448.02C166.14,-448.02 99.75,-448.02 99.75,-448.02 93.75,-448.02 87.75,-442.02 87.75,-436.02 87.75,-436.02 87.75,-417.45 87.75,-417.45 87.75,-411.45 93.75,-405.45 99.75,-405.45 99.75,-405.45 166.14,-405.45 166.14,-405.45 172.14,-405.45 178.14,-411.45 178.14,-417.45 178.14,-417.45 178.14,-436.02 178.14,-436.02 178.14,-442.02 172.14,-448.02 166.14,-448.02"/>
+<text xml:space="preserve" text-anchor="middle" x="132.94" y="-436.36" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="132.94" y="-423.61" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="132.94" y="-410.86" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_16&#45;&gt;trunk_output_block4_block4_7_f_a_0 -->
+<g id="c3_edge6" class="edge">
+<title>add_16&#45;&gt;trunk_output_block4_block4_7_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M95.81,-459.88C98.47,-457.58 101.54,-454.92 104.75,-452.14"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="105.64,-453.69 108.27,-449.09 103.35,-451.04 105.64,-453.69"/>
+</g>
+<!-- add_17 -->
+<g id="c3_node6" class="node">
+<title>add_17</title>
+<path fill="none" stroke="black" d="M108.25,-393.45C108.25,-393.45 65.64,-393.45 65.64,-393.45 62.79,-393.45 59.94,-390.6 59.94,-387.76 59.94,-387.76 59.94,-382.07 59.94,-382.07 59.94,-379.22 62.79,-376.38 65.64,-376.38 65.64,-376.38 108.25,-376.38 108.25,-376.38 111.1,-376.38 113.94,-379.22 113.94,-382.07 113.94,-382.07 113.94,-387.76 113.94,-387.76 113.94,-390.6 111.1,-393.45 108.25,-393.45"/>
+<text xml:space="preserve" text-anchor="middle" x="86.94" y="-381.79" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block4_block4_7_longskip&#45;&gt;add_17 -->
+<g id="c3_edge7" class="edge">
+<title>trunk_output_block4_block4_7_longskip&#45;&gt;add_17</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M50.62,-418.06C57.14,-412.29 66.17,-404.29 73.61,-397.72"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="74.5,-399.27 77.08,-394.64 72.18,-396.65 74.5,-399.27"/>
+</g>
+<!-- trunk_output_block4_block4_7_f_a_0&#45;&gt;add_17 -->
+<g id="c3_edge8" class="edge">
+<title>trunk_output_block4_block4_7_f_a_0&#45;&gt;add_17</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M109.14,-405.13C106.18,-402.56 103.24,-400.02 100.51,-397.66"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="101.71,-396.38 96.79,-394.44 99.42,-399.03 101.71,-396.38"/>
+</g>
+<!-- trunk_output_block4_block4_8_longskip -->
+<g id="c3_node7" class="node">
+<title>trunk_output_block4_block4_8_longskip</title>
+<path fill="lightgreen" stroke="black" d="M73.2,-351.63C73.2,-351.63 10.69,-351.63 10.69,-351.63 7.85,-351.63 5,-348.78 5,-345.94 5,-345.94 5,-340.25 5,-340.25 5,-337.4 7.85,-334.56 10.69,-334.56 10.69,-334.56 73.2,-334.56 73.2,-334.56 76.04,-334.56 78.89,-337.4 78.89,-340.25 78.89,-340.25 78.89,-345.94 78.89,-345.94 78.89,-348.78 76.04,-351.63 73.2,-351.63"/>
+<text xml:space="preserve" text-anchor="middle" x="41.94" y="-339.97" font-family="Helvetica,sans-Serif" font-size="10.00">skip block4&#45;8</text>
+</g>
+<!-- add_17&#45;&gt;trunk_output_block4_block4_8_longskip -->
+<g id="c3_edge9" class="edge">
+<title>add_17&#45;&gt;trunk_output_block4_block4_8_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M78.27,-376.24C71.75,-370.47 62.72,-362.47 55.28,-355.9"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="56.71,-354.83 51.81,-352.82 54.39,-357.45 56.71,-354.83"/>
+</g>
+<!-- trunk_output_block4_block4_8_f_a_0 -->
+<g id="c3_node8" class="node">
+<title>trunk_output_block4_block4_8_f_a_0</title>
+<path fill="none" stroke="black" d="M166.14,-364.38C166.14,-364.38 99.75,-364.38 99.75,-364.38 93.75,-364.38 87.75,-358.38 87.75,-352.38 87.75,-352.38 87.75,-333.81 87.75,-333.81 87.75,-327.81 93.75,-321.81 99.75,-321.81 99.75,-321.81 166.14,-321.81 166.14,-321.81 172.14,-321.81 178.14,-327.81 178.14,-333.81 178.14,-333.81 178.14,-352.38 178.14,-352.38 178.14,-358.38 172.14,-364.38 166.14,-364.38"/>
+<text xml:space="preserve" text-anchor="middle" x="132.94" y="-352.72" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="132.94" y="-339.97" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="132.94" y="-327.22" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_17&#45;&gt;trunk_output_block4_block4_8_f_a_0 -->
+<g id="c3_edge10" class="edge">
+<title>add_17&#45;&gt;trunk_output_block4_block4_8_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M95.81,-376.24C98.47,-373.94 101.54,-371.28 104.75,-368.5"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="105.64,-370.05 108.27,-365.45 103.35,-367.4 105.64,-370.05"/>
+</g>
+<!-- add_18 -->
+<g id="c3_node9" class="node">
+<title>add_18</title>
+<path fill="none" stroke="black" d="M108.25,-309.81C108.25,-309.81 65.64,-309.81 65.64,-309.81 62.79,-309.81 59.94,-306.96 59.94,-304.12 59.94,-304.12 59.94,-298.43 59.94,-298.43 59.94,-295.58 62.79,-292.74 65.64,-292.74 65.64,-292.74 108.25,-292.74 108.25,-292.74 111.1,-292.74 113.94,-295.58 113.94,-298.43 113.94,-298.43 113.94,-304.12 113.94,-304.12 113.94,-306.96 111.1,-309.81 108.25,-309.81"/>
+<text xml:space="preserve" text-anchor="middle" x="86.94" y="-298.15" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block4_block4_8_longskip&#45;&gt;add_18 -->
+<g id="c3_edge11" class="edge">
+<title>trunk_output_block4_block4_8_longskip&#45;&gt;add_18</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M50.62,-334.42C57.14,-328.65 66.17,-320.65 73.61,-314.08"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="74.5,-315.63 77.08,-311 72.18,-313.01 74.5,-315.63"/>
+</g>
+<!-- trunk_output_block4_block4_8_f_a_0&#45;&gt;add_18 -->
+<g id="c3_edge12" class="edge">
+<title>trunk_output_block4_block4_8_f_a_0&#45;&gt;add_18</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M109.14,-321.49C106.18,-318.92 103.24,-316.38 100.51,-314.02"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="101.71,-312.74 96.79,-310.8 99.42,-315.39 101.71,-312.74"/>
+</g>
+<!-- trunk_output_block4_block4_9_longskip -->
+<g id="c3_node10" class="node">
+<title>trunk_output_block4_block4_9_longskip</title>
+<path fill="lightgreen" stroke="black" d="M73.2,-267.99C73.2,-267.99 10.69,-267.99 10.69,-267.99 7.84,-267.99 5,-265.14 5,-262.3 5,-262.3 5,-256.61 5,-256.61 5,-253.76 7.84,-250.92 10.69,-250.92 10.69,-250.92 73.2,-250.92 73.2,-250.92 76.04,-250.92 78.89,-253.76 78.89,-256.61 78.89,-256.61 78.89,-262.3 78.89,-262.3 78.89,-265.14 76.04,-267.99 73.2,-267.99"/>
+<text xml:space="preserve" text-anchor="middle" x="41.94" y="-256.33" font-family="Helvetica,sans-Serif" font-size="10.00">skip block4&#45;9</text>
+</g>
+<!-- add_18&#45;&gt;trunk_output_block4_block4_9_longskip -->
+<g id="c3_edge13" class="edge">
+<title>add_18&#45;&gt;trunk_output_block4_block4_9_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M78.27,-292.6C71.75,-286.83 62.72,-278.83 55.28,-272.26"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="56.71,-271.19 51.81,-269.18 54.39,-273.81 56.71,-271.19"/>
+</g>
+<!-- trunk_output_block4_block4_9_f_a_0 -->
+<g id="c3_node11" class="node">
+<title>trunk_output_block4_block4_9_f_a_0</title>
+<path fill="none" stroke="black" d="M166.14,-280.74C166.14,-280.74 99.75,-280.74 99.75,-280.74 93.75,-280.74 87.75,-274.74 87.75,-268.74 87.75,-268.74 87.75,-250.17 87.75,-250.17 87.75,-244.17 93.75,-238.17 99.75,-238.17 99.75,-238.17 166.14,-238.17 166.14,-238.17 172.14,-238.17 178.14,-244.17 178.14,-250.17 178.14,-250.17 178.14,-268.74 178.14,-268.74 178.14,-274.74 172.14,-280.74 166.14,-280.74"/>
+<text xml:space="preserve" text-anchor="middle" x="132.94" y="-269.08" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="132.94" y="-256.33" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="132.94" y="-243.58" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_18&#45;&gt;trunk_output_block4_block4_9_f_a_0 -->
+<g id="c3_edge14" class="edge">
+<title>add_18&#45;&gt;trunk_output_block4_block4_9_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M95.81,-292.6C98.47,-290.3 101.54,-287.64 104.75,-284.86"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="105.64,-286.41 108.27,-281.81 103.35,-283.76 105.64,-286.41"/>
+</g>
+<!-- add_19 -->
+<g id="c3_node12" class="node">
+<title>add_19</title>
+<path fill="none" stroke="black" d="M108.25,-226.17C108.25,-226.17 65.63,-226.17 65.63,-226.17 62.79,-226.17 59.94,-223.32 59.94,-220.48 59.94,-220.48 59.94,-214.79 59.94,-214.79 59.94,-211.94 62.79,-209.1 65.63,-209.1 65.63,-209.1 108.25,-209.1 108.25,-209.1 111.1,-209.1 113.94,-211.94 113.94,-214.79 113.94,-214.79 113.94,-220.48 113.94,-220.48 113.94,-223.32 111.1,-226.17 108.25,-226.17"/>
+<text xml:space="preserve" text-anchor="middle" x="86.94" y="-214.51" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block4_block4_9_longskip&#45;&gt;add_19 -->
+<g id="c3_edge15" class="edge">
+<title>trunk_output_block4_block4_9_longskip&#45;&gt;add_19</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M50.62,-250.78C57.14,-245.01 66.17,-237.01 73.61,-230.44"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="74.5,-231.99 77.08,-227.36 72.18,-229.37 74.5,-231.99"/>
+</g>
+<!-- trunk_output_block4_block4_9_f_a_0&#45;&gt;add_19 -->
+<g id="c3_edge16" class="edge">
+<title>trunk_output_block4_block4_9_f_a_0&#45;&gt;add_19</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M109.14,-237.85C106.18,-235.28 103.24,-232.74 100.51,-230.38"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="101.71,-229.1 96.79,-227.16 99.42,-231.75 101.71,-229.1"/>
+</g>
+<!-- trunk_output_block4_block4_10_longskip -->
+<g id="c3_node13" class="node">
+<title>trunk_output_block4_block4_10_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M74.2,-184.35C74.2,-184.35 5.69,-184.35 5.69,-184.35 2.84,-184.35 0,-181.5 0,-178.66 0,-178.66 0,-172.97 0,-172.97 0,-170.12 2.84,-167.28 5.69,-167.28 5.69,-167.28 74.2,-167.28 74.2,-167.28 77.04,-167.28 79.89,-170.12 79.89,-172.97 79.89,-172.97 79.89,-178.66 79.89,-178.66 79.89,-181.5 77.04,-184.35 74.2,-184.35"/>
+<text xml:space="preserve" text-anchor="middle" x="39.94" y="-172.69" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip block4&#45;10</text>
+</g>
+<!-- add_19&#45;&gt;trunk_output_block4_block4_10_longskip -->
+<g id="c3_edge17" class="edge">
+<title>add_19&#45;&gt;trunk_output_block4_block4_10_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M77.88,-208.96C71.08,-203.19 61.64,-195.19 53.88,-188.62"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="55.17,-187.42 50.22,-185.52 52.91,-190.09 55.17,-187.42"/>
+</g>
+<!-- trunk_output_block4_block4_10_f_a_0 -->
+<g id="c3_node14" class="node">
+<title>trunk_output_block4_block4_10_f_a_0</title>
+<path fill="none" stroke="black" d="M167.14,-197.1C167.14,-197.1 100.75,-197.1 100.75,-197.1 94.75,-197.1 88.75,-191.1 88.75,-185.1 88.75,-185.1 88.75,-166.53 88.75,-166.53 88.75,-160.53 94.75,-154.53 100.75,-154.53 100.75,-154.53 167.14,-154.53 167.14,-154.53 173.14,-154.53 179.14,-160.53 179.14,-166.53 179.14,-166.53 179.14,-185.1 179.14,-185.1 179.14,-191.1 173.14,-197.1 167.14,-197.1"/>
+<text xml:space="preserve" text-anchor="middle" x="133.94" y="-185.44" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="133.94" y="-172.69" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="133.94" y="-159.94" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_19&#45;&gt;trunk_output_block4_block4_10_f_a_0 -->
+<g id="c3_edge18" class="edge">
+<title>add_19&#45;&gt;trunk_output_block4_block4_10_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M96.01,-208.96C98.72,-206.66 101.85,-204 105.13,-201.22"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="106.06,-202.73 108.75,-198.16 103.8,-200.06 106.06,-202.73"/>
+</g>
+<!-- add_20 -->
+<g id="c3_node15" class="node">
+<title>add_20</title>
+<path fill="none" stroke="black" d="M108.25,-142.53C108.25,-142.53 65.63,-142.53 65.63,-142.53 62.79,-142.53 59.94,-139.69 59.94,-136.84 59.94,-136.84 59.94,-131.15 59.94,-131.15 59.94,-128.31 62.79,-125.46 65.63,-125.46 65.63,-125.46 108.25,-125.46 108.25,-125.46 111.1,-125.46 113.94,-128.31 113.94,-131.15 113.94,-131.15 113.94,-136.84 113.94,-136.84 113.94,-139.69 111.1,-142.53 108.25,-142.53"/>
+<text xml:space="preserve" text-anchor="middle" x="86.94" y="-130.87" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU</text>
+</g>
+<!-- trunk_output_block4_block4_10_longskip&#45;&gt;add_20 -->
+<g id="c3_edge19" class="edge">
+<title>trunk_output_block4_block4_10_longskip&#45;&gt;add_20</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M49.01,-167.14C55.81,-161.37 65.25,-153.37 73.01,-146.8"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="73.98,-148.27 76.67,-143.7 71.72,-145.6 73.98,-148.27"/>
+</g>
+<!-- trunk_output_block4_block4_10_f_a_0&#45;&gt;add_20 -->
+<g id="c3_edge20" class="edge">
+<title>trunk_output_block4_block4_10_f_a_0&#45;&gt;add_20</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M109.62,-154.21C106.6,-151.64 103.59,-149.1 100.8,-146.74"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="101.94,-145.4 96.99,-143.51 99.67,-148.07 101.94,-145.4"/>
+</g>
+<!-- trunk_output_block4_block4_11_longskip -->
+<g id="c3_node16" class="node">
+<title>trunk_output_block4_block4_11_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M74.2,-100.71C74.2,-100.71 5.69,-100.71 5.69,-100.71 2.84,-100.71 0,-97.87 0,-95.02 0,-95.02 0,-89.33 0,-89.33 0,-86.49 2.84,-83.64 5.69,-83.64 5.69,-83.64 74.2,-83.64 74.2,-83.64 77.04,-83.64 79.89,-86.49 79.89,-89.33 79.89,-89.33 79.89,-95.02 79.89,-95.02 79.89,-97.87 77.04,-100.71 74.2,-100.71"/>
+<text xml:space="preserve" text-anchor="middle" x="39.94" y="-89.05" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip block4&#45;11</text>
+</g>
+<!-- add_20&#45;&gt;trunk_output_block4_block4_11_longskip -->
+<g id="c3_edge21" class="edge">
+<title>add_20&#45;&gt;trunk_output_block4_block4_11_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M77.88,-125.32C71.08,-119.55 61.64,-111.55 53.88,-104.98"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="55.17,-103.78 50.22,-101.88 52.91,-106.45 55.17,-103.78"/>
+</g>
+<!-- trunk_output_block4_block4_11_f_a_0 -->
+<g id="c3_node17" class="node">
+<title>trunk_output_block4_block4_11_f_a_0</title>
+<path fill="none" stroke="black" d="M167.14,-113.46C167.14,-113.46 100.75,-113.46 100.75,-113.46 94.75,-113.46 88.75,-107.46 88.75,-101.46 88.75,-101.46 88.75,-82.89 88.75,-82.89 88.75,-76.89 94.75,-70.89 100.75,-70.89 100.75,-70.89 167.14,-70.89 167.14,-70.89 173.14,-70.89 179.14,-76.89 179.14,-82.89 179.14,-82.89 179.14,-101.46 179.14,-101.46 179.14,-107.46 173.14,-113.46 167.14,-113.46"/>
+<text xml:space="preserve" text-anchor="middle" x="133.94" y="-101.8" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="133.94" y="-89.05" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="133.94" y="-76.3" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- add_20&#45;&gt;trunk_output_block4_block4_11_f_a_0 -->
+<g id="c3_edge22" class="edge">
+<title>add_20&#45;&gt;trunk_output_block4_block4_11_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M96.01,-125.32C98.72,-123.02 101.85,-120.36 105.13,-117.58"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="106.06,-119.09 108.75,-114.52 103.8,-116.42 106.06,-119.09"/>
+</g>
+<!-- add_21 -->
+<g id="c3_node18" class="node">
+<title>add_21</title>
+<path fill="none" stroke="black" d="M126.7,-58.89C126.7,-58.89 47.19,-58.89 47.19,-58.89 42.22,-58.89 37.25,-53.92 37.25,-48.95 37.25,-48.95 37.25,-39.01 37.25,-39.01 37.25,-34.04 42.22,-29.07 47.19,-29.07 47.19,-29.07 126.7,-29.07 126.7,-29.07 131.67,-29.07 136.64,-34.04 136.64,-39.01 136.64,-39.01 136.64,-48.95 136.64,-48.95 136.64,-53.92 131.67,-58.89 126.7,-58.89"/>
+<text xml:space="preserve" text-anchor="middle" x="86.94" y="-47.23" font-family="Helvetica,sans-Serif" font-size="10.00">+ · ReLU · AvgPool</text>
+<text xml:space="preserve" text-anchor="middle" x="86.94" y="-34.48" font-family="Helvetica,sans-Serif" font-size="10.00">Flatten · FC</text>
+</g>
+<!-- trunk_output_block4_block4_11_longskip&#45;&gt;add_21 -->
+<g id="c3_edge23" class="edge">
+<title>trunk_output_block4_block4_11_longskip&#45;&gt;add_21</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M47.71,-83.55C53.23,-78.11 60.91,-70.57 68.01,-63.59"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="69.13,-64.94 71.47,-60.19 66.68,-62.45 69.13,-64.94"/>
+</g>
+<!-- trunk_output_block4_block4_11_f_a_0&#45;&gt;add_21 -->
+<g id="c3_edge24" class="edge">
+<title>trunk_output_block4_block4_11_f_a_0&#45;&gt;add_21</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M112.92,-70.51C110.48,-68.11 108,-65.67 105.59,-63.3"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="107.01,-62.24 102.21,-59.99 104.55,-64.74 107.01,-62.24"/>
+</g>
+<!-- output -->
+<g id="c3_node19" class="node">
+<title>output</title>
+<path fill="none" stroke="black" d="M108.25,-17.07C108.25,-17.07 65.63,-17.07 65.63,-17.07 62.79,-17.07 59.94,-14.22 59.94,-11.38 59.94,-11.38 59.94,-5.69 59.94,-5.69 59.94,-2.85 62.79,0 65.63,0 65.63,0 108.25,0 108.25,0 111.1,0 113.94,-2.85 113.94,-5.69 113.94,-5.69 113.94,-11.38 113.94,-11.38 113.94,-14.22 111.1,-17.07 108.25,-17.07"/>
+<text xml:space="preserve" text-anchor="middle" x="86.94" y="-5.41" font-family="Helvetica,sans-Serif" font-size="10.00">output</text>
+</g>
+<!-- add_21&#45;&gt;output -->
+<g id="c3_edge25" class="edge">
+<title>add_21&#45;&gt;output</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M86.94,-28.6C86.94,-26.93 86.94,-25.22 86.94,-23.56"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="88.7,-23.66 86.95,-18.66 85.2,-23.66 88.7,-23.66"/>
+</g>
+<!-- from -->
+<g id="c3_node20" class="node">
+<title>from</title>
+<text xml:space="preserve" text-anchor="middle" x="86.94" y="-548.65" font-family="Helvetica,sans-Serif" font-size="9.00">from column 3</text>
+</g>
+<!-- from&#45;&gt;trunk_output_block4_block4_6_longskip -->
+<g id="c3_edge1" class="edge">
+<title>from&#45;&gt;trunk_output_block4_block4_6_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="5,2" d="M79.11,-543.75C72.6,-538.08 63.2,-529.89 55.48,-523.16"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="56.76,-521.96 51.84,-520 54.46,-524.6 56.76,-521.96"/>
+</g>
+<!-- from&#45;&gt;trunk_output_block4_block4_6_f_a_0 -->
+<g id="c3_edge2" class="edge">
+<title>from&#45;&gt;trunk_output_block4_block4_6_f_a_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="5,2" d="M94.96,-543.75C97.65,-541.46 100.82,-538.75 104.17,-535.9"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="105.22,-537.3 107.9,-532.72 102.95,-534.64 105.22,-537.3"/>
+</g>
+</g>
+</g>
+</svg>

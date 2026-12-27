@@ -6,20 +6,32 @@
   {% seo %}
   {% feed_meta %}
   <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
+  {% if page.layout == "thesis" %}<link rel="stylesheet" href="{{ '/assets/thesis.css' | relative_url }}">{% endif %}
 </head>
-<body>
+<body{% if page.layout == "thesis" %} class="thesis"{% endif %}>
   <header class="sidebar">
     <a class="name" href="{{ '/' | relative_url }}">{{ site.title | escape }}</a>
     <nav aria-label="Main">
       <ul>
-        {% assign links = "All posts:/,About:/about/,CV:/cv/" | split: "," %}
+        {% assign links = "All posts:/,About:/about/,CV:/cv/,Thesis:/thesis/" | split: "," %}
         {% for link in links %}{% assign l = link | split: ":" %}
         <li><a href="{{ l[1] | relative_url }}"{% if page.url == l[1] %} aria-current="page"{% endif %}>{{ l[0] }}</a></li>
         {% endfor %}
         <li><a href="{{ '/feed.xml' | relative_url }}">RSS</a></li>
       </ul>
     </nav>
-    {% if site.categories.size > 0 %}
+    {% if page.layout == "thesis" %}
+    <nav class="chapters" aria-labelledby="chapters-label">
+      <p id="chapters-label">Thesis</p>
+      <ul>
+        {% for p in site.data.thesis %}
+        <li><a href="{{ p.url | relative_url }}"{% if p.url == page.url %} aria-current="page"{% endif %}>{{ p.title | escape }}</a>
+          {% if p.url == page.url and page.sections %}<ul>{% for s in page.sections %}<li><a href="#{{ s.id }}">{{ s.title | escape }}</a></li>{% endfor %}</ul>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    {% elsif site.categories.size > 0 %}
     <nav aria-labelledby="categories-label">
       <p id="categories-label">Categories</p>
       <ul>

@@ -1,0 +1,66 @@
+---
+layout: thesis
+title: "B Model Graphs – Master’s thesis"
+heading: "B Model Graphs"
+permalink: /thesis/model-graphs/
+prev_page: {url: /thesis/further-experiments/, title: "A Further Experiments and Evaluations"}
+next_page: {url: /thesis/references/, title: "References"}
+---
+<section class="ltx_appendix">
+
+
+<div id="p1" class="ltx_para">
+<p class="ltx_p">This appendix shows the compute graphs of the models of <a href="/thesis/evaluation/#tab:eval-datasets" class="ltx_ref"><span class="ltx_text ltx_ref_tag">table</span> <span class="ltx_text ltx_ref_tag">4.1</span></a>, as traced with <span class="ltx_text ltx_font_typewriter">torch.fx</span>. Each graph is read column by column from left to right and top to bottom. A dashed arrow marks where a column continues in the next one. Every linear chain of operations is merged into one node, which lists the operations of the chain in order: Conv (convolution), BN (batch normalization), ReLU, ReLU6, HSwish and HSigmoid (hard swish and hard sigmoid), AvgPool and MaxPool (average and max pooling), Flatten, Dropout, FC (fully connected layer), <math id="p1.m1" class="ltx_Math" display="inline"><mo>+</mo></math> (residual addition) and <math id="p1.m2" class="ltx_Math" display="inline"><mo>×</mo></math> (element-wise multiplication). Green nodes are the skip connections at which activations can be compressed, named after their module as in <a href="/thesis/evaluation/#tab:eval-datasets" class="ltx_ref"><span class="ltx_text ltx_ref_tag">table</span> <span class="ltx_text ltx_ref_tag">4.1</span></a>.</p>
+</div>
+<figure id="fig:model-graph-regnet" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/model-graphs-imagenet-regnet-x-400mf-fixed-columns.svg" alt="Figure B.1" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure B.1: </span>Compute graph of RegNetX-400MF (ImageNet), with its <math id="F1.m3" class="ltx_Math" display="inline"><mn>22</mn></math> skip connections. Dark green nodes with a bold outline: the <math id="F1.m4" class="ltx_Math" display="inline"><mn>12</mn></math> connections compressed in the evaluation (<a href="/thesis/evaluation/#tab:eval-datasets" class="ltx_ref"><span class="ltx_text ltx_ref_tag">table</span> <span class="ltx_text ltx_ref_tag">4.1</span></a>); light green nodes: the remaining skip connections.</figcaption>
+</figure>
+<figure id="fig:model-graph-resnet18" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/model-graphs-imagenet-resnet18-fixed-columns.svg" alt="Figure B.2" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure B.2: </span>Compute graph of ResNet-18 (ImageNet), with its <math id="F2.m3" class="ltx_Math" display="inline"><mn>8</mn></math> skip connections. Dark green nodes with a bold outline: the <math id="F2.m4" class="ltx_Math" display="inline"><mn>8</mn></math> connections compressed in the evaluation (<a href="/thesis/evaluation/#tab:eval-datasets" class="ltx_ref"><span class="ltx_text ltx_ref_tag">table</span> <span class="ltx_text ltx_ref_tag">4.1</span></a>); light green nodes: the remaining skip connections.</figcaption>
+</figure>
+<figure id="fig:model-graph-mobilenetv2" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/model-graphs-imagenet-mobilenet-v2-fixed-columns.svg" alt="Figure B.3" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure B.3: </span>Compute graph of MobileNetV2, with its <math id="F3.m3" class="ltx_Math" display="inline"><mn>10</mn></math> skip connections. The graphs of the ImageNet, CIFAR-10 and CIFAR-100 versions consist of the same operations. Dark green nodes with a bold outline: the <math id="F3.m4" class="ltx_Math" display="inline"><mn>9</mn></math> connections compressed in the evaluation (<a href="/thesis/evaluation/#tab:eval-datasets" class="ltx_ref"><span class="ltx_text ltx_ref_tag">table</span> <span class="ltx_text ltx_ref_tag">4.1</span></a>); light green nodes: the remaining skip connections.</figcaption>
+</figure>
+<figure id="fig:model-graph-mobilenetv3-small" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/model-graphs-imagenet-mobilenet-v3-small-fixed-columns.svg" alt="Figure B.4" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure B.4: </span>Compute graph of MobileNetV3-Small (ImageNet), with its <math id="F4.m3" class="ltx_Math" display="inline"><mn>15</mn></math> skip connections, including the inputs of the squeeze-and-excitation multiplications (<span class="ltx_text ltx_font_typewriter">.block.1</span>, <span class="ltx_text ltx_font_typewriter">.block.2</span>). Dark green nodes with a bold outline: the <math id="F4.m4" class="ltx_Math" display="inline"><mn>9</mn></math> connections compressed in the evaluation (<a href="/thesis/evaluation/#tab:eval-datasets" class="ltx_ref"><span class="ltx_text ltx_ref_tag">table</span> <span class="ltx_text ltx_ref_tag">4.1</span></a>); light green nodes: the remaining skip connections.</figcaption>
+</figure>
+<figure id="fig:model-graph-resnet20" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/model-graphs-cifar10-resnet20-fixed-columns.svg" alt="Figure B.5" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure B.5: </span>Compute graph of ResNet-20, with its <math id="F5.m3" class="ltx_Math" display="inline"><mn>9</mn></math> skip connections. The graphs of the CIFAR-10 and CIFAR-100 versions consist of the same operations. Dark green nodes with a bold outline: the <math id="F5.m4" class="ltx_Math" display="inline"><mn>9</mn></math> connections compressed in the evaluation (<a href="/thesis/evaluation/#tab:eval-datasets" class="ltx_ref"><span class="ltx_text ltx_ref_tag">table</span> <span class="ltx_text ltx_ref_tag">4.1</span></a>); light green nodes: the remaining skip connections.</figcaption>
+</figure>
+</section>
+

@@ -1,0 +1,1358 @@
+---
+layout: thesis
+title: "2 Background and Related Work – Master’s thesis"
+heading: "2 Background and Related Work"
+permalink: /thesis/background/
+prev_page: {url: /thesis/introduction/, title: "1 Introduction"}
+next_page: {url: /thesis/design-space-exploration/, title: "3 Design Space Exploration"}
+sections:
+  - {id: "S1", title: "2.1 Architectures for CNN Acceleration"}
+  - {id: "S2", title: "2.2 CNN Architectures"}
+  - {id: "S3", title: "2.3 Mapping CNNs to FPGAs"}
+  - {id: "sec:scaling", title: "2.4 Fitting modern CNN on Accelerators"}
+  - {id: "sec:compression", title: "2.5 Compression Fundamentals"}
+  - {id: "sec:related-work", title: "2.6 Related Work"}
+---
+<section class="ltx_chapter">
+
+
+<div id="p1" class="ltx_para">
+<p class="ltx_p">This thesis lies in the intersection of three fields of study: Hardware acceleration, neural networks and data compression. In this chapter, we will introduce some fundamentals, starting with a assessment of different acceleration platforms for deep neural networks. This will serve as a motivation for our choice of platform, acceleration architecture and finally also compression schemes.</p>
+</div>
+<section id="S1" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">2.1 </span>Architectures for CNN Acceleration</h2>
+
+<section id="S1.SS1" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">2.1.1 </span>CPUs</h3>
+
+<div id="S1.SS1.p1" class="ltx_para">
+<p class="ltx_p">Central Processing Units (CPUs) are widely available, supported by all popular machine learning frameworks such as PyTorch and TensorFlow, and backed by optimized linear algebra libraries such as Intel MKL and OpenBLAS <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib5" class="ltx_ref">12</a>]</cite>. Their large caches and extensive branch control logic make them well suited for control-heavy tasks such as model setup, data preprocessing and orchestrating the other components of a system. Their limited number of cores, however, restricts how much data they can process in parallel, so they struggle with the high-volume multiply-accumulate operations that dominate convolutional layers <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib5" class="ltx_ref">12</a>]</cite>. While CPUs still dominate DNN inference on low-power edge and IoT devices, they struggle to execute complex DNNs efficiently, which motivates specialized hardware <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib5" class="ltx_ref">12</a>]</cite>. In addition, CPUs lack the memory bandwidth required to feed CNN workloads <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib70" class="ltx_ref">36</a>]</cite>: data-center GPUs such as the NVIDIA V100 and A100 reach 900 to 1,555 GB/s <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib70" class="ltx_ref">36</a>]</cite> through High-Bandwidth Memory (HBM), far beyond what the DDR memory of a typical CPU system provides.</p>
+</div>
+</section>
+<section id="S1.SS2" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">2.1.2 </span>GPUs</h3>
+
+<div id="S1.SS2.p1" class="ltx_para">
+<p class="ltx_p">Graphics Processing Units (GPUs) are the most mature and most widely used platform for both training and inference of Deep Neural Networks <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib5" class="ltx_ref">12</a>, <a href="/thesis/references/#bib70" class="ltx_ref">36</a>]</cite>. Their thousands of cores exploit data-level parallelism through the Single Instruction Multiple Thread (SIMT) execution model, which is a good match for the highly parallel Multiply-Accumulate (MAC) operations of matrix multiplications, the central operation in neural networks. A mature software ecosystem, from libraries such as cuBLAS and cuDNN up to the major machine learning frameworks, makes accelerating machine learning workloads on GPUs very accessible <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib5" class="ltx_ref">12</a>, <a href="/thesis/references/#bib70" class="ltx_ref">36</a>]</cite>; cuBLAS alone is reported to be 6 to 17 times faster than the CPU-based MKL BLAS <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib70" class="ltx_ref">36</a>]</cite>. Among programmable platforms, GPUs offer the highest computational capacity and memory bandwidth, but this comes at the price of high power consumption: FPGAs and ASICs have fewer computational and memory resources, but reach moderate performance while using considerably less energy <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib5" class="ltx_ref">12</a>, <a href="/thesis/references/#bib70" class="ltx_ref">36</a>]</cite>. GPUs are also comparatively inflexible: their data types and structure are fixed, so they cannot adapt to models with changing requirements <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib70" class="ltx_ref">36</a>]</cite>.</p>
+</div>
+<div id="S1.SS2.p2" class="ltx_para">
+<p class="ltx_p">For this thesis we relied heavily on the compute power of GPUs.</p>
+</div>
+</section>
+<section id="S1.SS3" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">2.1.3 </span>ASICs</h3>
+
+<div id="S1.SS3.p1" class="ltx_para">
+<p class="ltx_p">Application-Specific Integrated Circuits (ASICs) are generally the most efficient but least flexible platforms for hardware acceleration. Being customized for a specific application, they offer the best computation speed and energy efficiency of all platforms, at the cost of reconfigurability and scalability <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib5" class="ltx_ref">12</a>, <a href="/thesis/references/#bib70" class="ltx_ref">36</a>]</cite>. While the high non-recurring engineering (NRE) cost makes ASICs expensive to develop, the cost per unit drops substantially at high production volumes <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib71" class="ltx_ref">72</a>]</cite>. Their main drawbacks are this inflexibility and their complex and long design process <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib5" class="ltx_ref">12</a>, <a href="/thesis/references/#bib70" class="ltx_ref">36</a>]</cite>. An FPGA design is mapped onto a fixed, prefabricated fabric; an ASIC design additionally requires custom circuit-level and physical design, followed by fabrication. This lengthens the time to market and adds to the NRE cost.</p>
+</div>
+<div id="S1.SS3.p2" class="ltx_para">
+<p class="ltx_p">In the rapidly moving space of Deep Learning, with new models and architectures being released continuously, it does not seem feasible to give up any amount of flexibility, keeping the lengthy design process in mind. Once an ASIC for a specific architecture has been designed and starts production, the state of the art could be far beyond the finished product. Reconfigurable hardware, in contrast, can follow the constantly iterating models without the need to repurchase hardware <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib70" class="ltx_ref">36</a>]</cite>.</p>
+</div>
+<div id="S1.SS3.p3" class="ltx_para">
+<p class="ltx_p">Despite this, companies like Taalas doubled down on creating highly specialized chips for one specific model, effectively hardcoding the entire structure into the silicon. Their focus is on a streamlined design process that allows them to achieve a much quicker time-to-market than usual ASIC designs.
+So far however, their designs focus on the popular transformer architecture and have not been applied to CNNs <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib72" class="ltx_ref">75</a>]</cite>.</p>
+</div>
+</section>
+<section id="S1.SS4" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">2.1.4 </span>FPGAs</h3>
+
+<div id="S1.SS4.p1" class="ltx_para">
+<p class="ltx_p">While ASICs design results in a fixed architecture that can not be changed after a certain point in the design process, Field-Programmable-Gate-Arrays allow for reconfiguration throughout their lifetime. They are not only adaptable during development, but once deployed can still be reconfigured to fit new scenarios, changed constraints or updated requirements. As a deployment platform for deep learning systems, they could provide tunable trade-offs between critical system parameters, such as performance, power-consumption and cost <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib22" class="ltx_ref">82</a>]</cite>. This flexibility also exposes more opportunities for optimization to the programmer and allows mapping alternative compute models that more closely fit the problem domain directly to hardware.</p>
+</div>
+<div id="S1.SS4.p2" class="ltx_para">
+<p class="ltx_p">This flexibility comes at a cost: Compared to commodity CPUs and GPUs, which only require software to be written and compiled for them, FPGAs require — on top of the initial hardware design — multiple additional steps to realize the mapping from design to platform: logic synthesis, technology mapping, placement, routing and bitstream generation <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib71" class="ltx_ref">72</a>]</cite>. High-level Synthesis (HLS) languages and automated tool-flows ease the process, but the time required to get to a bitstream is still much higher, and no tooling ecosystem comparable to CUDA exists for FPGA-based deep learning <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib70" class="ltx_ref">36</a>]</cite>.</p>
+</div>
+<div id="S1.SS4.p3" class="ltx_para">
+<p class="ltx_p">Compared to ASICs, however, FPGAs are cheaper to develop, have a simpler design flow and a shorter time to market <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib5" class="ltx_ref">12</a>]</cite>.</p>
+</div>
+<div id="S1.SS4.p4" class="ltx_para">
+<p class="ltx_p">FPGAs generally fall behind GPUs in terms of raw throughput, but consume considerably less power and area <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib5" class="ltx_ref">12</a>, <a href="/thesis/references/#bib70" class="ltx_ref">36</a>]</cite>, making them a suitable choice for embedded and mobile computing scenarios where resources are limited.</p>
+</div>
+<div id="S1.SS4.p5" class="ltx_para">
+<p class="ltx_p">ASICs, in turn, are more energy-efficient than FPGAs, because FPGAs dedicate a significant share of their chip area to reconfigurability <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib5" class="ltx_ref">12</a>]</cite>. As much as 90% of the area can be attributed to the programmable interconnect alone, and the interconnect accounts for 65% of the power consumption as well <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib71" class="ltx_ref">72</a>]</cite>.</p>
+</div>
+</section>
+</section>
+<section id="S2" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">2.2 </span>CNN Architectures</h2>
+
+<div id="S2.p1" class="ltx_para">
+<p class="ltx_p">The seminal work in the area of CNNs, the Neocognitron, deviced by <cite class="ltx_cite ltx_citemacro_citet">Fukushima [<a href="/thesis/references/#bib11" class="ltx_ref">23</a>]</cite>, has a feed-forward architecture inspired by the mammalian visual cortex. Modern topologies still follow the same idea: More complex features are build and recognized from simpler features with increasing depth of the network.</p>
+</div>
+<div id="S2.p2" class="ltx_para">
+<p class="ltx_p">While neither data nor compute was available for large-scale training of CNNs when Neocognitron was released, <cite class="ltx_cite ltx_citemacro_citet">Krizhevsky<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib12" class="ltx_ref">45</a>]</cite> showed in the 2012 ILSVRC (ImageNet Large-Scale Visual Recognition Challenge) that CNNs can outperform traditional computer vision algorithms for classification. Since then, ILSVRC was dominated by CNN classifiers with a trend towards ever-deeper models with an increasing number of parameters <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib17" class="ltx_ref">41</a>]</cite>.</p>
+</div>
+<div id="S2.p3" class="ltx_para">
+<p class="ltx_p">With deeper networks, the vanishing gradient problem emerged, which made it harder to train networks as the gradient from later layers could not be properly propagated all the way to early layers.</p>
+</div>
+<figure id="fig:nwarch-single" class="ltx_figure margin">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/cnn-architecture-nwarch-single.svg" alt="Figure 2.1" loading="lazy" style="width:60%"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.1: </span>A small CNN with a single residual block. After an initial Conv-BN-ReLU stage, the data flow branches: the main branch passes through three Conv-BN-ReLU stages, while the skip connection carries the same activations unchanged to the element-wise addition (+). A final ReLU, average pooling and a fully connected (FC) layer produce the output.</figcaption>
+</figure>
+<div id="S2.p4" class="ltx_para">
+<p class="ltx_p">Network architectures — such as used by the ResNet family of networks <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib38" class="ltx_ref">32</a>]</cite> — omitted that problem, by furnishing the feed-forward architectures with skip (or residual) connections. These connections skip a number of layers to accommodate the propagation of learning gradient to earlier layers. Skip connections are ubiquitous in modern CNNs such as ConvNext <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib34" class="ltx_ref">79</a>]</cite> and RegNet <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib107" class="ltx_ref">64</a>]</cite>. <a href="#fig:nwarch-single" class="ltx_ref"><span class="ltx_text ltx_ref_tag">Figure</span> <span class="ltx_text ltx_ref_tag">2.1</span></a> shows a small network with a single residual block.</p>
+</div>
+<div id="S2.p5" class="ltx_para">
+<p class="ltx_p">The increasing size, as well as structures such as skip-connections in models present challenges for the design of efficient acceleration architectures for CNNs. The following sections will elaborate on that issue in the context of FPGA acceleration.</p>
+</div>
+</section>
+<section id="S3" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">2.3 </span>Mapping CNNs to FPGAs</h2>
+
+<div id="S3.p1" class="ltx_para">
+<p class="ltx_p">In the space of mapping CNNs to FPGAs, there are two central architectures: The ”one-size-fits-all” unified, instruction-based accelerator architecture, and specialized streaming architectures. These two are examined in the following.</p>
+</div>
+<div id="S3.p2" class="ltx_para">
+<p class="ltx_p">Streaming architectures are generally considered superior to instruction-based accelerators <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib4" class="ltx_ref">57</a>]</cite>. The key differences between the two approaches are summarised below before each is examined in detail.</p>
+</div>
+<div id="S3.p3" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Instruction-based accelerators</span> are typically implemented as systolic array hardware designs. They use micro-instructions to execute the layers of a CNN one at a time, and are limited by inefficient processor-like control mechanisms. Examples include Snowflake <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib13" class="ltx_ref">25</a>]</cite>, Angel-Eye <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib14" class="ltx_ref">29</a>]</cite>, OPU <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib75" class="ltx_ref">91</a>]</cite>, Brainwave <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib76" class="ltx_ref">22</a>]</cite> and VTA <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib77" class="ltx_ref">58</a>]</cite>.</p>
+</div>
+<div id="S3.p4" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Streaming accelerators</span> rely on deeply pipelined hardware designs in which every layer of the CNN is mapped to a dedicated computation engine. Toolflows such as FINN <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib42" class="ltx_ref">81</a>]</cite>, FPGAConvNet <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib22" class="ltx_ref">82</a>]</cite> and HLS4ML automate the generation of these designs and often achieve high-performance results, because the design is tailored to the specific hardware platform and model.</p>
+</div>
+<section id="S3.SS1" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">2.3.1 </span>Instruction-based Accelerators </h3>
+
+<div id="S3.SS1.p1" class="ltx_para">
+<p class="ltx_p">Unified accelerator architectures such as those generated by the Snowflake <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib13" class="ltx_ref">25</a>]</cite> and Angel-Eye <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib14" class="ltx_ref">29</a>]</cite> toolflows are fixed, general-purpose compute engines. Architecturally, they are similar to GPUs or Tensor Processing Units (TPUs), combining scalar control logic with vector / tensor units for heavy math operations.
+To run a CNN on them, the model is first converted into a stream of instructions that is then fed to the accelerator. Inputs, outputs, and intermediate results are streamed to and from off-chip DRAM between instructions.
+Their main benefit is flexibility: No reconfiguration or generation of a new bitstream is required for running a different model on the FPGA. Only the instruction stream has to be regenerated for the new model, with no change to the underlying hardware. This makes the unified accelerator architecture particularly interesting in scenarios where multiple models are used in quick succession. Additionally, tensor and vector units can be scaled up or down depending on the available resources of the target FPGA, achieving high compute utilization.
+However, their flexibility comes at a cost: Requiring intermediate results to be written to and read from DRAM between instructions places significant pressure on the memory bus. The fixed datapath also forfeits per-layer optimization opportunities; irregularly shaped layers cannot efficiently be matched to the engine geometry.</p>
+</div>
+</section>
+<section id="S3.SS2" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">2.3.2 </span>Streaming Accelerators</h3>
+
+<div id="S3.SS2.p1" class="ltx_para">
+<p class="ltx_p">Streaming dataflow (SDF) accelerators are created by customizing a layer-wise pipelined design for each specific workload; every layer gets its own dedicated compute module on the chip. Dataflow is confined to mostly on-chip; data flows from layer to layer and only the input and output stages need to go through the off-chip memory bus. Weights are also stored statically on-chip in Block RAM (BRAM) near the compute units, rather than having to be pulled in for the computation of each layer <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib40" class="ltx_ref">83</a>, <a href="/thesis/references/#bib4" class="ltx_ref">57</a>, <a href="/thesis/references/#bib1" class="ltx_ref">80</a>]</cite>.</p>
+</div>
+<div id="S3.SS2.p2" class="ltx_para">
+<p class="ltx_p">Since manual design of a custom pipeline for a particular network is expensive and would have to be redone for new networks, design of streaming architectures is done via automated toolflows <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib22" class="ltx_ref">82</a>, <a href="/thesis/references/#bib42" class="ltx_ref">81</a>, <a href="/thesis/references/#bib57" class="ltx_ref">30</a>]</cite>, which — given a network and a platform — try to find the best mapping of that network to the particular FPGA.
+A lot of the work is focused on introducing novel design space dimensions or optimizing aspects of the system to allow the optimizer to explore novel configurations and trade-offs <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib1" class="ltx_ref">80</a>, <a href="/thesis/references/#bib4" class="ltx_ref">57</a>, <a href="/thesis/references/#bib55" class="ltx_ref">92</a>]</cite>.</p>
+</div>
+<div id="S3.SS2.p3" class="ltx_para">
+<p class="ltx_p">In the streaming compute model, the network is represented as a Directed Acyclic Graph (DAG) whose vertices are operations, such as convolutions and non-linear activation functions, and whose edges represent the data flow between them <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib1" class="ltx_ref">80</a>]</cite>.
+To smooth out data-rate mismatches between two connected nodes, buffers are inserted between them. These buffers become especially important where the DAG branches: if the parallel branches differ in depth, the shorter branch must buffer its data to stay synchronized with the longer one and to avoid deadlocks. This can result in large on-chip memory demands for a branch in which no computation takes place at all. Such branches of unequal depth are referred to as long-skip connections <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib1" class="ltx_ref">80</a>, <a href="/thesis/references/#bib3" class="ltx_ref">55</a>]</cite>. <a href="#fig:fpga-mapping-streaming" class="ltx_ref"><span class="ltx_text ltx_ref_tag">Figure</span> <span class="ltx_text ltx_ref_tag">2.2</span></a> shows the network of <a href="#fig:nwarch-single" class="ltx_ref"><span class="ltx_text ltx_ref_tag">Fig.</span> <span class="ltx_text ltx_ref_tag">2.1</span></a> mapped in this way, with a branch synchronization buffer on its long-skip connection.</p>
+</div>
+<figure id="fig:fpga-mapping-streaming" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/fpga-mapping-fpgamapping-1.svg" alt="Figure 2.2" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.2: </span>The network of <a href="#fig:nwarch-single" class="ltx_ref"><span class="ltx_text ltx_ref_tag">Fig.</span> <span class="ltx_text ltx_ref_tag">2.1</span></a> mapped to an FPGA by a streaming accelerator toolflow. Every layer (convolution, batch normalization (BN), ReLU, average pooling, fully connected (FC)) is implemented by its own compute module, and data flows from module to module on-chip; only the network input and output cross the FPGA boundary. After the first Conv-BN-ReLU stage the data flow branches: the main branch passes through three further Conv-BN-ReLU stages, while the long-skip connection holds the same activations in a branch synchronization buffer until the main branch’s output reaches the element-wise addition.</figcaption>
+</figure>
+<section id="S3.SS2.SSS0.Px1" class="ltx_paragraph">
+<h5 class="ltx_title ltx_title_paragraph">Strengths</h5>
+
+<div id="S3.SS2.SSS0.Px1.p1" class="ltx_para">
+<p class="ltx_p">Per-layer customization allows creating highly pipelined, high-throughput designs. Because every layer gets its own tailored compute module, the architecture is a much better fit for irregularly shaped layers than the generalized instruction-based approach, which may suffer poor utilization when layer dimensions do not match the engine geometry. This tailored mapping generally results in better resource utilization and improved energy efficiency <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib40" class="ltx_ref">83</a>]</cite>.</p>
+</div>
+<div id="S3.SS2.SSS0.Px1.p2" class="ltx_para">
+<p class="ltx_p">Their flexibility also allows them to efficiently handle non-uniform network and layer structures, such as those produced by heavy pruning. Because each layer is assigned its own compute block, irregular weight distributions introduced by pruning can be projected efficiently onto the hardware without the overhead of a general-purpose datapath <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib4" class="ltx_ref">57</a>]</cite>.</p>
+</div>
+<div id="S3.SS2.SSS0.Px1.p3" class="ltx_para">
+<p class="ltx_p">Compared to unified accelerators, the absence of an instruction stream and the mostly on-chip data movement significantly reduce pressure on the off-chip memory bus. Data flows through the computational graph from one engine to the next; the memory bus is primarily used for streaming new inputs and final outputs <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib1" class="ltx_ref">80</a>]</cite>.</p>
+</div>
+</section>
+<section id="S3.SS2.SSS0.Px2" class="ltx_paragraph">
+<h5 class="ltx_title ltx_title_paragraph">Weaknesses</h5>
+
+<div id="S3.SS2.SSS0.Px2.p1" class="ltx_para">
+<p class="ltx_p">The primary weakness of SDF accelerators is their high demand for on-chip memory.
+Modern networks have huge number of parameters that are preferably pre-loaded in streaming architectures to maximize performance <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib55" class="ltx_ref">92</a>]</cite>. Additionally, to assure continuous data flow between pipeline stages, FIFO buffers are inserted between layers to absorb any rate mismatches.
+These buffers are particularly costly for long-skip connections, where an activation tensor produced early in the network must be buffered until a much later layer consumes it. For modern CNN topologies with deep and wide skip connections, the on-chip memory required for these FIFOs alone can exceed the available BRAM of the target device <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib1" class="ltx_ref">80</a>, <a href="/thesis/references/#bib3" class="ltx_ref">55</a>]</cite>.</p>
+</div>
+<div id="S3.SS2.SSS0.Px2.p2" class="ltx_para">
+<p class="ltx_p">A further weakness is inflexibility: switching to a different network requires a full re-run of the toolflow, including logic synthesis, placement, routing and bitstream generation. This makes SDF accelerators poorly suited to scenarios where multiple models must be served in quick succession <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib56" class="ltx_ref">54</a>]</cite>.</p>
+</div>
+<div id="S3.SS2.SSS0.Px2.p3" class="ltx_para">
+<p class="ltx_p">Finally, the entire network — or at least a self-contained subgraph of it — must fit onto the FPGA simultaneously. This is especially problematic for modern CNNs, which combine high parameter counts with long skip connections, placing a large joint demand on both on-chip compute resources and on-chip memory <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib1" class="ltx_ref">80</a>]</cite>.</p>
+</div>
+</section>
+</section>
+</section>
+<section id="sec:scaling" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">2.4 </span>Fitting modern CNN on Accelerators</h2>
+
+<div id="S4.p1" class="ltx_para">
+<p class="ltx_p">In this section we address the question how modern CNNs can be accommodated on accelerators.
+This problem is approached from two sides: (1) reduction of network size and complexity; and (2) introducing new trade-offs into the accelerators design space to allow the toolflows optimizer to explore more design options.</p>
+</div>
+<div id="S4.p2" class="ltx_para">
+<p class="ltx_p">In the following section, we will start with (1), a general discussion of model compression techniques that are applied to networks to reduce their resource demands before being mapped to an accelerator. These techniques are usual orthogonal to further compression happening on-chip during inference and thus produce such networks as we expect them to be passed to toolflows.</p>
+</div>
+<div id="S4.p3" class="ltx_para">
+<p class="ltx_p">For the accelerator side (2), there are different ways of how big CNNs can be accommodated by restricted FPGA platforms.
+Some work distributes workloads across multiple devices <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib86" class="ltx_ref">3</a>, <a href="/thesis/references/#bib87" class="ltx_ref">38</a>]</cite>; others time-multiplexed the device by reconfiguration <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib1" class="ltx_ref">80</a>, <a href="/thesis/references/#bib88" class="ltx_ref">5</a>]</cite>. An additional way is to trade memory bandwidth with on-chip buffer space by evicting intermediate data<cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib1" class="ltx_ref">80</a>, <a href="/thesis/references/#bib3" class="ltx_ref">55</a>]</cite>.</p>
+</div>
+<div id="S4.p4" class="ltx_para">
+<p class="ltx_p">The improvement of the latter scenario is focus of this work and will be examined in more detail after a general discussion on structural model compression techniques.</p>
+</div>
+<section id="sec:bg-model-compression" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">2.4.1 </span>Model Compression</h3>
+
+<div id="S4.SS1.p1" class="ltx_para">
+<p class="ltx_p">Here we provide a short overview of the most important structural compression techniques for CNNs and neural networks in general.</p>
+</div>
+<div id="S4.SS1.p2" class="ltx_para">
+<p class="ltx_p">Most approaches are lossy and are often combined with retraining and/or finetuning to recover some, if not all, of the accuracy lost during compression. Retraining may not always be possible as labeled data required for retraining is not always available.</p>
+</div>
+<section id="S4.SS1.SSS1" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.4.1.1 </span>Pruning</h4>
+
+<div id="S4.SS1.SSS1.p1" class="ltx_para">
+<p class="ltx_p">Pruning in neural networks has a long history, originating in works such as ”Skeletonization” by <cite class="ltx_cite ltx_citemacro_citet">Mozer and Smolensky [<a href="/thesis/references/#bib43" class="ltx_ref">59</a>]</cite> and ”Optimal Brain Damage” by <cite class="ltx_cite ltx_citemacro_citet">LeCun<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib44" class="ltx_ref">48</a>]</cite>. According to a recent survey by <cite class="ltx_cite ltx_citemacro_citet">Cheng<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib45" class="ltx_ref">8</a>]</cite>, more then half of the papers on neural network compression are on pruning and pruning-related approaches.</p>
+</div>
+<div id="S4.SS1.SSS1.p2" class="ltx_para">
+<p class="ltx_p">Pruning is, in a nutshell, the process of removing unimportant weights and structures from a neural network to reduce its size. Pruning does not only reduce the size of the stored model, but — by setting weights to zero — also reduces the computational cost and energy cost during runtime as fewer computations need to be performed <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib45" class="ltx_ref">8</a>]</cite>.</p>
+</div>
+<div id="S4.SS1.SSS1.p3" class="ltx_para">
+<p class="ltx_p">Pruning can target every element of a neural net: weights, neurons, channels, filters and whole connections. It can be done in a <span class="ltx_text ltx_font_italic">unstructured</span> way, selecting simply those weights, that fall below a certain threshold. This results in high sparsity, which is randomly distributed across weight matrices, resulting in irregular memory accesses <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib45" class="ltx_ref">8</a>]</cite>.</p>
+</div>
+<div id="S4.SS1.SSS1.p4" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_italic">structured</span> pruning, on the other hand, usually works on bigger units, geometrically reshaping matrices or cutting out complete parts to produce a smaller denser network <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib45" class="ltx_ref">8</a>]</cite>.</p>
+</div>
+<div id="S4.SS1.SSS1.p5" class="ltx_para">
+<p class="ltx_p">There is a plethora of further categorizations one could organize pruning approaches in. But if applied properly, pruning generally reduces both network size, as sparser networks can be more easily compressed by other lossless compression methods and encoding formats such as Compressed Sparse Row (CSR) <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib31" class="ltx_ref">31</a>]</cite>; and can also increase performance since zero multiplications can be skipped <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib45" class="ltx_ref">8</a>]</cite>.</p>
+</div>
+</section>
+<section id="S4.SS1.SSS2" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.4.1.2 </span>Quantization</h4>
+
+<div id="S4.SS1.SSS2.p1" class="ltx_para">
+<p class="ltx_p">Neural networks are most commonly trained on floating point formats such as IEEE-754 <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib89" class="ltx_ref">39</a>]</cite>. This is not only a quite wide format but also requires complicated computational unit to be used in hardware. To reduce both storage and computational requirements, networks are quantized to lower-bitwidth fixed-point formats <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib47" class="ltx_ref">60</a>, <a href="/thesis/references/#bib48" class="ltx_ref">85</a>]</cite>.</p>
+</div>
+<div id="S4.SS1.SSS2.p2" class="ltx_para">
+<p class="ltx_p">Full-size values are mapped to their corresponding reduced-precision representation
+<math id="S4.SS1.SSS2.p2.m1" class="ltx_Math" display="inline"><mrow><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo>=</mo><mrow><mrow><mi>s</mi><mo lspace="0.222em" rspace="0.222em">⋅</mo><mrow><mi>clamp</mi><mo>⁡</mo><mrow><mo stretchy="false">(</mo><mrow><mrow><mi>round</mi><mo>⁡</mo><mrow><mo stretchy="false">(</mo><mrow><mi>x</mi><mo>/</mo><mi>s</mi></mrow><mo stretchy="false">)</mo></mrow></mrow><mo>+</mo><mi>z</mi></mrow><mo>,</mo><mn> 0</mn><mo>,</mo><mrow><msup><mn> 2</mn><mi>b</mi></msup><mo>−</mo><mn>1</mn></mrow><mo stretchy="false">)</mo></mrow></mrow></mrow><mo>−</mo><mrow><mi>s</mi><mo>⁢</mo><mi>z</mi></mrow></mrow></mrow></math> with scale <math id="S4.SS1.SSS2.p2.m2" class="ltx_Math" display="inline"><mi>s</mi></math>, zero point <math id="S4.SS1.SSS2.p2.m3" class="ltx_Math" display="inline"><mi>z</mi></math>, bitwidth <math id="S4.SS1.SSS2.p2.m4" class="ltx_Math" display="inline"><mi>b</mi></math> <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib47" class="ltx_ref">60</a>]</cite>.
+As <math id="S4.SS1.SSS2.p2.m5" class="ltx_Math" display="inline"><mi>b</mi></math> shrinks, the storage requirements and computational costs shrink, but quantization noise increases, reducing accuracy <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib47" class="ltx_ref">60</a>]</cite>.</p>
+</div>
+<div id="S4.SS1.SSS2.p3" class="ltx_para">
+<p class="ltx_p">This is a problem in PTQ (Post-training Quantization), where quantization is applied to weights after training has finished. Aggressive quantization, or even binarization, can result in unacceptable accuracy loss <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib48" class="ltx_ref">85</a>]</cite>.</p>
+</div>
+<div id="S4.SS1.SSS2.p4" class="ltx_para">
+<p class="ltx_p">To reduce the accuracy loss during training, an approach called Quantization-aware Training (QAT) can be followed, which fake-quantizes weights during training while gradients are still calculated in full precision. This allows aggressive quantization with — in many cases — no loss of accuracy <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib47" class="ltx_ref">60</a>, <a href="/thesis/references/#bib48" class="ltx_ref">85</a>]</cite>.</p>
+</div>
+<div id="S4.SS1.SSS2.p5" class="ltx_para">
+<p class="ltx_p">Mixed precision approaches apply different quantization-levels to different parts of the networks, assigning more budget to more important structures of the networks <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib51" class="ltx_ref">16</a>]</cite>.</p>
+</div>
+<div id="S4.SS1.SSS2.p6" class="ltx_para">
+<p class="ltx_p">In our work we generally assume a network to be quantized to 8 bits with per-channel asymmetric (affine) linear quantization: every channel has its own scale <math id="S4.SS1.SSS2.p6.m1" class="ltx_Math" display="inline"><mi>s</mi></math> and zero point <math id="S4.SS1.SSS2.p6.m2" class="ltx_Math" display="inline"><mi>z</mi></math>, profiled from its minimum and maximum.</p>
+</div>
+</section>
+<section id="S4.SS1.SSS3" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.4.1.3 </span>Distillation</h4>
+
+<div id="S4.SS1.SSS3.p1" class="ltx_para">
+<p class="ltx_p">Distillation is the process of training a small ”student” network to mimic a larger ”teacher” network: The student learns from the teacher’s softened output distribution in addition to the true labels of training data.
+This technique is often combined with other techniques, such as quantization and pruning: The uncompressed model can be used to recover the accuracy lost after these lossy techniques were applied <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib91" class="ltx_ref">35</a>]</cite>.</p>
+</div>
+<div id="S4.SS1.SSS3.p2" class="ltx_para">
+<p class="ltx_p">Distillation is in comparison with the prior two techniques quite costly, as it requires to go through the whole training process for the student model.</p>
+</div>
+</section>
+<section id="S4.SS1.SSS4" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.4.1.4 </span>Low-Rank Approximation</h4>
+
+<div id="S4.SS1.SSS4.p1" class="ltx_para">
+<p class="ltx_p">Low-rank approximation exploits redundancy within the weight tensors of a trained network: A layer’s weight matrix is approximated by a product of two smaller matrices, e. g. obtained by a truncated SVD (<a href="#sec:bg-svd" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.5.2.3</span></a>), which reduces both parameters and computations <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib92" class="ltx_ref">11</a>, <a href="/thesis/references/#bib93" class="ltx_ref">40</a>]</cite>. Convolution kernels can be decomposed analogously using tensor decompositions <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib94" class="ltx_ref">47</a>, <a href="/thesis/references/#bib95" class="ltx_ref">43</a>]</cite>.</p>
+</div>
+<div id="S4.SS1.SSS4.p2" class="ltx_para">
+<p class="ltx_p">The rank trades size against accuracy, and decomposed networks are usually fine-tuned afterwards to recover accuracy <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib94" class="ltx_ref">47</a>, <a href="/thesis/references/#bib95" class="ltx_ref">43</a>]</cite>.</p>
+</div>
+<div id="S4.SS1.SSS4.p3" class="ltx_para">
+<p class="ltx_p">We also evaluate truncated SVD as an option for compressing activations.</p>
+</div>
+</section>
+<section id="sec:bg-model-compression-fpga" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.4.1.5 </span>Model Compression on FPGAs</h4>
+
+<div id="S4.SS1.SSS5.p1" class="ltx_para">
+<p class="ltx_p">The above mentioned techniques are also taken advantage of in hardware implementations; either directly, by applying the techniques to the networks as part of the hardware design itself or indirectly, by leveraging changed properties of weights and activations after compression.</p>
+</div>
+<div id="S4.SS1.SSS5.p2" class="ltx_para">
+<p class="ltx_p">Pruning can leave networks with sparse weight matrices, which can be compressed down further. HPIPE <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib57" class="ltx_ref">30</a>]</cite> uses a sparse encoding scheme that stores position of non-zero weights relative to each other in a pruned ResNet50 network with a sparsity of 85%. This allows storing all of the weights on chip, rather than streaming them in during runtime and additionally reduces compute requirements as multiplications involving zero-weights can be skipped.</p>
+</div>
+<div id="S4.SS1.SSS5.p3" class="ltx_para">
+<p class="ltx_p">Quantization is a particularly interesting method when paired with FPGA acceleration as the customizability of an FPGA allows creating compute units custom-fit for specific precisions. Mixed-precision quantization methods, such as HAWQ <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib51" class="ltx_ref">16</a>]</cite>, allow applying different quantization level at parts of different granularity of the network. While HAWQ only explored assigning tailored precisions per layer, newer approaches, like the work by <cite class="ltx_cite ltx_citemacro_citet">Sun<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib52" class="ltx_ref">73</a>]</cite>, explores even per-weight custom quantization levels.</p>
+</div>
+<div id="S4.SS1.SSS5.p4" class="ltx_para">
+<p class="ltx_p">With Mixed-TD, <cite class="ltx_cite ltx_citemacro_citet">Yu and Bouganis [<a href="/thesis/references/#bib55" class="ltx_ref">92</a>]</cite> propose a tensor decomposition approach which decides — per convolutional layer — whether the layer should be decomposed using Singular Value Decomposition (SVD) or Canonical Polyadic Decomposition (CPD). Whichever is better for accuracy is chosen, as they note that the error tolerance and suitability of the two decomposition approaches varies for different parts of the network. They use additional fine-tuning to reduce accuracy impact of the decomposition.
+The result is a reduced model size which allows loading models into their streaming accelerator which previously could not fit on accelerators with limited buffer space.</p>
+</div>
+<div id="S4.SS1.SSS5.p5" class="ltx_para">
+<p class="ltx_p">PASS <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib4" class="ltx_ref">57</a>]</cite> leverages sparsity present in activations to increase performance. Activations sparsity is only seen at runtime, thus they propose a dynamic zero-skipping mechanism and compile-time workload balancing design which is determined by a sparsity-aware DSE (Design Space Exploration). They avoid formats such as CSR (Compressed Sparse Row) for activations as they pay off only for extremely sparse data. They report a almost two-fold increase in performance density over instruction-based sparse accelerators.</p>
+</div>
+</section>
+</section>
+<section id="sect:smof" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">2.4.2 </span>Scaling Accelerators: Off-chip Streaming</h3>
+
+<div id="S4.SS2.p1" class="ltx_para">
+<p class="ltx_p">Off-chip streaming is the category this thesis builds on, so we discuss it in the most detail. It moves the bottleneck from on-chip memory to the memory bus, which raises the question of how the data sent across the bus can be reduced. The compression techniques that can answer this question are introduced in <a href="#sec:compression" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.5</span></a>, and the works applying them are discussed in <a href="#sec:related-work" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.6</span></a>.
+Apart from streaming network inputs and outputs, streaming accelerators leave the off-chip memory largely unused, in contrast to instruction-based accelerators, which depend heavily on it. SMOF <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib1" class="ltx_ref">80</a>]</cite> puts this spare bandwidth to use by moving data that would otherwise occupy on-chip memory to DRAM, explicitly trading on-chip memory for off-chip bandwidth. It introduces two complementary techniques.</p>
+</div>
+<div id="S4.SS2.p2" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Weight fragmentation</span> splits the weights of a layer into a part that stays on-chip and a part that is streamed in from DRAM during computation. Since the weight access pattern is fully known at compile time, these transfers can be scheduled statically. Weights can also be compressed offline; because their compressed size is known in advance, the resulting bandwidth demand stays predictable.</p>
+</div>
+<div id="S4.SS2.p3" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Activation eviction</span> targets the FIFO buffers of long-skip connections. Instead of holding the skipped activation tensor on-chip until the consuming layer is reached, it is written to off-chip memory and read back once needed, freeing on-chip memory for the compute modules.
+To reduce the bandwidth cost of eviction, SMOF encodes evicted activations with lightweight lossless schemes. Unlike for weights, however, the compressed size of activations depends on the input and is unknown at compile time, which complicates static bandwidth analysis. <a href="#fig:fpga-mapping-eviction" class="ltx_ref"><span class="ltx_text ltx_ref_tag">Figure</span> <span class="ltx_text ltx_ref_tag">2.3</span></a> shows the network of <a href="#fig:fpga-mapping-streaming" class="ltx_ref"><span class="ltx_text ltx_ref_tag">Fig.</span> <span class="ltx_text ltx_ref_tag">2.2</span></a> with its long-skip connection evicted and compressed: the branch synchronization buffer is no longer needed, and the on-chip memory it occupied is freed.</p>
+</div>
+<figure id="fig:fpga-mapping-eviction" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/fpga-mapping-fpgamapping-2.svg" alt="Figure 2.3" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.3: </span>The network of <a href="#fig:fpga-mapping-streaming" class="ltx_ref"><span class="ltx_text ltx_ref_tag">Fig.</span> <span class="ltx_text ltx_ref_tag">2.2</span></a> with its long-skip connection evicted. The branch synchronization buffer, and the on-chip memory it occupied, is replaced by an on-chip compressor, which writes the activations to off-chip memory, and an on-chip decompressor, which reads them back and passes the reconstructed activations to the element-wise addition. Both off-chip memory boxes denote the same memory (dashed line); only the compressed representation crosses the memory bus.</figcaption>
+</figure>
+<div id="S4.SS2.p4" class="ltx_para">
+<p class="ltx_p">Both techniques shift pressure from on-chip memory to the memory bus, which is shared by all fragmented layers, all evicted connections, and the input and output streams. Once the bus saturates, compute modules stall while waiting for weights or activations, and the pipeline loses its throughput advantage.
+Long-skip activations are particularly demanding.
+The available bandwidth therefore limits how much can be evicted, and any reduction in the volume of evicted data translates directly to more freed on-chip resources, which can in turn be used by the optimizer to improve other parts of the design <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib3" class="ltx_ref">55</a>]</cite>.</p>
+</div>
+<div id="S4.SS2.p5" class="ltx_para">
+<p class="ltx_p">To further increase the efficacy of eviction, SMOF uses lossless Run Length Encoding (RLE) and Huffman encoding. They show that this can significantly improve system performance: A decrease in memory bandwidth requirements by means of compressing activations is directly tied to overall performance improvements. Higher compression ratios proof to be a good proxy for increased performance.</p>
+</div>
+<div id="S4.SS2.p6" class="ltx_para">
+<p class="ltx_p">Lossless encoding, however, only achieves limited compression ratio on activations, as compression ratio is fundamentally limited by the entropy of the compressed data <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib32" class="ltx_ref">69</a>]</cite>.
+Since lossless encoding achieves only limited compression ratios on activations, this thesis investigates trading inference accuracy for higher compression ratios, using the lossy techniques introduced in Section <a href="#sec:compression" class="ltx_ref"><span class="ltx_text ltx_ref_tag">2.5</span></a>.</p>
+</div>
+</section>
+</section>
+<section id="sec:compression" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">2.5 </span>Compression Fundamentals</h2>
+
+<div id="S5.p1" class="ltx_para">
+<p class="ltx_p">The setting established in <a href="#sect:smof" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.4.2</span></a> narrows down which compression techniques are worth considering. The requirements stated in <a href="/thesis/introduction/#sec:problem-statement" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">1.2</span></a> serve as selection criteria: they steer our selection of techniques in this section, of related work in <a href="#sec:related-work" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.6</span></a> and of the baselines we compare against in <a href="/thesis/evaluation/" class="ltx_ref"><span class="ltx_text ltx_ref_tag">chapter</span> <span class="ltx_text ltx_ref_tag">4</span></a>. We briefly restate them here; <a href="/thesis/design-space-exploration/#sec:problem-framework" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">3.1.1</span></a> details the assumptions behind them.</p>
+<ul id="S5.I1" class="ltx_itemize">
+<li id="S5.I1.i1" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I1.i1.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">No retraining:</span> the network is given and already compressed; neither weights nor structure are changed.</p>
+</div>
+</li>
+<li id="S5.I1.i2" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I1.i2.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Controllable error:</span> the error introduced by lossy compression has to be configurable, so that it can be traded against inference accuracy.</p>
+</div>
+</li>
+<li id="S5.I1.i3" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I1.i3.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Streaming operation:</span> values arrive one per cycle in a fixed order and can only be buffered in small amounts.</p>
+</div>
+</li>
+<li id="S5.I1.i4" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I1.i4.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Low hardware cost:</span> a compressor is instantiated for every evicted connection, so its cost per channel has to be small.</p>
+</div>
+</li>
+</ul>
+<p class="ltx_p">We first introduce the individual building blocks, starting with lossless techniques such as entropy coding and run-length encoding, followed by lossy techniques: requantization, decimation, bit manipulation, transformation, low-rank approximation and prediction.
+The prediction-based model of SZ <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib15" class="ltx_ref">13</a>]</cite> is the starting point of our own design.</p>
+</div>
+<div id="S5.p2" class="ltx_para">
+<p class="ltx_p">Afterwards, we describe some hand-picked compression pipelines, that will also serve as baselines for our evaluation.</p>
+</div>
+<section id="S5.SS1" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">2.5.1 </span>Lossless Compression Techniques</h3>
+
+<div id="S5.SS1.p1" class="ltx_para">
+<p class="ltx_p"><cite class="ltx_cite ltx_citemacro_citet">Di<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib19" class="ltx_ref">14</a>]</cite> organize lossless encoding techniques into the following categories:</p>
+</div>
+<div id="S5.SS1.p2" class="ltx_para">
+<ul id="S5.I2" class="ltx_itemize">
+<li id="S5.I2.i1" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I2.i1.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Entropy Encoding:</span> assigns variable-length codewords based on symbol probabilities, so that frequent symbols get shorter codewords.</p>
+</div>
+</li>
+<li id="S5.I2.i2" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I2.i2.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Reduce Repeated Symbols:</span> replaces repeated occurrences of a symbol, such as runs of identical values, by a more compact description of the repetition.</p>
+</div>
+</li>
+<li id="S5.I2.i3" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I2.i3.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Predictive Delta Encoding:</span> stores the difference between a value and a prediction from preceding values, which concentrates values around zero.</p>
+</div>
+</li>
+<li id="S5.I2.i4" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I2.i4.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Transform Encoding:</span> applies a reversible transformation that rearranges the data into a more compressible form.</p>
+</div>
+</li>
+<li id="S5.I2.i5" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I2.i5.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Dictionary Encoding:</span> replaces recurring sequences by references to earlier occurrences or to entries of a dictionary.</p>
+</div>
+</li>
+</ul>
+</div>
+<div id="S5.SS1.p3" class="ltx_para">
+<p class="ltx_p"><cite class="ltx_cite ltx_citemacro_citet">Ko<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib20" class="ltx_ref">44</a>]</cite> has described dictionary-based encoding as being too expensive for effective hardware implementations and since our focus is on light-weight compression, we decided to not consider it in this thesis.</p>
+</div>
+<div id="S5.SS1.p4" class="ltx_para">
+<p class="ltx_p">In the following, we discuss the concrete lossless techniques that are relevant for the remainder of this thesis, and state the category each of them belongs to.</p>
+</div>
+<section id="sec:bg-rle" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.5.1.1 </span>Run-Length Encoding (RLE)</h4>
+
+<div id="S5.SS1.SSS1.p1" class="ltx_para">
+<p class="ltx_p">Run-Length Encoding (RLE) belongs to the category of reducing repeated symbols. Instead of storing successive identical symbols individually, it stores a record consisting of the symbol and a counter holding the length of the run. With <math id="S5.SS1.SSS1.p1.m1" class="ltx_Math" display="inline"><mi>d</mi></math>-bit symbols and a <math id="S5.SS1.SSS1.p1.m2" class="ltx_Math" display="inline"><mi>c</mi></math>-bit counter, every record occupies <math id="S5.SS1.SSS1.p1.m3" class="ltx_Math" display="inline"><mrow><mi>d</mi><mo>+</mo><mi>c</mi></mrow></math> bits and can describe a run of up to <math id="S5.SS1.SSS1.p1.m4" class="ltx_Math" display="inline"><msup><mn>2</mn><mi>c</mi></msup></math> symbols. A run of length <math id="S5.SS1.SSS1.p1.m5" class="ltx_Math" display="inline"><mi>L</mi></math> thus requires <math id="S5.SS1.SSS1.p1.m6" class="ltx_Math" display="inline"><mrow><mo stretchy="false">⌈</mo><mrow><mi>L</mi><mo>/</mo><msup><mn>2</mn><mi>c</mi></msup></mrow><mo stretchy="false">⌉</mo></mrow></math> records, and its compression ratio is</p>
+<div class="eq-scroll"><table id="Ex1" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="Ex1.m1" class="ltx_Math" display="block"><mrow><mrow><mi>CR</mi><mo>=</mo><mfrac><mrow><mi>L</mi><mo lspace="0.222em" rspace="0.222em">⋅</mo><mi>d</mi></mrow><mrow><mrow><mo stretchy="false">⌈</mo><mrow><mi>L</mi><mo>/</mo><msup><mn>2</mn><mi>c</mi></msup></mrow><mo stretchy="false">⌉</mo></mrow><mo lspace="0.170em">⁢</mo><mrow><mo stretchy="false">(</mo><mrow><mi>d</mi><mo>+</mo><mi>c</mi></mrow><mo stretchy="false">)</mo></mrow></mrow></mfrac></mrow><mo lspace="0em">.</mo></mrow></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+</tr></tbody>
+</table></div>
+<p class="ltx_p">RLE only compresses data that actually contains runs: an isolated symbol (<math id="S5.SS1.SSS1.p1.m7" class="ltx_Math" display="inline"><mrow><mi>L</mi><mo>=</mo><mn>1</mn></mrow></math>) costs <math id="S5.SS1.SSS1.p1.m8" class="ltx_Math" display="inline"><mrow><mi>d</mi><mo>+</mo><mi>c</mi></mrow></math> instead of <math id="S5.SS1.SSS1.p1.m9" class="ltx_Math" display="inline"><mi>d</mi></math> bits, so data without long runs is expanded rather than compressed.</p>
+</div>
+<div id="S5.SS1.SSS1.p2" class="ltx_para">
+<p class="ltx_p">Zero Run-Length Encoding (ZRLE) is a variant tailored to sparse data, in which most values are zero and non-zero values rarely occur. Only runs of zeros are run-length encoded: each record consists of the number of zeros preceding a non-zero value and that value itself. A zero run and the non-zero value ending it thus share one record of <math id="S5.SS1.SSS1.p2.m1" class="ltx_Math" display="inline"><mrow><mi>d</mi><mo>+</mo><mi>c</mi></mrow></math> bits, where plain RLE would need two records, and the zero symbol itself never has to be stored. This makes ZRLE effective for activations after ReLU functions, which contain many zeros <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib83" class="ltx_ref">95</a>]</cite>. Appendix <a href="/thesis/further-experiments/#exp:rle-vs-zrle" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.11</span></a> compares both variants on the skip connections compressed in this thesis.</p>
+</div>
+<div id="S5.SS1.SSS1.p3" class="ltx_para">
+<p class="ltx_p">The counter width <math id="S5.SS1.SSS1.p3.m1" class="ltx_Math" display="inline"><mi>c</mi></math> is the central parameter and has to be matched to the data. A counter that is too narrow forces the encoder to split long runs into multiple records, while a counter that is too wide adds unused bits to every single record. If sample data is available, <math id="S5.SS1.SSS1.p3.m2" class="ltx_Math" display="inline"><mi>c</mi></math> can be chosen based on the distribution of run lengths measured on it.
+Since RLE only exploits runs along the order in which the data is traversed, the traversal order matters as well; JPEG, for instance, reads the quantized coefficients in a zigzag order so that the zero coefficients form long runs (<a href="#sec:bg-pipeline-jpeg" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.5.3.2</span></a>).</p>
+</div>
+<div id="S5.SS1.SSS1.p4" class="ltx_para">
+<p class="ltx_p">In hardware, RLE requires only a comparator, a counter and a register for the current symbol, and processes one symbol per cycle without any buffering or tables. SMOF <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib1" class="ltx_ref">80</a>]</cite> uses it to encode evicted activations, which makes it one of the lossless baselines of this thesis.</p>
+</div>
+</section>
+<section id="sec:bg-png" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.5.1.2 </span>PNG Filters</h4>
+
+<div id="S5.SS1.SSS2.p1" class="ltx_para">
+<p class="ltx_p">The filters of the PNG image format <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib58" class="ltx_ref">84</a>]</cite> are a predictive delta encoding technique. Before compression, each byte <math id="S5.SS1.SSS2.p1.m1" class="ltx_Math" display="inline"><mi>x</mi></math> of an image row is replaced by the difference to a prediction <math id="S5.SS1.SSS2.p1.m2" class="ltx_Math" display="inline"><mover accent="true"><mi>x</mi><mo>^</mo></mover></math> computed from neighbouring, already processed bytes,</p>
+<div class="eq-scroll"><table id="Ex2" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="Ex2.m1" class="ltx_Math" display="block"><mrow><mrow><mi>r</mi><mo>=</mo><mrow><mrow><mo stretchy="false">(</mo><mrow><mi>x</mi><mo>−</mo><mover accent="true"><mi>x</mi><mo>^</mo></mover></mrow><mo stretchy="false">)</mo></mrow><mo>mod</mo><mn>256</mn></mrow></mrow><mo lspace="0em">.</mo></mrow></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+</tr></tbody>
+</table></div>
+<p class="ltx_p">Neighbouring pixels of natural images are strongly correlated, so most residuals <math id="S5.SS1.SSS2.p1.m3" class="ltx_Math" display="inline"><mi>r</mi></math> are close to zero and their distribution is much more skewed than that of the raw values, which makes them easier to compress for the subsequent encoder. Since the prediction only uses values that the decoder has already reconstructed, the filtering is exactly reversible.</p>
+</div>
+<div id="S5.SS1.SSS2.p2" class="ltx_para">
+<p class="ltx_p">With <math id="S5.SS1.SSS2.p2.m1" class="ltx_Math" display="inline"><mi>a</mi></math> denoting the byte to the left, <math id="S5.SS1.SSS2.p2.m2" class="ltx_Math" display="inline"><mi>b</mi></math> the byte above and <math id="S5.SS1.SSS2.p2.m3" class="ltx_Math" display="inline"><mi>c</mi></math> the byte to the upper left of <math id="S5.SS1.SSS2.p2.m4" class="ltx_Math" display="inline"><mi>x</mi></math>, PNG defines five filter types <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib58" class="ltx_ref">84</a>]</cite>:</p>
+<ul id="S5.I3" class="ltx_itemize">
+<li id="S5.I3.i1" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I3.i1.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">None:</span> <math id="S5.I3.i1.p1.m1" class="ltx_Math" display="inline"><mrow><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo>=</mo><mn>0</mn></mrow></math>, the row is stored unchanged.</p>
+</div>
+</li>
+<li id="S5.I3.i2" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I3.i2.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Sub:</span> <math id="S5.I3.i2.p1.m1" class="ltx_Math" display="inline"><mrow><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo>=</mo><mi>a</mi></mrow></math>, the difference to the left neighbour.</p>
+</div>
+</li>
+<li id="S5.I3.i3" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I3.i3.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Up:</span> <math id="S5.I3.i3.p1.m1" class="ltx_Math" display="inline"><mrow><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo>=</mo><mi>b</mi></mrow></math>, the difference to the neighbour above.</p>
+</div>
+</li>
+<li id="S5.I3.i4" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I3.i4.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Average:</span> <math id="S5.I3.i4.p1.m1" class="ltx_Math" display="inline"><mrow><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo>=</mo><mrow><mo stretchy="false">⌊</mo><mrow><mrow><mo stretchy="false">(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo stretchy="false">)</mo></mrow><mo>/</mo><mn>2</mn></mrow><mo stretchy="false">⌋</mo></mrow></mrow></math>.</p>
+</div>
+</li>
+<li id="S5.I3.i5" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I3.i5.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Paeth:</span> computes the linear estimate <math id="S5.I3.i5.p1.m1" class="ltx_Math" display="inline"><mrow><mi>p</mi><mo>=</mo><mrow><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>−</mo><mi>c</mi></mrow></mrow></math> and predicts with whichever of <math id="S5.I3.i5.p1.m2" class="ltx_Math" display="inline"><mi>a</mi></math>, <math id="S5.I3.i5.p1.m3" class="ltx_Math" display="inline"><mi>b</mi></math> and <math id="S5.I3.i5.p1.m4" class="ltx_Math" display="inline"><mi>c</mi></math> is closest to <math id="S5.I3.i5.p1.m5" class="ltx_Math" display="inline"><mi>p</mi></math>.</p>
+</div>
+</li>
+</ul>
+<p class="ltx_p">The filter type is chosen per row and stored as one additional byte in front of the row, so the encoder can pick the best-fitting predictor for each part of the image. The filtered rows are then compressed with DEFLATE, i. e. LZ77 followed by Huffman coding.</p>
+</div>
+<div id="S5.SS1.SSS2.p3" class="ltx_para">
+<p class="ltx_p">We introduce the PNG Average and Paeth filter as additional prediction functions for our prediction-based compressor, that we develop in <a href="/thesis/design-space-exploration/" class="ltx_ref"><span class="ltx_text ltx_ref_tag">chapter</span> <span class="ltx_text ltx_ref_tag">3</span></a>.</p>
+</div>
+</section>
+<section id="sec:bg-dct" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.5.1.3 </span>Discrete Cosine Transform (DCT)</h4>
+
+<figure id="fig:dct-example" class="ltx_figure margin">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/dct-example-dct-example-pair.svg" alt="Figure 2.4" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.4: </span>Feature map (left) and its 8x8 block DCT (right), each block’s coefficient magnitudes drawn in place of its pixels on a logarithmic colour scale</figcaption>
+</figure>
+<div id="S5.SS1.SSS3.p1" class="ltx_para">
+<p class="ltx_p">The Discrete Cosine Transform (DCT) <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib103" class="ltx_ref">2</a>]</cite> is a transform encoding technique. It represents a block of <math id="S5.SS1.SSS3.p1.m1" class="ltx_Math" display="inline"><mi>N</mi></math> values <math id="S5.SS1.SSS3.p1.m2" class="ltx_Math" display="inline"><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><mi mathvariant="normal">…</mi><mo>,</mo><msub><mi>x</mi><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></math> as a weighted sum of cosine functions of increasing frequency,</p>
+<div class="eq-scroll"><table id="Ex3" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="Ex3.m1" class="ltx_Math" display="block"><mrow><mrow><mrow><msub><mi>X</mi><mi>k</mi></msub><mo rspace="0.111em">=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><mrow><msub><mi>x</mi><mi>n</mi></msub><mo lspace="0.167em">⁢</mo><mrow><mi>cos</mi><mo>⁡</mo><mrow><mo maxsize="160%" minsize="160%">[</mo><mrow><mfrac><mi>π</mi><mi>N</mi></mfrac><mo>⁢</mo><mrow><mo maxsize="160%" minsize="160%">(</mo><mrow><mi>n</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><mo maxsize="160%" minsize="160%">)</mo></mrow><mo>⁢</mo><mi>k</mi></mrow><mo maxsize="160%" minsize="160%">]</mo></mrow></mrow></mrow></mrow></mrow><mo rspace="2.167em">,</mo><mrow><mi>k</mi><mo>=</mo><mrow><mn>0</mn><mo>,</mo><mi mathvariant="normal">…</mi><mo>,</mo><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mrow></mrow></mrow><mo lspace="0em">.</mo></mrow></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+</tr></tbody>
+</table></div>
+<p class="ltx_p">For correlated data, most of the energy is concentrated in the few low-frequency coefficients, while the remaining coefficients are close to zero and can be coded compactly. The transform itself is invertible; compression only becomes lossy when the coefficients are quantized, as in JPEG (see <a href="#sec:bg-pipeline-jpeg" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.5.3.2</span></a>). Images are transformed in two dimensions, applying the DCT to the rows and columns of a block, e. g. of <math id="S5.SS1.SSS3.p1.m3" class="ltx_Math" display="inline"><mrow><mn>8</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>8</mn></mrow></math> pixels.</p>
+</div>
+</section>
+<section id="sec:bg-huffman" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.5.1.4 </span>Huffman Coding</h4>
+
+<div id="S5.SS1.SSS4.p1" class="ltx_para">
+<p class="ltx_p">Huffman coding is an entropy encoding technique. Entropy coding compresses data by assigning shorter codewords to symbols that occur more frequently and longer codewords to symbols that occur less frequently.
+<cite class="ltx_cite ltx_citemacro_citet">Huffman [<a href="/thesis/references/#bib21" class="ltx_ref">37</a>]</cite> proposed a simple method for constructing an optimal prefix-free code from the probabilities <math id="S5.SS1.SSS4.p1.m1" class="ltx_Math" display="inline"><msub><mi>p</mi><mi>i</mi></msub></math> of the source symbols. The compressibility achievable this way is bounded by the entropy of the source distribution <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib32" class="ltx_ref">69</a>]</cite>: no memoryless code can reduce the average codeword length <math id="S5.SS1.SSS4.p1.m2" class="ltx_Math" display="inline"><mover accent="true"><mi mathvariant="normal">ℓ</mi><mo>¯</mo></mover></math> below the entropy <math id="S5.SS1.SSS4.p1.m3" class="ltx_Math" display="inline"><mrow><mi>H</mi><mo>⁢</mo><mrow><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow></mrow></math>, and a Huffman code comes within one bit of it,</p>
+<div class="eq-scroll"><table id="Ex4" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="Ex4.m1" class="ltx_Math" display="block"><mrow><mrow><mrow><mrow><mi>H</mi><mo>⁢</mo><mrow><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow></mrow><mo>≤</mo><mover accent="true"><mi mathvariant="normal">ℓ</mi><mo>¯</mo></mover><mo>&lt;</mo><mrow><mrow><mi>H</mi><mo>⁢</mo><mrow><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow></mrow><mo>+</mo><mn>1</mn></mrow></mrow><mo rspace="2.167em">,</mo><mrow><mrow><mi>H</mi><mo>⁢</mo><mrow><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow></mrow><mo>=</mo><mrow><mo>−</mo><mrow><munder><mo movablelimits="false">∑</mo><mi>i</mi></munder><mrow><msub><mi>p</mi><mi>i</mi></msub><mo lspace="0.167em">⁢</mo><mrow><msub><mi>log</mi><mn>2</mn></msub><mo lspace="0.167em">⁡</mo><msub><mi>p</mi><mi>i</mi></msub></mrow></mrow></mrow></mrow></mrow></mrow><mo lspace="0em">.</mo></mrow></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+</tr></tbody>
+</table></div>
+<p class="ltx_p">The gap stems from the integer codeword lengths: up to one bit per symbol can be lost, which is severe for small alphabets or highly skewed distributions. Since every codeword is at least one bit long, the compression ratio for <math id="S5.SS1.SSS4.p1.m4" class="ltx_Math" display="inline"><mi>d</mi></math>-bit symbols can never exceed <math id="S5.SS1.SSS4.p1.m5" class="ltx_Math" display="inline"><mi>d</mi></math>.</p>
+</div>
+<div id="S5.SS1.SSS4.p2" class="ltx_para">
+<p class="ltx_p">Both limitations can be relaxed with <span class="ltx_text ltx_font_bold">block codes</span>, which encode <math id="S5.SS1.SSS4.p2.m1" class="ltx_Math" display="inline"><mi>n</mi></math> successive symbols as a single symbol of the extended alphabet <math id="S5.SS1.SSS4.p2.m2" class="ltx_Math" display="inline"><msup><mi class="ltx_font_mathcaligraphic">𝒮</mi><mi>n</mi></msup></math>:</p>
+<div class="eq-scroll"><table id="Ex5" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="Ex5.m1" class="ltx_Math" display="block"><mrow><mrow><mfrac><mrow><mi>H</mi><mo>⁢</mo><mrow><mo stretchy="false">(</mo><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><mi mathvariant="normal">…</mi><mo>,</mo><msub><mi>X</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow></mrow><mi>n</mi></mfrac><mo>≤</mo><mfrac><msub><mover accent="true"><mi mathvariant="normal">ℓ</mi><mo>¯</mo></mover><mi>n</mi></msub><mi>n</mi></mfrac><mo>&lt;</mo><mrow><mfrac><mrow><mi>H</mi><mo>⁢</mo><mrow><mo stretchy="false">(</mo><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><mi mathvariant="normal">…</mi><mo>,</mo><msub><mi>X</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow></mrow><mi>n</mi></mfrac><mo>+</mo><mfrac><mn>1</mn><mi>n</mi></mfrac></mrow></mrow><mo lspace="0em">.</mo></mrow></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+</tr></tbody>
+</table></div>
+<p class="ltx_p">This yields two gains. The rounding loss per symbol shrinks to <math id="S5.SS1.SSS4.p2.m3" class="ltx_Math" display="inline"><mrow><mn>1</mn><mo>/</mo><mi>n</mi></mrow></math>, and, if the block histogram is counted on the data, correlation between neighbouring symbols is exploited, since <math id="S5.SS1.SSS4.p2.m4" class="ltx_Math" display="inline"><mrow><mrow><mi>H</mi><mo>⁢</mo><mrow><mo stretchy="false">(</mo><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><mi mathvariant="normal">…</mi><mo>,</mo><msub><mi>X</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow></mrow><mo>≤</mo><mrow><mi>n</mi><mo lspace="0.170em">⁢</mo><mi>H</mi><mo>⁢</mo><mrow><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow></mrow></mrow></math>. The cost is a code book of size <math id="S5.SS1.SSS4.p2.m5" class="ltx_Math" display="inline"><msup><mrow><mo stretchy="false">|</mo><mi class="ltx_font_mathcaligraphic">𝒮</mi><mo stretchy="false">|</mo></mrow><mi>n</mi></msup></math>, which grows exponentially with <math id="S5.SS1.SSS4.p2.m6" class="ltx_Math" display="inline"><mi>n</mi></math>: for 8-bit values and <math id="S5.SS1.SSS4.p2.m7" class="ltx_Math" display="inline"><mrow><mi>n</mi><mo>=</mo><mn>2</mn></mrow></math>, it already holds <math id="S5.SS1.SSS4.p2.m8" class="ltx_Math" display="inline"><mrow><msup><mn>256</mn><mn>2</mn></msup><mo>=</mo><mn>65 536</mn></mrow></math> entries, whereas a 4-symbol alphabet needs only <math id="S5.SS1.SSS4.p2.m9" class="ltx_Math" display="inline"><mrow><msup><mn>4</mn><mn>2</mn></msup><mo>=</mo><mn>16</mn></mrow></math>. Larger code books require more table storage and more calibration data to estimate the block probabilities. Block codes can therefore pay off for small alphabets, such as predictor codes, but not for raw 8-bit values.</p>
+</div>
+<div id="S5.SS1.SSS4.p3" class="ltx_para">
+<p class="ltx_p">The benefits of using block codes by combining <math id="S5.SS1.SSS4.p3.m1" class="ltx_Math" display="inline"><mi>n</mi></math> symbols together is, however, still fundamentally bounded by the probability distribution of symbols.
+A source alphabet with approximately equal distributions of its symbols and without meaningful correlations between symbols can not gain much from block coding, no matter how big the blocks.
+The fundamental limit to compressibility remains the entropy.</p>
+</div>
+</section>
+</section>
+<section id="S5.SS2" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">2.5.2 </span>Lossy Compression Techniques</h3>
+
+<div id="S5.SS2.p1" class="ltx_para">
+<p class="ltx_p">To focus our selection of compression techniques to use and compare against, we took guidance from a survey by <cite class="ltx_cite ltx_citemacro_citet">Di<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib19" class="ltx_ref">14</a>]</cite>, which not only gives an overview of state-of-the-art (SOTA) compression techniques for scientific data sets, but also provides a novel taxonomy and unified pipeline model for compression methods. We consider the following categories of lossy compression techniques:</p>
+</div>
+<div id="S5.SS2.p2" class="ltx_para">
+<ul id="S5.I4" class="ltx_itemize">
+<li id="S5.I4.i1" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I4.i1.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Quantization:</span> maps values to a coarser set of representable values, e. g. fewer bits per value.</p>
+</div>
+</li>
+<li id="S5.I4.i2" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I4.i2.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Decimation-/filtering-based Compression:</span> reduces the number of values by sampling or filtering the data in time or space; the omitted values are reconstructed, e. g. by interpolation, on decompression.</p>
+</div>
+</li>
+<li id="S5.I4.i3" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I4.i3.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Bit-manipulation-based Compression:</span> exploits properties of the binary representation of the data, e. g. by truncating insignificant bits, and restricts itself to lightweight operations such as additions, subtractions and bitwise operations.</p>
+</div>
+</li>
+<li id="S5.I4.i4" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I4.i4.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Transformation-based Compression:</span> transforms the data into a coefficient domain in which the energy is concentrated in few coefficients, and quantizes the coefficients.</p>
+</div>
+</li>
+<li id="S5.I4.i5" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I4.i5.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Dimension Reduction:</span> approximates the data by a representation of lower dimension or rank, e. g. by projecting it onto a few basis vectors.</p>
+</div>
+</li>
+<li id="S5.I4.i6" class="ltx_item" style="list-style-type:none">
+<span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S5.I4.i6.p1" class="ltx_para">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold">Prediction-based Compression:</span> predicts each value from previously reconstructed values and encodes only how the actual value deviates from the prediction.</p>
+</div>
+</li>
+</ul>
+</div>
+<div id="S5.SS2.p3" class="ltx_para">
+<p class="ltx_p">In the following, we discuss the concrete lossy techniques relevant for this thesis, and state the category each of them belongs to.</p>
+</div>
+<section id="sec:bg-quantization" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.5.2.1 </span>Quantization</h4>
+
+<figure id="fig:quantization-example-3bit" class="ltx_figure margin">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/quantization-example-quantization-example-pair-3bit.svg" alt="Figure 2.5" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.5: </span>Feature map (left) and its reconstruction after uniform quantization to 3 bits (right)</figcaption>
+</figure>
+<figure id="fig:quantization-example-2bit" class="ltx_figure margin">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/quantization-example-quantization-example-pair-2bit.svg" alt="Figure 2.6" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.6: </span>Feature map (left) and its reconstruction after uniform quantization to 2 bits (right)</figcaption>
+</figure>
+<div id="S5.SS2.SSS1.p1" class="ltx_para">
+<p class="ltx_p">Quantization, already introduced as a model compression technique in <a href="#sec:bg-model-compression" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.4.1</span></a>, maps a range of values to a smaller set of representable values, and thus to a smaller bitwidth. Applied to activations that are already quantized, e. g. to 8 bits, it amounts to requantizing them to fewer bits (<a href="#fig:quantization-example-3bit" class="ltx_ref"><span class="ltx_text ltx_ref_tag">Figs.</span> <span class="ltx_text ltx_ref_tag">2.5</span></a> and <a href="#fig:quantization-example-2bit" class="ltx_ref"><span class="ltx_text ltx_ref_tag">2.6</span></a>).</p>
+</div>
+<div id="S5.SS2.SSS1.p2" class="ltx_para">
+<p class="ltx_p">For a uniform quantizer with step size <math id="S5.SS2.SSS1.p2.m1" class="ltx_Math" display="inline"><mi mathvariant="normal">Δ</mi></math>, every value is rounded to the nearest level, so the error is at most <math id="S5.SS2.SSS1.p2.m2" class="ltx_Math" display="inline"><mrow><mi mathvariant="normal">Δ</mi><mo>/</mo><mn>2</mn></mrow></math>; assuming the error is uniformly distributed, the mean squared error is <math id="S5.SS2.SSS1.p2.m3" class="ltx_Math" display="inline"><mrow><msup><mi mathvariant="normal">Δ</mi><mn>2</mn></msup><mo>/</mo><mn>12</mn></mrow></math> <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib106" class="ltx_ref">28</a>]</cite>. Removing one bit doubles <math id="S5.SS2.SSS1.p2.m4" class="ltx_Math" display="inline"><mi mathvariant="normal">Δ</mi></math> and thus quadruples the mean squared error.</p>
+</div>
+<div id="S5.SS2.SSS1.p3" class="ltx_para">
+<p class="ltx_p">Besides uniform (linear-scale) quantization, non-uniform schemes such as log-scale or vector quantization place more levels in dense regions of the value distribution <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib19" class="ltx_ref">14</a>]</cite>.</p>
+</div>
+<div id="S5.SS2.SSS1.p4" class="ltx_para">
+<p class="ltx_p">Quantization is commonly combined with other techniques: Deep Compression <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib31" class="ltx_ref">31</a>]</cite> Huffman-codes the quantized values (<a href="#sec:bg-pipeline-quant-huffman" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.5.3.1</span></a>), and mixed-precision approaches such as HAWQ <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib51" class="ltx_ref">16</a>]</cite> assign each layer its own bitwidth according to its sensitivity.</p>
+</div>
+</section>
+<section id="sec:bg-downsampling" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.5.2.2 </span>Downsampling</h4>
+
+<figure id="fig:strided-subsampling-schematic" class="ltx_figure margin">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/downsampling-schematic-strided-subsampling-f2.svg" alt="Figure 2.7" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.7: </span>Strided-Subsampling Downsampling: Every <math id="F7.m2" class="ltx_Math" display="inline"><msubsup><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow><mn>2</mn></msubsup></math>-th value of the featuremap is retained</figcaption>
+</figure>
+<figure id="fig:average-pooling-schematic" class="ltx_figure margin">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/downsampling-schematic-average-pooling-f2.svg" alt="Figure 2.8" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.8: </span>Average-Pooling Downsampling: At downsampling facto <math id="F8.m3" class="ltx_Math" display="inline"><mrow><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub><mo>=</mo><mn>2</mn></mrow></math> <math id="F8.m4" class="ltx_Math" display="inline"><msubsup><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow><mn>2</mn></msubsup></math> values are averaged together to produce a value in the output map</figcaption>
+</figure>
+<div id="S5.SS2.SSS2.p1" class="ltx_para">
+<p class="ltx_p">Downsampling is a decimation-based compression technique.
+<cite class="ltx_cite ltx_citemacro_citet">Di<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib19" class="ltx_ref">14</a>]</cite> describe decimation techniques to be able to achieve high data compression performance while posing potentially high computational costs for the data reconstruction step, as numeric methods may be necessary for reconstruction.
+We investigate a simple downsampling approach as both a standalone compression technique and as a preprocessing step for advanced compression pipelines.</p>
+</div>
+<div id="S5.SS2.SSS2.p2" class="ltx_para">
+<p class="ltx_p">Downsampling is a simple reduction of the spatial dimensions of a — in our case — two-dimensional feature map. We evaluate a simple <span class="ltx_text ltx_font_bold">strided subsampling</span> approach, where only every <math id="S5.SS2.SSS2.p2.m1" class="ltx_Math" display="inline"><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub></math>-th value along each spatial dimension of the feature map is retained, resulting in <math id="S5.SS2.SSS2.p2.m2" class="ltx_Math" display="inline"><mfrac><mn>1</mn><msubsup><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow><mn>2</mn></msubsup></mfrac></math> of the original values being kept. For a subsampling factor of <math id="S5.SS2.SSS2.p2.m3" class="ltx_Math" display="inline"><mrow><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub><mo>=</mo><mn>2</mn></mrow></math>, for example, one in four values is retained by keeping only every second value in both the horizontal and vertical dimensions.
+For a feature map <math id="S5.SS2.SSS2.p2.m4" class="ltx_Math" display="inline"><mrow><mi>X</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>H</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>W</mi></mrow></msup></mrow></math> and a factor <math id="S5.SS2.SSS2.p2.m5" class="ltx_Math" display="inline"><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub></math> that divides <math id="S5.SS2.SSS2.p2.m6" class="ltx_Math" display="inline"><mi>H</mi></math> and <math id="S5.SS2.SSS2.p2.m7" class="ltx_Math" display="inline"><mi>W</mi></math>, the subsampled map <math id="S5.SS2.SSS2.p2.m8" class="ltx_Math" display="inline"><mrow><mi>Y</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mfrac><mi>H</mi><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub></mfrac><mo lspace="0.222em" rspace="0.222em">×</mo><mfrac><mi>W</mi><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub></mfrac></mrow></msup></mrow></math> is</p>
+<div class="eq-scroll"><table id="Ex6" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="Ex6.m1" class="ltx_Math" display="block"><mrow><mrow><mrow><mrow><msub><mi>Y</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo lspace="0.278em" rspace="0.278em">:=</mo><msub><mi>X</mi><mrow><mrow><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub><mo>⁢</mo><mi>i</mi></mrow><mo rspace="0.337em">,</mo><mrow><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub><mo>⁢</mo><mi>j</mi></mrow></mrow></msub></mrow><mo rspace="2.167em">,</mo><mrow><mn>0</mn><mo>≤</mo><mi>i</mi><mo>&lt;</mo><mstyle displaystyle="false"><mfrac><mi>H</mi><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub></mfrac></mstyle></mrow></mrow><mo>,</mo><mrow><mn> 0</mn><mo>≤</mo><mi>j</mi><mo>&lt;</mo><mstyle displaystyle="false"><mfrac><mi>W</mi><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub></mfrac></mstyle></mrow></mrow><mo lspace="0em">.</mo></mrow></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+</tr></tbody>
+</table></div>
+</div>
+<div id="S5.SS2.SSS2.p3" class="ltx_para">
+<p class="ltx_p">A downsampling method aimed at additionally preserving information of neighboring pixels is <span class="ltx_text ltx_font_bold">average pooling</span>, which is equivalent to processing the feature map with a convolution first, where the filter assigns equal weight to all input pixels. The spatial reduction is dependent on the filter. E. g. for a 2x2 filter with a stride of 2, the size of the feature map would be reduced 4×. Which pixels of the input contribute to the values of the decimated output depend on the filter size. For average pooling,filters are chosen such that all pixels of the input feature map have equal impact on the pixels of the output map.
+With a filter of size <math id="S5.SS2.SSS2.p3.m1" class="ltx_Math" display="inline"><mrow><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub><mo lspace="0.222em" rspace="0.222em">×</mo><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub></mrow></math> and stride <math id="S5.SS2.SSS2.p3.m2" class="ltx_Math" display="inline"><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub></math>, every non-overlapping <math id="S5.SS2.SSS2.p3.m3" class="ltx_Math" display="inline"><mrow><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub><mo lspace="0.222em" rspace="0.222em">×</mo><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub></mrow></math> window is replaced by its mean, rounded back onto the integer grid of the quantized feature map:</p>
+<div class="eq-scroll"><table id="Ex7" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="Ex7.m1" class="ltx_Math" display="block"><mrow><mrow><msub><mi>Y</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo lspace="0.278em" rspace="0.278em">:=</mo><mrow><mi>round</mi><mo>⁡</mo><mrow><mo maxsize="160%" minsize="160%">(</mo><mrow><mfrac><mn>1</mn><msubsup><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow><mn>2</mn></msubsup></mfrac><mo>⁢</mo><mrow><munderover><mo movablelimits="false" rspace="0em">∑</mo><mrow><mi>m</mi><mo>=</mo><mn>0</mn></mrow><mrow><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow></munderover><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mrow><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>X</mi><mrow><mrow><mrow><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub><mo>⁢</mo><mi>i</mi></mrow><mo>+</mo><mi>m</mi></mrow><mo rspace="0.337em">,</mo><mrow><mrow><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub><mo>⁢</mo><mi>j</mi></mrow><mo>+</mo><mi>n</mi></mrow></mrow></msub></mrow></mrow></mrow><mo maxsize="160%" minsize="160%">)</mo></mrow></mrow></mrow><mo lspace="0em">.</mo></mrow></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+</tr></tbody>
+</table></div>
+</div>
+<figure id="fig:downsampling-example" class="ltx_figure margin">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/downsampling-downsampling-example-f2.svg" alt="Figure 2.9" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.9: </span>Downsampling using strided subsampling and average pooling</figcaption>
+</figure>
+<section id="S5.SS2.SSS2.Px1" class="ltx_paragraph">
+<h5 class="ltx_title ltx_title_paragraph">Reconstruction</h5>
+
+<div id="S5.SS2.SSS2.Px1.p1" class="ltx_para">
+<p class="ltx_p">The decimated feature maps have to be restored to their original sizes in order to be used in their original scenario again. Here we also choose two deliberately cheap options, <span class="ltx_text ltx_font_bold">nearest neighbor upsampling</span> and <span class="ltx_text ltx_font_bold">bilinear interpolation</span>.</p>
+</div>
+<div id="S5.SS2.SSS2.Px1.p2" class="ltx_para">
+<p class="ltx_p">Nearest neighbor simply takes the closest neighbor for the new pixels while bilinear interpolation uses a linear fit between neighboring pixels in the reduced map to calculated new values. Both of these approaches are computationally cheap, but are costly in terms of error.
+Nearest neighbor upsampling copies every stored value into the <math id="S5.SS2.SSS2.Px1.p2.m1" class="ltx_Math" display="inline"><mrow><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub><mo lspace="0.222em" rspace="0.222em">×</mo><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub></mrow></math> window it represents:</p>
+<div class="eq-scroll"><table id="Ex8" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="Ex8.m1" class="ltx_Math" display="block"><mrow><mrow><msub><mover accent="true"><mi>X</mi><mo>^</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo lspace="0.278em" rspace="0.278em">:=</mo><msub><mi>Y</mi><mrow><mrow><mo stretchy="false">⌊</mo><mrow><mi>i</mi><mo>/</mo><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub></mrow><mo stretchy="false">⌋</mo></mrow><mo rspace="0.337em">,</mo><mrow><mo stretchy="false">⌊</mo><mrow><mi>j</mi><mo>/</mo><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub></mrow><mo stretchy="false">⌋</mo></mrow></mrow></msub></mrow><mo lspace="0em">.</mo></mrow></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+</tr></tbody>
+</table></div>
+<p class="ltx_p">Bilinear interpolation, the two-dimensional extension of linear interpolation, maps each output pixel back to a fractional position in the reduced map, treating values as pixel centres and clamping at the border,</p>
+<div class="eq-scroll"><table id="Ex9" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="Ex9.m1" class="ltx_Math" display="block"><mrow><mrow><mrow><mi>u</mi><mo lspace="0.278em" rspace="0.278em">:=</mo><mrow><mi>clamp</mi><mo>⁡</mo><mrow><mo maxsize="120%" minsize="120%">(</mo><mrow><mstyle displaystyle="false"><mfrac><mrow><mi>i</mi><mo>+</mo><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></mrow><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub></mfrac></mstyle><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle></mrow><mo>,</mo><mn> 0</mn><mo rspace="0.667em">,</mo><mrow><mstyle displaystyle="false"><mfrac><mi>H</mi><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub></mfrac></mstyle><mo>−</mo><mn>1</mn></mrow><mo maxsize="120%" minsize="120%">)</mo></mrow></mrow></mrow><mo rspace="2.167em">,</mo><mrow><mi>v</mi><mo lspace="0.278em" rspace="0.278em">:=</mo><mrow><mi>clamp</mi><mo>⁡</mo><mrow><mo maxsize="120%" minsize="120%">(</mo><mrow><mstyle displaystyle="false"><mfrac><mrow><mi>j</mi><mo>+</mo><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></mrow><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub></mfrac></mstyle><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle></mrow><mo>,</mo><mn> 0</mn><mo rspace="0.667em">,</mo><mrow><mstyle displaystyle="false"><mfrac><mi>W</mi><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub></mfrac></mstyle><mo>−</mo><mn>1</mn></mrow><mo maxsize="120%" minsize="120%">)</mo></mrow></mrow></mrow></mrow><mo>,</mo></mrow></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+</tr></tbody>
+</table></div>
+<p class="ltx_p">and weights the four surrounding stored values by their distance. With <math id="S5.SS2.SSS2.Px1.p2.m2" class="ltx_Math" display="inline"><mrow><msub><mi>i</mi><mn>0</mn></msub><mo lspace="0.278em" rspace="0.278em">:=</mo><mrow><mo stretchy="false">⌊</mo><mi>u</mi><mo stretchy="false">⌋</mo></mrow></mrow></math>, <math id="S5.SS2.SSS2.Px1.p2.m3" class="ltx_Math" display="inline"><mrow><msub><mi>i</mi><mn>1</mn></msub><mo lspace="0.278em" rspace="0.278em">:=</mo><mrow><mi>min</mi><mo>⁡</mo><mrow><mo stretchy="false">(</mo><mrow><msub><mi>i</mi><mn>0</mn></msub><mo>+</mo><mn>1</mn></mrow><mo>,</mo><mrow><mfrac><mi>H</mi><msub><mi>f</mi><mrow><mi>d</mi><mo>⁢</mo><mi>o</mi><mo>⁢</mo><mi>w</mi><mo>⁢</mo><mi>n</mi></mrow></msub></mfrac><mo>−</mo><mn>1</mn></mrow><mo stretchy="false">)</mo></mrow></mrow></mrow></math>, <math id="S5.SS2.SSS2.Px1.p2.m4" class="ltx_Math" display="inline"><mrow><mi>α</mi><mo lspace="0.278em" rspace="0.278em">:=</mo><mrow><mi>u</mi><mo>−</mo><msub><mi>i</mi><mn>0</mn></msub></mrow></mrow></math>, and <math id="S5.SS2.SSS2.Px1.p2.m5" class="ltx_Math" display="inline"><msub><mi>j</mi><mn>0</mn></msub></math>, <math id="S5.SS2.SSS2.Px1.p2.m6" class="ltx_Math" display="inline"><msub><mi>j</mi><mn>1</mn></msub></math>, <math id="S5.SS2.SSS2.Px1.p2.m7" class="ltx_Math" display="inline"><mi>β</mi></math> defined analogously from <math id="S5.SS2.SSS2.Px1.p2.m8" class="ltx_Math" display="inline"><mi>v</mi></math>:</p>
+<div class="eq-scroll"><table id="Ex10" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="Ex10.m1" class="ltx_Math" display="block"><mrow><mrow><msub><mover accent="true"><mi>X</mi><mo>^</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo lspace="0.278em" rspace="0.278em">:=</mo><mrow><mrow><mrow><mo stretchy="false">(</mo><mrow><mn>1</mn><mo>−</mo><mi>α</mi></mrow><mo stretchy="false">)</mo></mrow><mo>⁢</mo><mrow><mo stretchy="false">(</mo><mrow><mn>1</mn><mo>−</mo><mi>β</mi></mrow><mo stretchy="false">)</mo></mrow><mo lspace="0.170em">⁢</mo><msub><mi>Y</mi><mrow><msub><mi>i</mi><mn>0</mn></msub><mo>,</mo><msub><mi>j</mi><mn>0</mn></msub></mrow></msub></mrow><mo>+</mo><mrow><mrow><mo stretchy="false">(</mo><mrow><mn>1</mn><mo>−</mo><mi>α</mi></mrow><mo stretchy="false">)</mo></mrow><mo lspace="0.170em">⁢</mo><mi>β</mi><mo lspace="0.170em">⁢</mo><msub><mi>Y</mi><mrow><msub><mi>i</mi><mn>0</mn></msub><mo>,</mo><msub><mi>j</mi><mn>1</mn></msub></mrow></msub></mrow><mo>+</mo><mrow><mi>α</mi><mo lspace="0.170em">⁢</mo><mrow><mo stretchy="false">(</mo><mrow><mn>1</mn><mo>−</mo><mi>β</mi></mrow><mo stretchy="false">)</mo></mrow><mo lspace="0.170em">⁢</mo><msub><mi>Y</mi><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>,</mo><msub><mi>j</mi><mn>0</mn></msub></mrow></msub></mrow><mo>+</mo><mrow><mi>α</mi><mo lspace="0.170em">⁢</mo><mi>β</mi><mo lspace="0.170em">⁢</mo><msub><mi>Y</mi><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>,</mo><msub><mi>j</mi><mn>1</mn></msub></mrow></msub></mrow></mrow></mrow><mo lspace="0em">.</mo></mrow></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+</tr></tbody>
+</table></div>
+</div>
+<figure id="fig:upsampling-example" class="ltx_figure margin">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/downsampling-upsampling-example-f2.svg" alt="Figure 2.10" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.10: </span>Upsampling a factor-2 subsampled feature map back to full size using nearest neighbor upsampling and bilinear interpolation</figcaption>
+</figure>
+</section>
+</section>
+<section id="sec:bg-svd" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.5.2.3 </span>Singular Value Decomposition (SVD)</h4>
+
+<div id="S5.SS2.SSS3.p1" class="ltx_para">
+<p class="ltx_p">Low-rank approximation by the SVD is a dimension reduction technique. By interpreting a matrix of data as a transformation matrix, SVD guarantees that a factorization of the matrix into a rotation, a scaling, and another rotation operation is possible.</p>
+</div>
+<section id="S5.SS2.SSS3.Px1" class="ltx_paragraph">
+<h5 class="ltx_title ltx_title_paragraph">Definition</h5>
+
+<div id="S5.SS2.SSS3.Px1.p1" class="ltx_para">
+<p class="ltx_p">Every real matrix <math id="S5.SS2.SSS3.Px1.p1.m1" class="ltx_Math" display="inline"><mrow><mi>A</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>m</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>n</mi></mrow></msup></mrow></math> can be factorised as <math id="S5.SS2.SSS3.Px1.p1.m2" class="ltx_Math" display="inline"><mrow><mi>A</mi><mo>=</mo><mrow><mi>U</mi><mo>⁢</mo><mi mathvariant="normal">Σ</mi><mo>⁢</mo><msup><mi>V</mi><mo>⊤</mo></msup></mrow></mrow></math>, where <math id="S5.SS2.SSS3.Px1.p1.m3" class="ltx_Math" display="inline"><mrow><mi>U</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>m</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>m</mi></mrow></msup></mrow></math> and <math id="S5.SS2.SSS3.Px1.p1.m4" class="ltx_Math" display="inline"><mrow><mi>V</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>n</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>n</mi></mrow></msup></mrow></math> are orthogonal and <math id="S5.SS2.SSS3.Px1.p1.m5" class="ltx_Math" display="inline"><mrow><mi mathvariant="normal">Σ</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>m</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>n</mi></mrow></msup></mrow></math> is diagonal <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib63" class="ltx_ref">27</a>]</cite>. The diagonal entries <math id="S5.SS2.SSS3.Px1.p1.m6" class="ltx_Math" display="inline"><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>≥</mo><msub><mi>σ</mi><mn>2</mn></msub><mo>≥</mo><mi mathvariant="normal">⋯</mi><mo>≥</mo><mn>0</mn></mrow></math> of <math id="S5.SS2.SSS3.Px1.p1.m7" class="ltx_Math" display="inline"><mi mathvariant="normal">Σ</mi></math> are the <span class="ltx_text ltx_font_bold">singular values</span>, and the columns <math id="S5.SS2.SSS3.Px1.p1.m8" class="ltx_Math" display="inline"><msub><mi>u</mi><mi>i</mi></msub></math> of <math id="S5.SS2.SSS3.Px1.p1.m9" class="ltx_Math" display="inline"><mi>U</mi></math> and <math id="S5.SS2.SSS3.Px1.p1.m10" class="ltx_Math" display="inline"><msub><mi>v</mi><mi>i</mi></msub></math> of <math id="S5.SS2.SSS3.Px1.p1.m11" class="ltx_Math" display="inline"><mi>V</mi></math> are the corresponding <span class="ltx_text ltx_font_bold">left</span> and <span class="ltx_text ltx_font_bold">right singular vectors</span>. Equivalently, <math id="S5.SS2.SSS3.Px1.p1.m12" class="ltx_Math" display="inline"><mi>A</mi></math> is a sum of rank-one matrices, ordered by their singular values:</p>
+<div class="eq-scroll"><table id="Ex11" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="Ex11.m1" class="ltx_Math" display="block"><mrow><mrow><mi>A</mi><mo rspace="0.111em">=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>r</mi></munderover><mrow><msub><mi>σ</mi><mi>i</mi></msub><mo>⁢</mo><msub><mi>u</mi><mi>i</mi></msub><mo>⁢</mo><msubsup><mi>v</mi><mi>i</mi><mo>⊤</mo></msubsup></mrow></mrow></mrow><mo>,</mo></mrow></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+</tr></tbody>
+</table></div>
+<p class="ltx_p">where <math id="S5.SS2.SSS3.Px1.p1.m13" class="ltx_Math" display="inline"><mi>r</mi></math>, the number of non-zero singular values, is the rank of <math id="S5.SS2.SSS3.Px1.p1.m14" class="ltx_Math" display="inline"><mi>A</mi></math>. Each term adds one “layer” of structure to the matrix, and the singular value states how much that layer contributes. Computing the SVD costs <math id="S5.SS2.SSS3.Px1.p1.m15" class="ltx_Math" display="inline"><mrow><mi class="ltx_font_mathcaligraphic">𝒪</mi><mo>⁢</mo><mrow><mo stretchy="false">(</mo><mrow><mi>m</mi><mo>⁢</mo><mi>n</mi><mo lspace="0.167em">⁢</mo><mrow><mi>min</mi><mo>⁡</mo><mrow><mo stretchy="false">(</mo><mi>m</mi><mo>,</mo><mi>n</mi><mo stretchy="false">)</mo></mrow></mrow></mrow><mo stretchy="false">)</mo></mrow></mrow></math> operations, which is affordable offline but not per input in hardware.</p>
+</div>
+<figure id="fig:svd-example" class="ltx_figure margin">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/svd-example-svd-example-grid.svg" alt="Figure 2.11" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.11: </span>Feature map (top left) and its truncated SVD reconstructions at ranks 48, 32, 24, 16, 8, 4, 2 and 1</figcaption>
+</figure>
+</section>
+<section id="S5.SS2.SSS3.Px2" class="ltx_paragraph">
+<h5 class="ltx_title ltx_title_paragraph">Truncated SVD</h5>
+
+<div id="S5.SS2.SSS3.Px2.p1" class="ltx_para">
+<p class="ltx_p">In practice, the singular values of real-world data often decay quickly: a few terms capture the coarse structure of the matrix, while the remaining terms only add fine detail and noise. The truncated SVD exploits this by keeping only the <math id="S5.SS2.SSS3.Px2.p1.m1" class="ltx_Math" display="inline"><mi>k</mi></math> largest terms,</p>
+<div class="eq-scroll"><table id="Ex12" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="Ex12.m1" class="ltx_Math" display="block"><mrow><mrow><msub><mi>A</mi><mi>k</mi></msub><mo rspace="0.111em">=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><mrow><msub><mi>σ</mi><mi>i</mi></msub><mo>⁢</mo><msub><mi>u</mi><mi>i</mi></msub><mo>⁢</mo><msubsup><mi>v</mi><mi>i</mi><mo>⊤</mo></msubsup></mrow></mrow><mo>=</mo><mrow><msub><mi>U</mi><mi>k</mi></msub><mo>⁢</mo><msub><mi mathvariant="normal">Σ</mi><mi>k</mi></msub><mo>⁢</mo><msubsup><mi>V</mi><mi>k</mi><mo>⊤</mo></msubsup></mrow></mrow><mo lspace="0em">.</mo></mrow></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+</tr></tbody>
+</table></div>
+<p class="ltx_p">By the Eckart–Young–Mirsky theorem, <math id="S5.SS2.SSS3.Px2.p1.m2" class="ltx_Math" display="inline"><msub><mi>A</mi><mi>k</mi></msub></math> is the best possible approximation of <math id="S5.SS2.SSS3.Px2.p1.m3" class="ltx_Math" display="inline"><mi>A</mi></math> with rank <math id="S5.SS2.SSS3.Px2.p1.m4" class="ltx_Math" display="inline"><mi>k</mi></math>, and its error is determined entirely by the discarded singular values <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib64" class="ltx_ref">17</a>]</cite>. The rank <math id="S5.SS2.SSS3.Px2.p1.m5" class="ltx_Math" display="inline"><mi>k</mi></math> is thus a single knob trading accuracy for size: instead of <math id="S5.SS2.SSS3.Px2.p1.m6" class="ltx_Math" display="inline"><mrow><mi>m</mi><mo>⁢</mo><mi>n</mi></mrow></math> values, only the <math id="S5.SS2.SSS3.Px2.p1.m7" class="ltx_Math" display="inline"><mrow><mi>k</mi><mo>⁢</mo><mrow><mo stretchy="false">(</mo><mrow><mi>m</mi><mo>+</mo><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mo stretchy="false">)</mo></mrow></mrow></math> values of the factors have to be stored, which pays off whenever <math id="S5.SS2.SSS3.Px2.p1.m8" class="ltx_Math" display="inline"><mi>k</mi></math> is small compared to <math id="S5.SS2.SSS3.Px2.p1.m9" class="ltx_Math" display="inline"><mi>m</mi></math> and <math id="S5.SS2.SSS3.Px2.p1.m10" class="ltx_Math" display="inline"><mi>n</mi></math>. <a href="#fig:svd-example" class="ltx_ref"><span class="ltx_text ltx_ref_tag">Figure</span> <span class="ltx_text ltx_ref_tag">2.11</span></a> shows a feature map reconstructed from decreasing numbers of terms: the coarse structure survives down to low ranks, while fine detail is lost first.</p>
+</div>
+<figure id="fig:svd-shared-example" class="ltx_figure margin">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/svd-shared-example-svd-shared-example-grid.svg" alt="Figure 2.12" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.12: </span>Truncated SVD with shared bases calculated from the ImageNet 5000 sample validation dataset;
+the fidelity of the reconstruction is — in comparison to <a href="#fig:svd-example" class="ltx_ref"><span class="ltx_text ltx_ref_tag">Fig.</span> <span class="ltx_text ltx_ref_tag">2.11</span></a> — noticeably reduced </figcaption>
+</figure>
+</section>
+<section id="S5.SS2.SSS3.Px3" class="ltx_paragraph">
+<h5 class="ltx_title ltx_title_paragraph">Shared bases</h5>
+
+<div id="S5.SS2.SSS3.Px3.p1" class="ltx_para">
+<p class="ltx_p">The factors <math id="S5.SS2.SSS3.Px3.p1.m1" class="ltx_Math" display="inline"><msub><mi>U</mi><mi>k</mi></msub></math> and <math id="S5.SS2.SSS3.Px3.p1.m2" class="ltx_Math" display="inline"><msub><mi>V</mi><mi>k</mi></msub></math> of a truncated SVD are specific to one matrix and have to be stored alongside it, and computing them requires an SVD of every matrix. When many matrices of the same shape and with similar content have to be compressed, such as the feature maps of one channel across different inputs, a single pair of bases can instead be learned offline from sample data and shared by all of them. Each matrix <math id="S5.SS2.SSS3.Px3.p1.m3" class="ltx_Math" display="inline"><msub><mi>A</mi><mi>i</mi></msub></math> is then compressed by projecting it onto these bases, which leaves only a small <math id="S5.SS2.SSS3.Px3.p1.m4" class="ltx_Math" display="inline"><mrow><mi>k</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>k</mi></mrow></math> core matrix to be stored, and reconstructed by projecting back:</p>
+<div class="eq-scroll"><table id="Ex13" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="Ex13.m1" class="ltx_Math" display="block"><mrow><mrow><mrow><msub><mi>C</mi><mi>i</mi></msub><mo>=</mo><mrow><msubsup><mi>U</mi><mi>k</mi><mo>⊤</mo></msubsup><mo>⁢</mo><msub><mi>A</mi><mi>i</mi></msub><mo>⁢</mo><msub><mi>V</mi><mi>k</mi></msub></mrow></mrow><mo rspace="2.167em">,</mo><mrow><msub><mover accent="true"><mi>A</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><mrow><msub><mi>U</mi><mi>k</mi></msub><mo>⁢</mo><msub><mi>C</mi><mi>i</mi></msub><mo>⁢</mo><msubsup><mi>V</mi><mi>k</mi><mo>⊤</mo></msubsup></mrow></mrow></mrow><mo lspace="0em">.</mo></mrow></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+</tr></tbody>
+</table></div>
+<p class="ltx_p">Compression and decompression thus reduce to multiplications with constant matrices, and the compression ratio rises to <math id="S5.SS2.SSS3.Px3.p1.m5" class="ltx_Math" display="inline"><mfrac><mrow><mi>m</mi><mo>⁢</mo><mi>n</mi></mrow><msup><mi>k</mi><mn>2</mn></msup></mfrac></math>, since the bases are not stored per matrix. The bases can be obtained from the SVD of the stacked sample matrices (2D-SVD <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib66" class="ltx_ref">15</a>]</cite>) or refined iteratively (GLRAM <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib65" class="ltx_ref">89</a>]</cite>). The price is that they are only good for data resembling the samples they were learned on; content outside the learned subspace is lost as reconstruction error.</p>
+</div>
+</section>
+<section id="S5.SS2.SSS3.Px4" class="ltx_paragraph">
+<h5 class="ltx_title ltx_title_paragraph">Low-rank methods in neural network compression</h5>
+
+<div id="S5.SS2.SSS3.Px4.p1" class="ltx_para">
+<p class="ltx_p">Most applications of low-rank approximation in neural networks target the <span class="ltx_text ltx_font_bold">weights</span>: fully-connected and convolutional weight tensors are factorised into two or more thinner layers, reducing both the number of parameters and the number of multiply-accumulate operations (<a href="#sec:bg-model-compression" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.4.1</span></a>). <cite class="ltx_cite ltx_citemacro_citet">Yu and Bouganis [<a href="/thesis/references/#bib55" class="ltx_ref">92</a>]</cite>, for instance, combine SVD with the Canonical Polyadic Decomposition and choose a decomposition per layer for streaming FPGA accelerators.
+Applying the same idea to <span class="ltx_text ltx_font_bold">activations</span> differs in one important way: weights are fixed and can be decomposed offline, whereas activations change with every input. Decomposing each activation at runtime would require computing an SVD per feature map in hardware. Shared bases learned offline avoid this and reduce the runtime work to projections with constant matrices. We apply this idea to activations and evaluate it against other baselines in <a href="/thesis/evaluation/" class="ltx_ref"><span class="ltx_text ltx_ref_tag">chapter</span> <span class="ltx_text ltx_ref_tag">4</span></a>.</p>
+</div>
+</section>
+</section>
+<section id="sec:bg-prediction" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.5.2.4 </span>Curve-fitting Prediction</h4>
+
+<div id="S5.SS2.SSS4.p1" class="ltx_para">
+<p class="ltx_p">Curve-fitting prediction, as introduced by SZ1 <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib15" class="ltx_ref">13</a>]</cite>, is a prediction-based compression technique. The data is traversed in a fixed order, and each value <math id="S5.SS2.SSS4.p1.m1" class="ltx_Math" display="inline"><msub><mi>x</mi><mi>i</mi></msub></math> is predicted by extrapolating a curve through its immediate predecessors. SZ1 uses three such curves:</p>
+<div class="eq-scroll"><table id="A2.S0.EGx1" class="ltx_equationgroup ltx_eqn_align ltx_eqn_table">
+
+<tbody id="Ex14"><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_td ltx_align_right ltx_eqn_cell"><span class="ltx_text ltx_markedasmath">Preceding Neighbor Fitting (PNF):</span></td>
+<td class="ltx_td ltx_align_left ltx_eqn_cell"><math id="Ex14.m2" class="ltx_Math" display="inline"><mrow><mrow><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><msubsup><mi>x</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow><mo>′</mo></msubsup></mrow><mo>,</mo></mrow></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+</tr></tbody>
+<tbody id="Ex15"><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_td ltx_align_right ltx_eqn_cell"><span class="ltx_text ltx_markedasmath">Linear Curve Fitting (LCF):</span></td>
+<td class="ltx_td ltx_align_left ltx_eqn_cell"><math id="Ex15.m2" class="ltx_Math" display="inline"><mrow><mrow><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><mrow><mrow><mn>2</mn><mo>⁢</mo><msubsup><mi>x</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow><mo>′</mo></msubsup></mrow><mo>−</mo><msubsup><mi>x</mi><mrow><mi>i</mi><mo>−</mo><mn>2</mn></mrow><mo>′</mo></msubsup></mrow></mrow><mo>,</mo></mrow></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+</tr></tbody>
+<tbody id="Ex16"><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_td ltx_align_right ltx_eqn_cell"><span class="ltx_text ltx_markedasmath">Quadratic Curve Fitting (QCF):</span></td>
+<td class="ltx_td ltx_align_left ltx_eqn_cell"><math id="Ex16.m2" class="ltx_Math" display="inline"><mrow><mrow><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><mrow><mrow><mrow><mn>3</mn><mo>⁢</mo><msubsup><mi>x</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow><mo>′</mo></msubsup></mrow><mo>−</mo><mrow><mn>3</mn><mo>⁢</mo><msubsup><mi>x</mi><mrow><mi>i</mi><mo>−</mo><mn>2</mn></mrow><mo>′</mo></msubsup></mrow></mrow><mo>+</mo><msubsup><mi>x</mi><mrow><mi>i</mi><mo>−</mo><mn>3</mn></mrow><mo>′</mo></msubsup></mrow></mrow><mo lspace="0em">.</mo></mrow></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+</tr></tbody>
+</table></div>
+<p class="ltx_p">For every value, all three predictions are evaluated and the best-fitting one is selected. If its error lies within the user-specified error bound, only a short code identifying the chosen function is stored instead of the value; otherwise, the value is marked as <em class="ltx_emph ltx_font_italic">unpredictable</em> and stored separately as an outlier.</p>
+</div>
+<div id="S5.SS2.SSS4.p2" class="ltx_para">
+<p class="ltx_p">The predictions are computed from the reconstructed values <math id="S5.SS2.SSS4.p2.m1" class="ltx_Math" display="inline"><msup><mi>x</mi><mo>′</mo></msup></math> rather than the original values <math id="S5.SS2.SSS4.p2.m2" class="ltx_Math" display="inline"><mi>x</mi></math>. <cite class="ltx_cite ltx_citemacro_citet">Di<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib19" class="ltx_ref">14</a>]</cite> call this the <em class="ltx_emph ltx_font_italic">reconstructed-data-driven policy</em>: the decompressor only has access to reconstructed values, so the compressor has to predict from the same values to keep both sides in sync and to prevent errors from accumulating beyond the error bound. As a consequence, every prediction depends on the reconstruction of the previous values.</p>
+</div>
+<div id="S5.SS2.SSS4.p3" class="ltx_para">
+<p class="ltx_p">Since a prediction only needs the last three reconstructed values, curve-fitting prediction requires almost no buffering and maps well to a stream of values arriving one at a time. The price is that it only exploits correlation along the traversal order: when multidimensional data is linearized row by row, spatial locality across rows is lost, and predictions break down at row changes <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib15" class="ltx_ref">13</a>]</cite>. How the code and outlier streams are encoded is part of the SZ1 pipeline (<a href="#sec:bg-pipeline-sz1" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.5.3.3</span></a>).</p>
+</div>
+<div id="S5.SS2.SSS4.p4" class="ltx_para">
+<p class="ltx_p">The fact that this compression scheme is lightweight, error-bounded and fits the streaming paradigm pushed us to focus on a development of this compression model in this thesis.</p>
+</div>
+</section>
+</section>
+<section id="sec:bg-pipelines" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">2.5.3 </span>Compression Pipelines</h3>
+
+<div id="S5.SS3.p1" class="ltx_para">
+<p class="ltx_p">A compression technique is rarely used on its own; usually, more capable compression pipelines are built by combining multiple compression modules together. <cite class="ltx_cite ltx_citemacro_citet">Di<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib19" class="ltx_ref">14</a>]</cite> suggests viewing a compression pipeline as consisting of three parts: Preprocessing, Decorrelation and Encoding.</p>
+</div>
+<div id="S5.SS3.p2" class="ltx_para">
+<p class="ltx_p">There is many different concrete compression methods in each of those categories, but those can not naively be combined to create a strong compression pipeline. The data properties of the input, as well as after each of the stages is decisive for the performance of the compression methods used further down the line.</p>
+</div>
+<div id="S5.SS3.p3" class="ltx_para">
+<p class="ltx_p">In the following, we present compression pipelines that we use as comparison baselines for the evaluation and also shed some light on the rationale behind certain combinations of compression modules.</p>
+</div>
+<section id="sec:bg-pipeline-quant-huffman" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.5.3.1 </span>Quantization + Huffman</h4>
+
+<div id="S5.SS3.SSS1.p1" class="ltx_para">
+<p class="ltx_p">The simplest pipeline combines quantization (<a href="#sec:bg-quantization" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.5.2.1</span></a>) with Huffman coding (<a href="#sec:bg-huffman" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.5.1.4</span></a>) and skips decorrelation entirely. Quantization maps each value to one of few levels, and the error is bounded by the step size. The resulting indices are usually far from uniformly distributed, which Huffman coding exploits by assigning short codes to frequent levels.</p>
+</div>
+<figure id="fig:bg-pipeline-quant-huffman" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/pipeline-diagrams-quant-huffman-pipeline.svg" alt="Figure 2.13" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.13: </span>A simple compression pipeline consisting of Quantization and Huffman coding</figcaption>
+</figure>
+<div id="S5.SS3.SSS1.p2" class="ltx_para">
+<p class="ltx_p"><cite class="ltx_cite ltx_citemacro_citet">Han<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib31" class="ltx_ref">31</a>]</cite> use this pipeline in Deep Compression for network weights: after pruning, weights are clustered into a small codebook of shared values, and the codebook indices are Huffman-coded, which saves a further 20–30 % of storage. Together, the three stages compress AlexNet and VGG-16 by 35<math id="S5.SS3.SSS1.p2.m1" class="ltx_Math" display="inline"><mo>×</mo></math> and 49<math id="S5.SS3.SSS1.p2.m2" class="ltx_Math" display="inline"><mo>×</mo></math> without loss of accuracy.
+Since no decorrelation takes place, the compression ratio depends only on the value distribution, not on the correlation between neighbouring values.</p>
+</div>
+</section>
+<section id="sec:bg-pipeline-jpeg" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.5.3.2 </span>JPEG</h4>
+
+<div id="S5.SS3.SSS2.p1" class="ltx_para">
+<p class="ltx_p">One of the most-widely used digital image formats, JPEG, uses a discrete cosine transform (DCT) on 8x8 pixel matrices and uses quantization and run-length encoding (RLE) in the compression pipeline. These approaches can generally achieve a high rate-distortion, but do generally not allow for a fine-grained selection of the error bound. The error can however be controlled to some degree by the size of divisors in the quantization table — the lossy step in the pipeline.</p>
+</div>
+<figure id="fig:jpeg-example" class="ltx_figure margin">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/jpeg-example-jpeg-example-pair-q50.svg" alt="Figure 2.14" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.14: </span>Feature map (left) and its reconstruction after JPEG compression at quality 50 (right)</figcaption>
+</figure>
+<div id="S5.SS3.SSS2.p2" class="ltx_para">
+<p class="ltx_p">JPEG is very effective for natural images where low-frequency information usually dominates. The transformation into the frequency domain encodes the block in terms of overlapping frequencies. The transformation results in 64 factors for waves of different frequencies. Low-frequency information is stored in the lower indexes, as <a href="#fig:zigzag-example" class="ltx_ref"><span class="ltx_text ltx_ref_tag">Fig.</span> <span class="ltx_text ltx_ref_tag">2.16</span></a> shows. The lossy step in JPEG is the division of the factors using a quantization table. This will result in many zeros in the high frequency domain — information that is usually not as important for the human periphery. The quantized coefficients are then traversed by the so-called Zigzag traversal scheme, which leads to long rows of zeros that can then be compressed with run-length coding. The final stream will then be encoded with a typically precomputed Huffman table to create the final bitstream.</p>
+</div>
+<figure id="fig:bg-pipeline-jpeg" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/pipeline-diagrams-jpeg-pipeline.svg" alt="Figure 2.15" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.15: </span>JPEG compression pipeline: Multiple lossless transformations and a lossy quantization step result in a very effective compression scheme for images</figcaption>
+</figure>
+<figure id="fig:zigzag-example" class="ltx_figure margin">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/zigzag-example-zigzag-example.svg" alt="Figure 2.16" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.16: </span>Zigzag-traversal of a 8x8 DCT factor matrix</figcaption>
+</figure>
+<div id="S5.SS3.SSS2.p3" class="ltx_para">
+<p class="ltx_p">JPEG poses a number of problems for streaming accelerators: Preparing for the 2-D DCT requires buffering 8x8 blocks of data, and since data comes in row-major, we have to buffer up to <math id="S5.SS3.SSS2.p3.m1" class="ltx_Math" display="inline"><mrow><mrow><mi>B</mi><mo>⁢</mo><mi>u</mi><mo>⁢</mo><msub><mi>f</mi><mrow><mi>J</mi><mo>⁢</mo><mi>P</mi><mo>⁢</mo><mi>E</mi><mo>⁢</mo><mi>G</mi></mrow></msub></mrow><mo>=</mo><mrow><mn>8</mn><mo>⁢</mo><mi>w</mi></mrow></mrow></math> values, where <math id="S5.SS3.SSS2.p3.m2" class="ltx_Math" display="inline"><mi>w</mi></math> is the width of the feature map that is being compressed; the Zigzag scan traverses the DCT coefficients from low to high frequencies, rather than in row major order, requiring additional buffering. This traversal scheme is, however, essential to create a long stream of consecutive zero-values, that can be efficiently compressed with the run-length encoding step.</p>
+</div>
+</section>
+<section id="sec:bg-pipeline-sz1" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.5.3.3 </span>SZ1</h4>
+
+<div id="S5.SS3.SSS3.p1" class="ltx_para">
+<p class="ltx_p">SZ1 <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib15" class="ltx_ref">13</a>]</cite> combines the curve-fitting prediction of <a href="#sec:bg-prediction" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.5.2.4</span></a> with an error-bounded representation of unpredictable values and a final dictionary coding stage.
+The output of the compressor logically consists of two streams: The stream of codes and the stream of outliers.</p>
+</div>
+<figure id="fig:bg-pipeline-sz1" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/pipeline-diagrams-sz1-pipeline.svg" alt="Figure 2.17" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.17: </span>SZ1 uses best-fit curve-fitting and decorrelates the original stream from the output stream by encoding the choice of compression function. <cite class="ltx_cite ltx_citemacro_citet">Di and Cappello [<a href="/thesis/references/#bib15" class="ltx_ref">13</a>]</cite> showed that this decorrelated stream of codes can be efficiently encoded using a dictionary based compressor such as LZ77</figcaption>
+</figure>
+<div id="S5.SS3.SSS3.p2" class="ltx_para">
+<p class="ltx_p">The stream of codes identifies which prediction function was selected at a particular position of the stream. This may be a 0 for an outlier or 1-3 for one of the actual prediction functions.
+The stream of outliers contains an outlier value for each of occurrence of the outlier-code in the code stream. Typically, the first few values are outliers, as the prediction-chain needs some values to get started. The outliers are not stored verbatim, however, but are quantized to a lower bit-width as much as the user-defined error bound allows it.</p>
+</div>
+<div id="S5.SS3.SSS3.p3" class="ltx_para">
+<p class="ltx_p">Outlier and code stream are enough for the decompressor to restore an approximated version of the original stream. The effectiveness of the compression is — apart from the user-specified error-bound — primarily dependent on how well the prediction functions can represent the input stream, i. d. how many outliers will end up in the outlier stream.</p>
+</div>
+<div id="S5.SS3.SSS3.p4" class="ltx_para">
+<p class="ltx_p">Assuming the input stream values are represented by 32 bit floats, a data set that can be perfectly predicted by the compressor approaches a compression ratio of 16:1; only the code stream — with 2 bits per data point — and the outlier stream — containing at least one outlier for seeding — need to be stored.
+The compression ratio is fundamentally limited by both the bit width of input values and the width of the prediction function codes.</p>
+</div>
+<div id="S5.SS3.SSS3.p5" class="ltx_para">
+<p class="ltx_p">In the worst case, no value can be effectively compressed using the prediction functions and the outliers stream contains as many values as the original stream in addition to the code stream. However, since the outliers are still quantized according to the user-defined bound, positive compression ratios are still possible, as long as they reduce each outlier value by at least two bit as compared to the original value.</p>
+</div>
+<div id="S5.SS3.SSS3.p6" class="ltx_para">
+<p class="ltx_p">Encoding the original stream using prediction functions completely decouples the distribution of values from the encoded stream. Instead of encoding raw values, or a transformation of those, the resulting stream encodes values in terms of ”which prediction works best”. This resulting code stream contains its own properties, which may benefit from further lossless compression techniques.
+<cite class="ltx_cite ltx_citemacro_citet">Di and Cappello [<a href="/thesis/references/#bib15" class="ltx_ref">13</a>]</cite> use the LZ77 dictionary encoding scheme to further compress the code stream. They base this on the observation that the resulting code stream has many repeating patterns that can be leveraged by such a dictionary encoder.</p>
+</div>
+<div id="S5.SS3.SSS3.p7" class="ltx_para">
+<p class="ltx_p">This enables the compression scheme to push far beyond the constrained compression ratios of the prediction module alone.</p>
+</div>
+<div id="S5.SS3.SSS3.p8" class="ltx_para">
+<p class="ltx_p">While we evaluate the SZ1 compression scheme as a baseline, we do so without the dictionary coding. We base this decision on <cite class="ltx_cite ltx_citemacro_citet">Ko<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib20" class="ltx_ref">44</a>]</cite>, who stated that dictionary encoding is usually too expensive on FPGAs. Instead we pair the compressor with a Huffman stage, to make the comparison with other pipelines fair.</p>
+</div>
+</section>
+<section id="sec:bg-lorenzo" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.5.3.4 </span>SZ-1.4</h4>
+
+<div id="S5.SS3.SSS4.p1" class="ltx_para">
+<p class="ltx_p">SZ-1.4 <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib16" class="ltx_ref">76</a>]</cite> introduced the pipeline that later SZ versions build on. A multidimensional Lorenzo predictor predicts each value from its already reconstructed neighbours, in two dimensions as <math id="S5.SS3.SSS4.p1.m1" class="ltx_Math" display="inline"><mrow><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><mrow><mrow><msub><mi>x</mi><mrow><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow><mo>,</mo><mi>j</mi></mrow></msub><mo>+</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></mrow></msub></mrow><mo>−</mo><msub><mi>x</mi><mrow><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow><mo>,</mo><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></mrow></msub></mrow></mrow></math>. The prediction error is quantized into intervals of twice the error bound (error-controlled quantization), and the resulting quantization codes are Huffman-coded.
+Unlike SZ1, SZ-1.4 thus moves the error-bounding responsibility completely to the quantization side: after prediction, the difference between predicted and original values is stored and quantized according to the error bound. Values that are completely unpredictable are still stored verbatim.
+This changed the data properties for subsequent stages of the compression pipeline: instead of the decorrelated function-code stream, the outgoing stream contains the quantized differences between the predicted and the original stream.</p>
+</div>
+<div id="S5.SS3.SSS4.p2" class="ltx_para">
+<p class="ltx_p">Starting with SZ2 <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib97" class="ltx_ref">49</a>]</cite>, later members of the SZ family <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib18" class="ltx_ref">96</a>, <a href="/thesis/references/#bib60" class="ltx_ref">50</a>]</cite> have moved from choosing a best-fit function per value to choosing a best-fit function per block of data, using more elaborate functions than SZ1 <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib15" class="ltx_ref">13</a>]</cite> did. These functions, primarily the Lorenzo predictor, are modeled to work well on the smooth progressions often present in multi-dimensional, scientific data sets.</p>
+</div>
+<figure id="fig:bg-pipeline-sz14" class="ltx_figure wide">
+
+
+
+
+<p class="ltx_p ltx_figure_panel ltx_align_center"><img src="/thesis/figures/pipeline-diagrams-sz14-pipeline.svg" alt="Figure 2.18" loading="lazy"></p>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 2.18: </span></figcaption>
+</figure>
+<div id="S5.SS3.SSS4.p3" class="ltx_para">
+<p class="ltx_p">SZ-1.4 <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib16" class="ltx_ref">76</a>]</cite> applies the Lorenzo predictor to all values; only SZ2 <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib97" class="ltx_ref">49</a>]</cite> evaluates multiple prediction functions for each block and chooses the one that compresses the data best. For our comparison pipeline, we follow SZ-1.4 and use the one-layer Lorenzo predictor as a fixed choice. The rest of the pipeline works similarly.</p>
+</div>
+</section>
+</section>
+</section>
+<section id="sec:related-work" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">2.6 </span>Related Work</h2>
+
+<div id="S6.p1" class="ltx_para">
+<p class="ltx_p">Two strands of related work meet in this thesis. The first compresses neural-network data — weights and activations, during training and inference — and is predominantly lossless where it targets inference activations (<a href="#sec:bg-nn-compression" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.6.1</span></a>). The second is error-bounded lossy compression, developed for scientific data, from which our design derives (<a href="#sec:bg-prediction-related" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.6.2</span></a>). We assess both against the selection criteria of <a href="#sec:compression" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.5</span></a> and close with a summary (<a href="#sec:bg-summary" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.6.3</span></a>).</p>
+</div>
+<section id="sec:bg-nn-compression" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">2.6.1 </span>Compressing Neural-Network Data</h3>
+
+<section id="S6.SS1.SSS1" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.6.1.1 </span>Weights</h4>
+
+<div id="S6.SS1.SSS1.p1" class="ltx_para">
+<p class="ltx_p">Weights are the most widely studied target of neural network compression. They are known before deployment, can be compressed offline, and their compressed size is fixed at compile time; retraining to recover accuracy is common.</p>
+</div>
+<div id="S6.SS1.SSS1.p2" class="ltx_para">
+<p class="ltx_p">Deep Compression <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib31" class="ltx_ref">31</a>]</cite> prunes, quantizes and Huffman-codes weights (<a href="#sec:bg-pipeline-quant-huffman" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.5.3.1</span></a>), and Weightless <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib78" class="ltx_ref">65</a>]</cite> encodes them lossily with Bloomier filters, retraining the network around the introduced errors.</p>
+</div>
+<div id="S6.SS1.SSS1.p3" class="ltx_para">
+<p class="ltx_p">Several works apply lossless entropy coding to weights for model distribution and serving: ZipNN <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib79" class="ltx_ref">34</a>]</cite> Huffman-codes the skewed exponents of floating-point weights, <cite class="ltx_cite ltx_citemacro_citet">Heilper and Singer [<a href="/thesis/references/#bib80" class="ltx_ref">33</a>]</cite> extend this to low-precision formats and K/V caches, and <cite class="ltx_cite ltx_citemacro_citet">Agrawal<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib81" class="ltx_ref">1</a>]</cite> reuse an averaged Huffman codebook across shards instead of building one per batch. <cite class="ltx_cite ltx_citemacro_citet">Silfa<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib82" class="ltx_ref">71</a>]</cite> Huffman-code groups of binary weights in BNNs.</p>
+</div>
+<div id="S6.SS1.SSS1.p4" class="ltx_para">
+<p class="ltx_p">Closest to accelerator hardware, <cite class="ltx_cite ltx_citemacro_citet">Metz<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib24" class="ltx_ref">53</a>]</cite> combine mixed-precision quantization with entropy coding and decode weights with an ANS decoder between DRAM and accelerator just before computation.</p>
+</div>
+</section>
+<section id="S6.SS1.SSS2" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.6.1.2 </span>Activations during Training</h4>
+
+<div id="S6.SS1.SSS2.p1" class="ltx_para">
+<p class="ltx_p">During training, activations have to be kept for back-propagation and dominate the memory footprint on GPUs. JPEG-ACT <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib59" class="ltx_ref">21</a>]</cite> exploits the spatial correlation in CNN feature maps and compresses them with a JPEG-like pipeline of DCT, quantization, run-length and Huffman coding. AC-GC <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib85" class="ltx_ref">20</a>]</cite> bounds the compression error and adapts the bound dynamically so that convergence is guaranteed, and COMET <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib62" class="ltx_ref">42</a>]</cite> applies an SZ-based error-bounded compressor to training activations (<a href="#sec:bg-nn-error-bounded" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.6.2.3</span></a>).
+These works compress whole tensors on GPUs, and the error affects convergence rather than inference accuracy. They show, however, that feature maps contain spatial correlation that a compressor can exploit.</p>
+</div>
+</section>
+<section id="sec:bg-activation-compression" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.6.1.3 </span>Activations during Inference: Lossless</h4>
+
+<div id="S6.SS1.SSS3.p1" class="ltx_para">
+<p class="ltx_p">Lossless compression of activations at inference time mostly exploits their sparsity and low entropy. <cite class="ltx_cite ltx_citemacro_citet">Weng<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib25" class="ltx_ref">86</a>]</cite> propose a block-based format that exploits both sparsity and the similarity between channels, with encoder and decoder implemented in hardware. CAT <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib69" class="ltx_ref">4</a>]</cite> adds an entropy penalty to the training loss so that quantized activations become cheap to entropy-code, reducing bandwidth by 2–4<math id="S6.SS1.SSS3.p1.m1" class="ltx_Math" display="inline"><mo>×</mo></math>, but requires retraining. Lane Compression <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib20" class="ltx_ref">44</a>]</cite> splits values into bit lanes and selects a cheap coder per lane from offline profiling, matching Huffman coding at a much lower hardware cost. Its authors also measure the Shannon limit of quantized inference activations at only about 1.6–3.4<math id="S6.SS1.SSS3.p1.m2" class="ltx_Math" display="inline"><mo>×</mo></math>, which bounds what any lossless scheme can achieve.</p>
+</div>
+<div id="S6.SS1.SSS3.p2" class="ltx_para">
+<p class="ltx_p">DEF <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib105" class="ltx_ref">56</a>]</cite> is closest to our setting: it encodes streamed feature maps as differences to the previous value, which corresponds to SZ1’s preceding-neighbour predictor, but aims at fewer bit transitions on the off-chip bus, i. e. lower power, rather than less data. In streaming accelerators, SMOF <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib1" class="ltx_ref">80</a>]</cite> evicts activations to off-chip memory (<a href="#sec:scaling" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.4</span></a>) and optionally encodes them with RLE or Huffman coding, with gains that vary between networks. SMOF is the primary motivation for our work.</p>
+</div>
+</section>
+<section id="S6.SS1.SSS4" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.6.1.4 </span>Activations during Inference: Lossy</h4>
+
+<div id="S6.SS1.SSS4.p1" class="ltx_para">
+<p class="ltx_p">Lossy compression of activations at inference time has received less attention. <cite class="ltx_cite ltx_citemacro_citet">Nakahara<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib104" class="ltx_ref">61</a>]</cite> compress the input images of a streaming ResNet accelerator with a simplified JPEG to relieve the host–FPGA link, at an accuracy loss of 0.3 points. <cite class="ltx_cite ltx_citemacro_citet">Shao<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib84" class="ltx_ref">70</a>]</cite> compress interlayer feature maps with a hardware 8<math id="S6.SS1.SSS4.p1.m1" class="ltx_Math" display="inline"><mo>×</mo></math>8 DCT, quantization and sparse coding, reducing them by 1.4–3.3<math id="S6.SS1.SSS4.p1.m2" class="ltx_Math" display="inline"><mo>×</mo></math> at less than 1 % accuracy loss, and <cite class="ltx_cite ltx_citemacro_citet">Lim and Jun [<a href="/thesis/references/#bib74" class="ltx_ref">51</a>]</cite> compress weights and activations with an embedded variant of ZFP, achieving higher accuracy than 8-bit post-training quantization at the same bit budget. CompAct <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib83" class="ltx_ref">95</a>]</cite> uses a lossy run-length coding for on-chip activation buffers of systolic arrays, in which a run only ends when a value deviates from it by more than a per-layer threshold; the thresholds are chosen greedily under an accuracy budget.</p>
+</div>
+<div id="S6.SS1.SSS4.p2" class="ltx_para">
+<p class="ltx_p">Apart from Nakahara et al., who only compress the network input, these works target time-multiplexed accelerators. The transform-based methods need blocks of values and do not bound the error per value. CompAct comes closest to our approach, as its lossy run-length coding is effectively an error-bounded prediction from the preceding value, but it does not address the activations held back by skip connections in streaming accelerators.</p>
+</div>
+</section>
+</section>
+<section id="sec:bg-prediction-related" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">2.6.2 </span>Error-bounded Compression</h3>
+
+<section id="sec:bg-sz-family" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.6.2.1 </span>Prediction-based SOTA Compressors</h4>
+
+<div id="S6.SS2.SSS1.p1" class="ltx_para">
+<p class="ltx_p">Since SZ was first proposed in 2016 <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib15" class="ltx_ref">13</a>]</cite>, a large number of derivatives have appeared, tailoring the compressor to new data sets, quality metrics and platforms <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib19" class="ltx_ref">14</a>]</cite>. We do not attempt a complete overview, but highlight the members that mark conceptual changes relevant to our setting.</p>
+</div>
+<div id="S6.SS2.SSS1.p2" class="ltx_para">
+<p class="ltx_p">Our starting point is the original SZ compressor (SZ1) as described in <a href="#sec:bg-prediction" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.5.2.4</span></a> and <a href="#sec:bg-pipeline-sz1" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.5.3.3</span></a>: it decorrelates the data stream by encoding, for every value, <em class="ltx_emph ltx_font_italic">which</em> of three curve-fitting functions predicts it within the error bound, and stores values that cannot be predicted as outliers. The resulting stream of codes is then compressed using the LZ77 dictionary compressor.</p>
+</div>
+<div id="S6.SS2.SSS1.p3" class="ltx_para">
+<p class="ltx_p">The SZ authors have kept the general prediction mechanism, but stepped away from the per-value prediction function choice. Already SZ-1.4 <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib16" class="ltx_ref">76</a>]</cite> replaces the choice among curve-fitting functions by a single multidimensional Lorenzo predictor and introduces error-controlled quantization: the difference between the prediction and the original value is quantized into intervals of twice the error bound, and the resulting quantization codes are Huffman-coded. The encoded stream thus no longer describes the choice of predictor, but the quantized prediction residual. All later SZ versions retain this structure and refine the predictor instead: SZ2 chooses per block between the Lorenzo predictor and a linear regression <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib97" class="ltx_ref">49</a>]</cite>, SZauto adds second-order predictors and selects parameters from a sample of the data <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib18" class="ltx_ref">96</a>]</cite>, and QoZ uses multi-level interpolation and tunes its parameters towards a user-specified quality metric <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib98" class="ltx_ref">52</a>]</cite>. SZ3 finally generalizes the family into a modular framework of interchangeable preprocessing, prediction, quantization and encoding stages <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib60" class="ltx_ref">50</a>]</cite>.</p>
+</div>
+<div id="S6.SS2.SSS1.p4" class="ltx_para">
+<p class="ltx_p">These refinements target smooth, multidimensional scientific data sets, which are stored as a whole before compression. Regression over blocks and interpolation from points on both sides require buffering large parts of the data, which conflicts with values arriving one at a time in a streaming accelerator. cuSZ <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib96" class="ltx_ref">78</a>]</cite> addresses a different bottleneck: its dual quantization removes the dependency of predictions on previously reconstructed values, enabling massively parallel compression on GPUs.
+Outside of SZ, LFZip <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib53" class="ltx_ref">6</a>]</cite> applies the same prediction–quantization–entropy coding structure to time series on constrained edge devices.</p>
+</div>
+</section>
+<section id="sec:bg-sz-hardware" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.6.2.2 </span>Hardware Implementations</h4>
+
+<div id="S6.SS2.SSS2.p1" class="ltx_para">
+<p class="ltx_p">GhostSZ <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib67" class="ltx_ref">88</a>]</cite> was the first FPGA implementation of SZ and uses SZ1’s curve-fitting model, which suits values arriving one by one. Its main challenge is the dependency of predictions on reconstructed values, which it resolves with a staged pipeline; floating-point arithmetic and a Gzip stage, however, make it costly. The Gzip stage (LZ77 and Huffman coding) alone occupies 234 BRAM blocks and about as much logic as a complete prediction pipeline, which needs only a single BRAM block, and its BRAM consumption limits how many pipelines fit on the device <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib67" class="ltx_ref">88</a>]</cite>. Its successors waveSZ <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib99" class="ltx_ref">77</a>]</cite> and CEAZ <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib100" class="ltx_ref">94</a>]</cite> implement the Lorenzo-based model of later SZ versions instead, using a wavefront memory layout and dual quantization with offline Huffman tables, respectively. These designs target the throughput of HPC data on floating-point values and require line buffers for multidimensional prediction.</p>
+</div>
+<div id="S6.SS2.SSS2.p2" class="ltx_para">
+<p class="ltx_p">Outside the SZ family, ZFP-V <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib68" class="ltx_ref">74</a>]</cite> shows the same for the transform-based compressor ZFP: its algorithm had to be modified for hardware at a small cost in compression ratio, and as a block transform it has to buffer complete blocks before compressing them.</p>
+</div>
+<div id="S6.SS2.SSS2.p3" class="ltx_para">
+<p class="ltx_p">At the lightweight end, SZx <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib101" class="ltx_ref">90</a>]</cite> restricts an error-bounded compressor to additions, subtractions and bitwise operations, albeit on CPUs and GPUs. In memory compression, AVR <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib102" class="ltx_ref">19</a>]</cite> downsamples blocks of approximation-tolerant data and reconstructs them by bilinear interpolation, and its successor MemSZ <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib2" class="ltx_ref">18</a>]</cite> replaces downsampling with SZ1’s prediction model, compressing blocks of 256 values in 16 cycles at compression ratios of up to 16:1. MemSZ shows that SZ1’s model can be implemented cheaply in hardware, but it operates on blocks between cache and memory controller rather than on a raster-order stream. Our design starts from this lightweight model and adapts it to the one-value-per-cycle streams of a streaming accelerator.</p>
+</div>
+</section>
+<section id="sec:bg-nn-error-bounded" class="ltx_subsubsection">
+<h4 class="ltx_title ltx_title_subsubsection">
+<span class="ltx_tag ltx_tag_subsubsection">2.6.2.3 </span>Error-bounded Compression for Neural Networks</h4>
+
+<div id="S6.SS2.SSS3.p1" class="ltx_para">
+<p class="ltx_p">The authors of SZ have applied their error-bounded compressors to neural networks themselves. DeepSZ <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib17" class="ltx_ref">41</a>]</cite> compresses the pruned weights of fully-connected layers, which dominate the storage of networks such as AlexNet and VGG-16, with SZ, achieving compression ratios of 46<math id="S6.SS2.SSS3.p1.m1" class="ltx_Math" display="inline"><mo>×</mo></math> and 116<math id="S6.SS2.SSS3.p1.m2" class="ltx_Math" display="inline"><mo>×</mo></math>. It assesses the accuracy loss of each layer for different error bounds and then selects an error bound per layer under an overall accuracy constraint, assuming that the losses of individually compressed layers add up approximately linearly.</p>
+</div>
+<div id="S6.SS2.SSS3.p2" class="ltx_para">
+<p class="ltx_p">COMET <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib62" class="ltx_ref">42</a>]</cite> applies a modified cuSZ to the activations that are stored for back-propagation during CNN training on GPUs, adapting the error bound per layer to the training status, and reduces training memory by up to 13.5<math id="S6.SS2.SSS3.p2.m1" class="ltx_Math" display="inline"><mo>×</mo></math> with little or no loss of accuracy.</p>
+</div>
+<div id="S6.SS2.SSS3.p3" class="ltx_para">
+<p class="ltx_p">Both approaches are complementary to ours. DeepSZ reduces the size of a model for storage and transfer, and the weights are decompressed before inference; a model compressed with DeepSZ could still be deployed with our compressor. COMET compresses whole tensors on GPUs, and its error affects convergence rather than inference accuracy. Their per-layer selection of error bounds under an accuracy constraint, however, resembles our per-connection configuration, and we revisit the assumption of linearly adding losses when several connections share an accuracy budget.</p>
+</div>
+<div id="S6.SS2.SSS3.p4" class="ltx_para">
+<p class="ltx_p">That the tolerance to errors varies across a network is also shown outside of compression: <cite class="ltx_cite ltx_citemacro_citet">Gambardella<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib6" class="ltx_ref">24</a>]</cite> inject permanent stuck-at faults into individual output channels of FINN accelerators for quantized networks and observe accuracy drops of up to 10.81 % from a single faulty channel, depending strongly on both the layer and the channel. This supports configuring the compressor per connection rather than with a single global error bound.</p>
+</div>
+</section>
+</section>
+<section id="sec:bg-summary" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">2.6.3 </span>Summary</h3>
+
+<div id="S6.SS3.p1" class="ltx_para">
+<p class="ltx_p"><a href="#tab:bg-related-work" class="ltx_ref"><span class="ltx_text ltx_ref_tag">Table</span> <span class="ltx_text ltx_ref_tag">2.1</span></a> compares the closest related works against the requirements of <a href="/thesis/introduction/#sec:problem-statement" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">1.2</span></a>. Lossless schemes for inference activations fit streaming accelerators, but are limited by the entropy of the data. Lossy schemes for inference activations target time-multiplexed accelerators and mostly rely on transforms over blocks of values without a per-value error bound. Error-bounded compressors provide this bound and have lightweight hardware implementations, but have only been applied to weights, training activations and scientific data. No prior work applies error-bounded lossy compression to the activations evicted by a streaming accelerator.</p>
+</div>
+<figure id="tab:bg-related-work" class="ltx_table wide">
+
+
+
+
+<div class="table-scroll" tabindex="0"><table class="ltx_tabular ltx_centering ltx_figure_panel ltx_align_middle">
+<tbody class="ltx_tbody">
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left ltx_border_tt">Work</td>
+<td class="ltx_td ltx_align_left ltx_border_tt">Data</td>
+<td class="ltx_td ltx_align_left ltx_border_tt">Phase</td>
+<td class="ltx_td ltx_align_left ltx_border_tt">Platform</td>
+<td class="ltx_td ltx_align_center ltx_border_tt">Lossy</td>
+<td class="ltx_td ltx_align_center ltx_border_tt">Error-bounded</td>
+<td class="ltx_td ltx_align_center ltx_border_tt">No retraining</td>
+<td class="ltx_td ltx_nopad_r ltx_align_center ltx_border_tt">Streaming</td>
+</tr>
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left ltx_border_t">
+SMOF <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib1" class="ltx_ref">80</a>]</cite>
+</td>
+<td class="ltx_td ltx_align_left ltx_border_t">A</td>
+<td class="ltx_td ltx_align_left ltx_border_t">Inference</td>
+<td class="ltx_td ltx_align_left ltx_border_t">FPGA (dataflow)</td>
+<td class="ltx_td ltx_align_center ltx_border_t">✗</td>
+<td class="ltx_td ltx_align_center ltx_border_t">–</td>
+<td class="ltx_td ltx_align_center ltx_border_t">✓</td>
+<td class="ltx_td ltx_nopad_r ltx_align_center ltx_border_t">✓</td>
+</tr>
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left">
+DEF <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib105" class="ltx_ref">56</a>]</cite>
+</td>
+<td class="ltx_td ltx_align_left">A</td>
+<td class="ltx_td ltx_align_left">Inference</td>
+<td class="ltx_td ltx_align_left">FPGA (memory bus)</td>
+<td class="ltx_td ltx_align_center">✗</td>
+<td class="ltx_td ltx_align_center">–</td>
+<td class="ltx_td ltx_align_center">✓</td>
+<td class="ltx_td ltx_nopad_r ltx_align_center">✓</td>
+</tr>
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left">
+Lane <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib20" class="ltx_ref">44</a>]</cite>
+</td>
+<td class="ltx_td ltx_align_left">W, A, G</td>
+<td class="ltx_td ltx_align_left">Both</td>
+<td class="ltx_td ltx_align_left">ASIC</td>
+<td class="ltx_td ltx_align_center">✗</td>
+<td class="ltx_td ltx_align_center">–</td>
+<td class="ltx_td ltx_align_center">✓</td>
+<td class="ltx_td ltx_nopad_r ltx_align_center">✓</td>
+</tr>
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left">
+CAT <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib69" class="ltx_ref">4</a>]</cite>
+</td>
+<td class="ltx_td ltx_align_left">A</td>
+<td class="ltx_td ltx_align_left">Inference</td>
+<td class="ltx_td ltx_align_left">Custom HW</td>
+<td class="ltx_td ltx_align_center">✗</td>
+<td class="ltx_td ltx_align_center">–</td>
+<td class="ltx_td ltx_align_center">✗</td>
+<td class="ltx_td ltx_nopad_r ltx_align_center">✓</td>
+</tr>
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left ltx_border_t">
+CompAct <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib83" class="ltx_ref">95</a>]</cite>
+</td>
+<td class="ltx_td ltx_align_left ltx_border_t">A</td>
+<td class="ltx_td ltx_align_left ltx_border_t">Inference</td>
+<td class="ltx_td ltx_align_left ltx_border_t">ASIC (systolic array)</td>
+<td class="ltx_td ltx_align_center ltx_border_t">✓</td>
+<td class="ltx_td ltx_align_center ltx_border_t">✓</td>
+<td class="ltx_td ltx_align_center ltx_border_t">✓</td>
+<td class="ltx_td ltx_nopad_r ltx_align_center ltx_border_t">✓</td>
+</tr>
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left">
+Shao et al. <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib84" class="ltx_ref">70</a>]</cite>
+</td>
+<td class="ltx_td ltx_align_left">A</td>
+<td class="ltx_td ltx_align_left">Inference</td>
+<td class="ltx_td ltx_align_left">FPGA/ASIC</td>
+<td class="ltx_td ltx_align_center">✓</td>
+<td class="ltx_td ltx_align_center">✗</td>
+<td class="ltx_td ltx_align_center">✓</td>
+<td class="ltx_td ltx_nopad_r ltx_align_center">✗</td>
+</tr>
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left">
+Lim &amp; Jun <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib74" class="ltx_ref">51</a>]</cite>
+</td>
+<td class="ltx_td ltx_align_left">W, A</td>
+<td class="ltx_td ltx_align_left">Inference</td>
+<td class="ltx_td ltx_align_left">FPGA</td>
+<td class="ltx_td ltx_align_center">✓</td>
+<td class="ltx_td ltx_align_center">✗</td>
+<td class="ltx_td ltx_align_center">✓</td>
+<td class="ltx_td ltx_nopad_r ltx_align_center">✓</td>
+</tr>
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left ltx_border_t">
+DeepSZ <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib17" class="ltx_ref">41</a>]</cite>
+</td>
+<td class="ltx_td ltx_align_left ltx_border_t">W</td>
+<td class="ltx_td ltx_align_left ltx_border_t">Offline</td>
+<td class="ltx_td ltx_align_left ltx_border_t">CPU</td>
+<td class="ltx_td ltx_align_center ltx_border_t">✓</td>
+<td class="ltx_td ltx_align_center ltx_border_t">✓</td>
+<td class="ltx_td ltx_align_center ltx_border_t">(✓)</td>
+<td class="ltx_td ltx_nopad_r ltx_align_center ltx_border_t">–</td>
+</tr>
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left">
+COMET <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib62" class="ltx_ref">42</a>]</cite>
+</td>
+<td class="ltx_td ltx_align_left">A</td>
+<td class="ltx_td ltx_align_left">Training</td>
+<td class="ltx_td ltx_align_left">GPU</td>
+<td class="ltx_td ltx_align_center">✓</td>
+<td class="ltx_td ltx_align_center">✓</td>
+<td class="ltx_td ltx_align_center">–</td>
+<td class="ltx_td ltx_nopad_r ltx_align_center">✗</td>
+</tr>
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left">
+GhostSZ <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib67" class="ltx_ref">88</a>]</cite>
+</td>
+<td class="ltx_td ltx_align_left">Scientific</td>
+<td class="ltx_td ltx_align_left">–</td>
+<td class="ltx_td ltx_align_left">FPGA</td>
+<td class="ltx_td ltx_align_center">✓</td>
+<td class="ltx_td ltx_align_center">✓</td>
+<td class="ltx_td ltx_align_center">–</td>
+<td class="ltx_td ltx_nopad_r ltx_align_center">✓</td>
+</tr>
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left">
+AVR <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib102" class="ltx_ref">19</a>]</cite>
+</td>
+<td class="ltx_td ltx_align_left">Memory</td>
+<td class="ltx_td ltx_align_left">–</td>
+<td class="ltx_td ltx_align_left">Memory controller</td>
+<td class="ltx_td ltx_align_center">✓</td>
+<td class="ltx_td ltx_align_center">✓</td>
+<td class="ltx_td ltx_align_center">–</td>
+<td class="ltx_td ltx_nopad_r ltx_align_center">✗</td>
+</tr>
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left">
+MemSZ <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib2" class="ltx_ref">18</a>]</cite>
+</td>
+<td class="ltx_td ltx_align_left">Memory</td>
+<td class="ltx_td ltx_align_left">–</td>
+<td class="ltx_td ltx_align_left">Memory controller</td>
+<td class="ltx_td ltx_align_center">✓</td>
+<td class="ltx_td ltx_align_center">✓</td>
+<td class="ltx_td ltx_align_center">–</td>
+<td class="ltx_td ltx_nopad_r ltx_align_center">✗</td>
+</tr>
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left ltx_border_bb ltx_border_t">This thesis</td>
+<td class="ltx_td ltx_align_left ltx_border_bb ltx_border_t">A</td>
+<td class="ltx_td ltx_align_left ltx_border_bb ltx_border_t">Inference</td>
+<td class="ltx_td ltx_align_left ltx_border_bb ltx_border_t">FPGA (dataflow)</td>
+<td class="ltx_td ltx_align_center ltx_border_bb ltx_border_t">✓</td>
+<td class="ltx_td ltx_align_center ltx_border_bb ltx_border_t">✓</td>
+<td class="ltx_td ltx_align_center ltx_border_bb ltx_border_t">✓</td>
+<td class="ltx_td ltx_nopad_r ltx_align_center ltx_border_bb ltx_border_t">✓</td>
+</tr>
+</tbody>
+</table></div>
+
+
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_table">Table 2.1: </span>Comparison of the closest related works. Data: W = weights, A = activations, G = gradients. Streaming: compresses values in arrival order without buffering blocks or whole tensors. – = not applicable, ? = not reported, (✓) = no retraining after compression, but pruning beforehand requires it.</figcaption>
+</figure>
+</section>
+</section>
+</section>
+

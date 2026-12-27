@@ -1,0 +1,28 @@
+% HTML version of the thesis: replaces main.tex, setup.tex, commands.tex and PSIThesis.cls
+\documentclass{report}
+\usepackage{amsmath,amssymb,booktabs,tabularx,longtable,subcaption,float,enumitem,pifont,xcolor,hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{cleveref}
+\crefname{figure}{Fig.}{Figs.}\Crefname{figure}{Figure}{Figures}
+\setcounter{secnumdepth}{3}\setcounter{tocdepth}{3}
+\newcommand{\textcite}[1]{\citet{#1}}
+\newcommand{\RaggedRight}{}\newcommand{\FloatBarrier}{}\newcommand{\clearmargin}{}
+\newcommand{\tlfstyle}{}\newcommand{\newgeometry}[1]{}\newcommand{\restoregeometry}{}
+\newlength{\LTcapwidth}
+\newcommand{\code}[1]{\texttt{#1}}
+% #1 placement, #2 relative width, #3 path, #4 caption, #5 label
+\newcommand{\webfigure}[4]{\begin{figure}\webimg{#1}{#2}\caption{#3}\label{fig:#4}\end{figure}}
+\newcommand{\webimg}[2]{\href{IMG:#1:#2}{img}}
+\newcommand{\webmark}[1]{\href{MARK:#1}{mark}\par}
+\title{Exploring the Benefits of Compression to Improve Data-intensive Neural Network Inference}
+\author{Max Meidinger}
+\begin{document}
+\begin{abstract}
+@ABSTRACT@
+\end{abstract}
+@CHAPTERS@
+\appendix
+@APPENDICES@
+\bibliographystyle{plainnat}
+\bibliography{literature}
+\end{document}

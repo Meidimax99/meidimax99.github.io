@@ -1,0 +1,718 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="756.0pt" height="693.0pt" viewBox="0 0 756.0 693.0">
+<g transform="translate(0.0 0)">
+<g id="c0_graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 688.96)">
+<polygon fill="white" stroke="none" points="-4,4 -4,-688.96 356.76,-688.96 356.76,4 -4,4"/>
+<!-- x -->
+<g id="c0_node1" class="node">
+<title>x</title>
+<path fill="none" stroke="black" d="M250.26,-684.96C250.26,-684.96 207.63,-684.96 207.63,-684.96 204.79,-684.96 201.94,-682.12 201.94,-679.27 201.94,-679.27 201.94,-673.58 201.94,-673.58 201.94,-670.74 204.79,-667.89 207.63,-667.89 207.63,-667.89 250.25,-667.89 250.25,-667.89 253.1,-667.89 255.94,-670.74 255.94,-673.58 255.94,-673.58 255.94,-679.27 255.94,-679.27 255.94,-682.12 253.1,-684.96 250.26,-684.96"/>
+<text xml:space="preserve" text-anchor="middle" x="228.94" y="-673.3" font-family="Helvetica,sans-Serif" font-size="10.00">input</text>
+</g>
+<!-- features_0_0 -->
+<g id="c0_node2" class="node">
+<title>features_0_0</title>
+<path fill="none" stroke="black" d="M269.82,-655.89C269.82,-655.89 188.06,-655.89 188.06,-655.89 183.09,-655.89 178.12,-650.92 178.12,-645.95 178.12,-645.95 178.12,-636.01 178.12,-636.01 178.12,-631.04 183.09,-626.07 188.06,-626.07 188.06,-626.07 269.82,-626.07 269.82,-626.07 274.8,-626.07 279.76,-631.04 279.76,-636.01 279.76,-636.01 279.76,-645.95 279.76,-645.95 279.76,-650.92 274.8,-655.89 269.82,-655.89"/>
+<text xml:space="preserve" text-anchor="middle" x="228.94" y="-644.23" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · HSwish</text>
+<text xml:space="preserve" text-anchor="middle" x="228.94" y="-631.48" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+</g>
+<!-- x&#45;&gt;features_0_0 -->
+<g id="c0_edge1" class="edge">
+<title>x&#45;&gt;features_0_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M228.94,-667.67C228.94,-665.97 228.94,-664.1 228.94,-662.16"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="230.7,-662.47 228.95,-657.47 227.2,-662.47 230.7,-662.47"/>
+</g>
+<!-- features_1_block_1_avgpool -->
+<g id="c0_node3" class="node">
+<title>features_1_block_1_avgpool</title>
+<path fill="none" stroke="black" d="M213.95,-614.07C213.95,-614.07 117.94,-614.07 117.94,-614.07 112.97,-614.07 108,-609.1 108,-604.13 108,-604.13 108,-594.19 108,-594.19 108,-589.22 112.97,-584.25 117.94,-584.25 117.94,-584.25 213.95,-584.25 213.95,-584.25 218.92,-584.25 223.89,-589.22 223.89,-594.19 223.89,-594.19 223.89,-604.13 223.89,-604.13 223.89,-609.1 218.92,-614.07 213.95,-614.07"/>
+<text xml:space="preserve" text-anchor="middle" x="165.94" y="-602.41" font-family="Helvetica,sans-Serif" font-size="10.00">AvgPool · Conv · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="165.94" y="-589.66" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · HSigmoid</text>
+</g>
+<!-- features_0_0&#45;&gt;features_1_block_1_avgpool -->
+<g id="c0_edge2" class="edge">
+<title>features_0_0&#45;&gt;features_1_block_1_avgpool</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M206.2,-625.6C202.14,-623.04 197.86,-620.33 193.68,-617.69"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="194.63,-616.22 189.47,-615.03 192.76,-619.18 194.63,-616.22"/>
+</g>
+<!-- features_1_block_1_longskip -->
+<g id="c0_node4" class="node">
+<title>features_1_block_1_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M347.07,-607.7C347.07,-607.7 238.81,-607.7 238.81,-607.7 235.97,-607.7 233.12,-604.85 233.12,-602.01 233.12,-602.01 233.12,-596.32 233.12,-596.32 233.12,-593.47 235.97,-590.63 238.81,-590.63 238.81,-590.63 347.07,-590.63 347.07,-590.63 349.92,-590.63 352.76,-593.47 352.76,-596.32 352.76,-596.32 352.76,-602.01 352.76,-602.01 352.76,-604.85 349.92,-607.7 347.07,-607.7"/>
+<text xml:space="preserve" text-anchor="middle" x="292.94" y="-596.04" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip features.1.block.1</text>
+</g>
+<!-- features_0_0&#45;&gt;features_1_block_1_longskip -->
+<g id="c0_edge3" class="edge">
+<title>features_0_0&#45;&gt;features_1_block_1_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M252.05,-625.6C259.58,-620.92 267.83,-615.79 274.93,-611.37"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="275.76,-612.91 279.08,-608.79 273.91,-609.94 275.76,-612.91"/>
+</g>
+<!-- mul -->
+<g id="c0_node5" class="node">
+<title>mul</title>
+<path fill="none" stroke="black" d="M262.14,-572.25C262.14,-572.25 195.75,-572.25 195.75,-572.25 189.75,-572.25 183.75,-566.25 183.75,-560.25 183.75,-560.25 183.75,-528.93 183.75,-528.93 183.75,-522.93 189.75,-516.93 195.75,-516.93 195.75,-516.93 262.14,-516.93 262.14,-516.93 268.14,-516.93 274.14,-522.93 274.14,-528.93 274.14,-528.93 274.14,-560.25 274.14,-560.25 274.14,-566.25 268.14,-572.25 262.14,-572.25"/>
+<text xml:space="preserve" text-anchor="middle" x="228.94" y="-560.59" font-family="Helvetica,sans-Serif" font-size="10.00">× · Conv · BN</text>
+<text xml:space="preserve" text-anchor="middle" x="228.94" y="-547.84" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="228.94" y="-535.09" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="228.94" y="-522.34" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- features_1_block_1_avgpool&#45;&gt;mul -->
+<g id="c0_edge4" class="edge">
+<title>features_1_block_1_avgpool&#45;&gt;mul</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M183.16,-583.8C186.07,-581.37 189.18,-578.77 192.36,-576.12"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="193.08,-577.79 195.8,-573.25 190.84,-575.11 193.08,-577.79"/>
+</g>
+<!-- features_1_block_1_longskip&#45;&gt;mul -->
+<g id="c0_edge5" class="edge">
+<title>features_1_block_1_longskip&#45;&gt;mul</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M283.22,-590.18C278.6,-586.38 272.74,-581.56 266.59,-576.52"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="267.76,-575.21 262.79,-573.39 265.54,-577.92 267.76,-575.21"/>
+</g>
+<!-- features_3_block_0_0 -->
+<g id="c0_node6" class="node">
+<title>features_3_block_0_0</title>
+<path fill="none" stroke="black" d="M215.14,-504.93C215.14,-504.93 148.75,-504.93 148.75,-504.93 142.75,-504.93 136.75,-498.93 136.75,-492.93 136.75,-492.93 136.75,-474.36 136.75,-474.36 136.75,-468.36 142.75,-462.36 148.75,-462.36 148.75,-462.36 215.14,-462.36 215.14,-462.36 221.14,-462.36 227.14,-468.36 227.14,-474.36 227.14,-474.36 227.14,-492.93 227.14,-492.93 227.14,-498.93 221.14,-504.93 215.14,-504.93"/>
+<text xml:space="preserve" text-anchor="middle" x="181.94" y="-493.27" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="181.94" y="-480.52" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="181.94" y="-467.77" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN</text>
+</g>
+<!-- mul&#45;&gt;features_3_block_0_0 -->
+<g id="c0_edge6" class="edge">
+<title>mul&#45;&gt;features_3_block_0_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M207.37,-516.53C205.69,-514.42 203.99,-512.29 202.32,-510.19"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="203.7,-509.13 199.22,-506.31 200.97,-511.31 203.7,-509.13"/>
+</g>
+<!-- features_3_longskip -->
+<g id="c0_node7" class="node">
+<title>features_3_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M311.95,-492.18C311.95,-492.18 241.94,-492.18 241.94,-492.18 239.1,-492.18 236.25,-489.33 236.25,-486.49 236.25,-486.49 236.25,-480.8 236.25,-480.8 236.25,-477.95 239.09,-475.11 241.94,-475.11 241.94,-475.11 311.95,-475.11 311.95,-475.11 314.79,-475.11 317.64,-477.95 317.64,-480.8 317.64,-480.8 317.64,-486.49 317.64,-486.49 317.64,-489.33 314.79,-492.18 311.95,-492.18"/>
+<text xml:space="preserve" text-anchor="middle" x="276.94" y="-480.52" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip features.3</text>
+</g>
+<!-- mul&#45;&gt;features_3_longskip -->
+<g id="c0_edge7" class="edge">
+<title>mul&#45;&gt;features_3_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M250.98,-516.53C256.41,-509.86 261.98,-503.02 266.56,-497.39"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="267.89,-498.53 269.69,-493.55 265.18,-496.32 267.89,-498.53"/>
+</g>
+<!-- add -->
+<g id="c0_node8" class="node">
+<title>add</title>
+<path fill="none" stroke="black" d="M267.76,-450.36C267.76,-450.36 190.12,-450.36 190.12,-450.36 184.12,-450.36 178.12,-444.36 178.12,-438.36 178.12,-438.36 178.12,-419.79 178.12,-419.79 178.12,-413.79 184.12,-407.79 190.12,-407.79 190.12,-407.79 267.76,-407.79 267.76,-407.79 273.76,-407.79 279.76,-413.79 279.76,-419.79 279.76,-419.79 279.76,-438.36 279.76,-438.36 279.76,-444.36 273.76,-450.36 267.76,-450.36"/>
+<text xml:space="preserve" text-anchor="middle" x="228.94" y="-438.7" font-family="Helvetica,sans-Serif" font-size="10.00">+ · Conv · BN</text>
+<text xml:space="preserve" text-anchor="middle" x="228.94" y="-425.95" font-family="Helvetica,sans-Serif" font-size="10.00">HSwish · Conv · BN</text>
+<text xml:space="preserve" text-anchor="middle" x="228.94" y="-413.2" font-family="Helvetica,sans-Serif" font-size="10.00">HSwish</text>
+</g>
+<!-- features_3_block_0_0&#45;&gt;add -->
+<g id="c0_edge8" class="edge">
+<title>features_3_block_0_0&#45;&gt;add</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M200.52,-461.87C202.47,-459.69 204.47,-457.45 206.46,-455.23"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="207.67,-456.5 209.7,-451.6 205.06,-454.16 207.67,-456.5"/>
+</g>
+<!-- features_3_longskip&#45;&gt;add -->
+<g id="c0_edge9" class="edge">
+<title>features_3_longskip&#45;&gt;add</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M269.86,-474.89C265.02,-469.59 258.32,-462.25 251.74,-455.04"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="253.16,-453.99 248.49,-451.48 250.57,-456.35 253.16,-453.99"/>
+</g>
+<!-- features_4_block_2_avgpool -->
+<g id="c0_node9" class="node">
+<title>features_4_block_2_avgpool</title>
+<path fill="none" stroke="black" d="M213.95,-395.79C213.95,-395.79 117.94,-395.79 117.94,-395.79 112.97,-395.79 108,-390.82 108,-385.85 108,-385.85 108,-375.91 108,-375.91 108,-370.94 112.97,-365.97 117.94,-365.97 117.94,-365.97 213.95,-365.97 213.95,-365.97 218.92,-365.97 223.89,-370.94 223.89,-375.91 223.89,-375.91 223.89,-385.85 223.89,-385.85 223.89,-390.82 218.92,-395.79 213.95,-395.79"/>
+<text xml:space="preserve" text-anchor="middle" x="165.94" y="-384.13" font-family="Helvetica,sans-Serif" font-size="10.00">AvgPool · Conv · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="165.94" y="-371.38" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · HSigmoid</text>
+</g>
+<!-- add&#45;&gt;features_4_block_2_avgpool -->
+<g id="c0_edge10" class="edge">
+<title>add&#45;&gt;features_4_block_2_avgpool</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M200.76,-407.41C197.16,-404.77 193.5,-402.08 189.97,-399.49"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="191.3,-398.3 186.23,-396.75 189.23,-401.12 191.3,-398.3"/>
+</g>
+<!-- features_4_block_2_longskip -->
+<g id="c0_node10" class="node">
+<title>features_4_block_2_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M347.07,-389.42C347.07,-389.42 238.82,-389.42 238.82,-389.42 235.97,-389.42 233.12,-386.57 233.12,-383.73 233.12,-383.73 233.12,-378.03 233.12,-378.03 233.12,-375.19 235.97,-372.34 238.82,-372.34 238.82,-372.34 347.07,-372.34 347.07,-372.34 349.92,-372.34 352.76,-375.19 352.76,-378.03 352.76,-378.03 352.76,-383.73 352.76,-383.73 352.76,-386.57 349.92,-389.42 347.07,-389.42"/>
+<text xml:space="preserve" text-anchor="middle" x="292.94" y="-377.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip features.4.block.2</text>
+</g>
+<!-- add&#45;&gt;features_4_block_2_longskip -->
+<g id="c0_edge11" class="edge">
+<title>add&#45;&gt;features_4_block_2_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M257.58,-407.41C264.34,-402.53 271.3,-397.5 277.24,-393.22"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="277.95,-394.86 280.98,-390.52 275.9,-392.02 277.95,-394.86"/>
+</g>
+<!-- mul_1 -->
+<g id="c0_node11" class="node">
+<title>mul_1</title>
+<path fill="none" stroke="black" d="M260.2,-353.97C260.2,-353.97 197.69,-353.97 197.69,-353.97 194.85,-353.97 192,-351.12 192,-348.28 192,-348.28 192,-342.59 192,-342.59 192,-339.75 194.84,-336.9 197.69,-336.9 197.69,-336.9 260.2,-336.9 260.2,-336.9 263.04,-336.9 265.89,-339.75 265.89,-342.59 265.89,-342.59 265.89,-348.28 265.89,-348.28 265.89,-351.12 263.04,-353.97 260.2,-353.97"/>
+<text xml:space="preserve" text-anchor="middle" x="228.94" y="-342.31" font-family="Helvetica,sans-Serif" font-size="10.00">× · Conv · BN</text>
+</g>
+<!-- features_4_block_2_avgpool&#45;&gt;mul_1 -->
+<g id="c0_edge12" class="edge">
+<title>features_4_block_2_avgpool&#45;&gt;mul_1</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M193.03,-365.5C198.32,-362.69 203.78,-359.8 208.79,-357.13"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="209.37,-358.81 212.97,-354.92 207.73,-355.72 209.37,-358.81"/>
+</g>
+<!-- features_4_block_2_longskip&#45;&gt;mul_1 -->
+<g id="c0_edge13" class="edge">
+<title>features_4_block_2_longskip&#45;&gt;mul_1</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M277.78,-371.95C269.33,-367.54 258.69,-361.98 249.5,-357.18"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="250.32,-355.63 245.08,-354.86 248.7,-358.73 250.32,-355.63"/>
+</g>
+<!-- features_5_block_0_0 -->
+<g id="c0_node12" class="node">
+<title>features_5_block_0_0</title>
+<path fill="none" stroke="black" d="M232.82,-324.9C232.82,-324.9 151.06,-324.9 151.06,-324.9 146.1,-324.9 141.12,-319.93 141.12,-314.96 141.12,-314.96 141.12,-305.02 141.12,-305.02 141.12,-300.05 146.09,-295.08 151.07,-295.08 151.07,-295.08 232.82,-295.08 232.82,-295.08 237.79,-295.08 242.76,-300.05 242.76,-305.02 242.76,-305.02 242.76,-314.96 242.76,-314.96 242.76,-319.93 237.79,-324.9 232.82,-324.9"/>
+<text xml:space="preserve" text-anchor="middle" x="191.94" y="-313.24" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · HSwish</text>
+<text xml:space="preserve" text-anchor="middle" x="191.94" y="-300.49" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · HSwish</text>
+</g>
+<!-- mul_1&#45;&gt;features_5_block_0_0 -->
+<g id="c0_edge14" class="edge">
+<title>mul_1&#45;&gt;features_5_block_0_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M220.36,-336.68C217.9,-334.45 215.1,-331.92 212.24,-329.34"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="213.52,-328.14 208.64,-326.08 211.18,-330.73 213.52,-328.14"/>
+</g>
+<!-- features_5_longskip -->
+<g id="c0_node16" class="node">
+<title>features_5_longskip</title>
+<path fill="lightgreen" stroke="black" d="M300.95,-241.26C300.95,-241.26 230.94,-241.26 230.94,-241.26 228.09,-241.26 225.25,-238.41 225.25,-235.57 225.25,-235.57 225.25,-229.88 225.25,-229.88 225.25,-227.03 228.09,-224.19 230.94,-224.19 230.94,-224.19 300.95,-224.19 300.95,-224.19 303.79,-224.19 306.64,-227.03 306.64,-229.88 306.64,-229.88 306.64,-235.57 306.64,-235.57 306.64,-238.41 303.79,-241.26 300.95,-241.26"/>
+<text xml:space="preserve" text-anchor="middle" x="265.94" y="-229.6" font-family="Helvetica,sans-Serif" font-size="10.00">skip features.5</text>
+</g>
+<!-- mul_1&#45;&gt;features_5_longskip -->
+<g id="c0_edge15" class="edge">
+<title>mul_1&#45;&gt;features_5_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M238.11,-336.46C241.35,-333.18 244.74,-329.16 246.94,-324.9 260.07,-299.59 264.13,-265.88 265.38,-247.36"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="267.12,-247.57 265.66,-242.48 263.63,-247.37 267.12,-247.57"/>
+</g>
+<!-- features_5_block_2_avgpool -->
+<g id="c0_node13" class="node">
+<title>features_5_block_2_avgpool</title>
+<path fill="none" stroke="black" d="M112.95,-283.08C112.95,-283.08 16.94,-283.08 16.94,-283.08 11.97,-283.08 7,-278.11 7,-273.14 7,-273.14 7,-263.2 7,-263.2 7,-258.23 11.97,-253.26 16.94,-253.26 16.94,-253.26 112.95,-253.26 112.95,-253.26 117.92,-253.26 122.89,-258.23 122.89,-263.2 122.89,-263.2 122.89,-273.14 122.89,-273.14 122.89,-278.11 117.92,-283.08 112.95,-283.08"/>
+<text xml:space="preserve" text-anchor="middle" x="64.94" y="-271.42" font-family="Helvetica,sans-Serif" font-size="10.00">AvgPool · Conv · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="64.94" y="-258.67" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · HSigmoid</text>
+</g>
+<!-- features_5_block_0_0&#45;&gt;features_5_block_2_avgpool -->
+<g id="c0_edge16" class="edge">
+<title>features_5_block_0_0&#45;&gt;features_5_block_2_avgpool</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M146.1,-294.61C136.47,-291.6 126.26,-288.4 116.45,-285.32"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="117.18,-283.71 111.88,-283.89 116.13,-287.05 117.18,-283.71"/>
+</g>
+<!-- features_5_block_2_longskip -->
+<g id="c0_node14" class="node">
+<title>features_5_block_2_longskip</title>
+<path fill="lightgreen" stroke="black" d="M246.07,-276.71C246.07,-276.71 137.82,-276.71 137.82,-276.71 134.97,-276.71 132.12,-273.86 132.12,-271.02 132.12,-271.02 132.12,-265.32 132.12,-265.32 132.12,-262.48 134.97,-259.63 137.82,-259.63 137.82,-259.63 246.07,-259.63 246.07,-259.63 248.92,-259.63 251.76,-262.48 251.76,-265.32 251.76,-265.32 251.76,-271.02 251.76,-271.02 251.76,-273.86 248.92,-276.71 246.07,-276.71"/>
+<text xml:space="preserve" text-anchor="middle" x="191.94" y="-265.05" font-family="Helvetica,sans-Serif" font-size="10.00">skip features.5.block.2</text>
+</g>
+<!-- features_5_block_0_0&#45;&gt;features_5_block_2_longskip -->
+<g id="c0_edge17" class="edge">
+<title>features_5_block_0_0&#45;&gt;features_5_block_2_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M191.94,-294.61C191.94,-290.94 191.94,-286.99 191.94,-283.32"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="193.7,-283.37 191.95,-278.37 190.2,-283.37 193.7,-283.37"/>
+</g>
+<!-- mul_2 -->
+<g id="c0_node15" class="node">
+<title>mul_2</title>
+<path fill="none" stroke="black" d="M210.2,-241.26C210.2,-241.26 147.69,-241.26 147.69,-241.26 144.84,-241.26 142,-238.41 142,-235.57 142,-235.57 142,-229.88 142,-229.88 142,-227.03 144.84,-224.19 147.69,-224.19 147.69,-224.19 210.2,-224.19 210.2,-224.19 213.04,-224.19 215.89,-227.03 215.89,-229.88 215.89,-229.88 215.89,-235.57 215.89,-235.57 215.89,-238.41 213.04,-241.26 210.2,-241.26"/>
+<text xml:space="preserve" text-anchor="middle" x="178.94" y="-229.6" font-family="Helvetica,sans-Serif" font-size="10.00">× · Conv · BN</text>
+</g>
+<!-- features_5_block_2_avgpool&#45;&gt;mul_2 -->
+<g id="c0_edge18" class="edge">
+<title>features_5_block_2_avgpool&#45;&gt;mul_2</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M113.95,-252.79C124.75,-249.63 135.93,-246.34 145.92,-243.41"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="146.18,-245.16 150.49,-242.07 145.2,-241.8 146.18,-245.16"/>
+</g>
+<!-- features_5_block_2_longskip&#45;&gt;mul_2 -->
+<g id="c0_edge19" class="edge">
+<title>features_5_block_2_longskip&#45;&gt;mul_2</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M188.93,-259.41C187.52,-255.78 185.8,-251.35 184.18,-247.2"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="185.83,-246.59 182.38,-242.57 182.56,-247.86 185.83,-246.59"/>
+</g>
+<!-- add_1 -->
+<g id="c0_node17" class="node">
+<title>add_1</title>
+<path fill="none" stroke="black" d="M243.25,-212.19C243.25,-212.19 200.63,-212.19 200.63,-212.19 197.79,-212.19 194.94,-209.34 194.94,-206.5 194.94,-206.5 194.94,-200.81 194.94,-200.81 194.94,-197.97 197.79,-195.12 200.63,-195.12 200.63,-195.12 243.25,-195.12 243.25,-195.12 246.1,-195.12 248.94,-197.97 248.94,-200.81 248.94,-200.81 248.94,-206.5 248.94,-206.5 248.94,-209.34 246.1,-212.19 243.25,-212.19"/>
+<text xml:space="preserve" text-anchor="middle" x="221.94" y="-200.53" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+</g>
+<!-- mul_2&#45;&gt;add_1 -->
+<g id="c0_edge20" class="edge">
+<title>mul_2&#45;&gt;add_1</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M191.61,-223.75C195.52,-221.29 199.89,-218.54 204.07,-215.91"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="204.89,-217.46 208.19,-213.31 203.03,-214.49 204.89,-217.46"/>
+</g>
+<!-- features_5_longskip&#45;&gt;add_1 -->
+<g id="c0_edge21" class="edge">
+<title>features_5_longskip&#45;&gt;add_1</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M252.98,-223.75C248.99,-221.29 244.52,-218.54 240.24,-215.91"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="241.17,-214.43 236,-213.3 239.34,-217.41 241.17,-214.43"/>
+</g>
+<!-- features_6_block_0_0 -->
+<g id="c0_node18" class="node">
+<title>features_6_block_0_0</title>
+<path fill="none" stroke="black" d="M225.82,-183.12C225.82,-183.12 144.06,-183.12 144.06,-183.12 139.09,-183.12 134.12,-178.15 134.12,-173.18 134.12,-173.18 134.12,-163.24 134.12,-163.24 134.12,-158.27 139.09,-153.3 144.06,-153.3 144.06,-153.3 225.82,-153.3 225.82,-153.3 230.79,-153.3 235.76,-158.27 235.76,-163.24 235.76,-163.24 235.76,-173.18 235.76,-173.18 235.76,-178.15 230.79,-183.12 225.82,-183.12"/>
+<text xml:space="preserve" text-anchor="middle" x="184.94" y="-171.46" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · HSwish</text>
+<text xml:space="preserve" text-anchor="middle" x="184.94" y="-158.71" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · HSwish</text>
+</g>
+<!-- add_1&#45;&gt;features_6_block_0_0 -->
+<g id="c0_edge22" class="edge">
+<title>add_1&#45;&gt;features_6_block_0_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M213.36,-194.9C210.9,-192.67 208.1,-190.14 205.24,-187.56"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="206.52,-186.36 201.64,-184.3 204.18,-188.95 206.52,-186.36"/>
+</g>
+<!-- features_6_longskip -->
+<g id="c0_node22" class="node">
+<title>features_6_longskip</title>
+<path fill="lightgreen" stroke="black" d="M293.95,-99.48C293.95,-99.48 223.94,-99.48 223.94,-99.48 221.09,-99.48 218.25,-96.64 218.25,-93.79 218.25,-93.79 218.25,-88.1 218.25,-88.1 218.25,-85.26 221.09,-82.41 223.94,-82.41 223.94,-82.41 293.95,-82.41 293.95,-82.41 296.79,-82.41 299.64,-85.26 299.64,-88.1 299.64,-88.1 299.64,-93.79 299.64,-93.79 299.64,-96.64 296.79,-99.48 293.95,-99.48"/>
+<text xml:space="preserve" text-anchor="middle" x="258.94" y="-87.82" font-family="Helvetica,sans-Serif" font-size="10.00">skip features.6</text>
+</g>
+<!-- add_1&#45;&gt;features_6_longskip -->
+<g id="c0_edge23" class="edge">
+<title>add_1&#45;&gt;features_6_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M231.11,-194.68C234.35,-191.4 237.74,-187.38 239.94,-183.12 253.07,-157.81 257.13,-124.1 258.38,-105.58"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="260.12,-105.79 258.66,-100.7 256.63,-105.59 260.12,-105.79"/>
+</g>
+<!-- features_6_block_2_avgpool -->
+<g id="c0_node19" class="node">
+<title>features_6_block_2_avgpool</title>
+<path fill="none" stroke="black" d="M105.95,-141.3C105.95,-141.3 9.94,-141.3 9.94,-141.3 4.97,-141.3 0,-136.33 0,-131.36 0,-131.36 0,-121.42 0,-121.42 0,-116.45 4.97,-111.48 9.94,-111.48 9.94,-111.48 105.95,-111.48 105.95,-111.48 110.92,-111.48 115.89,-116.45 115.89,-121.42 115.89,-121.42 115.89,-131.36 115.89,-131.36 115.89,-136.33 110.92,-141.3 105.95,-141.3"/>
+<text xml:space="preserve" text-anchor="middle" x="57.94" y="-129.64" font-family="Helvetica,sans-Serif" font-size="10.00">AvgPool · Conv · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="57.94" y="-116.89" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · HSigmoid</text>
+</g>
+<!-- features_6_block_0_0&#45;&gt;features_6_block_2_avgpool -->
+<g id="c0_edge24" class="edge">
+<title>features_6_block_0_0&#45;&gt;features_6_block_2_avgpool</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M139.1,-152.83C129.47,-149.82 119.26,-146.62 109.45,-143.54"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="110.18,-141.93 104.88,-142.11 109.13,-145.27 110.18,-141.93"/>
+</g>
+<!-- features_6_block_2_longskip -->
+<g id="c0_node20" class="node">
+<title>features_6_block_2_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M239.07,-134.93C239.07,-134.93 130.81,-134.93 130.81,-134.93 127.97,-134.93 125.12,-132.08 125.12,-129.24 125.12,-129.24 125.12,-123.55 125.12,-123.55 125.12,-120.7 127.97,-117.86 130.81,-117.86 130.81,-117.86 239.07,-117.86 239.07,-117.86 241.92,-117.86 244.76,-120.7 244.76,-123.55 244.76,-123.55 244.76,-129.24 244.76,-129.24 244.76,-132.08 241.92,-134.93 239.07,-134.93"/>
+<text xml:space="preserve" text-anchor="middle" x="184.94" y="-123.27" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip features.6.block.2</text>
+</g>
+<!-- features_6_block_0_0&#45;&gt;features_6_block_2_longskip -->
+<g id="c0_edge25" class="edge">
+<title>features_6_block_0_0&#45;&gt;features_6_block_2_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M184.94,-152.83C184.94,-149.16 184.94,-145.21 184.94,-141.54"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="186.7,-141.59 184.95,-136.59 183.2,-141.59 186.7,-141.59"/>
+</g>
+<!-- mul_3 -->
+<g id="c0_node21" class="node">
+<title>mul_3</title>
+<path fill="none" stroke="black" d="M203.2,-99.48C203.2,-99.48 140.69,-99.48 140.69,-99.48 137.84,-99.48 135,-96.64 135,-93.79 135,-93.79 135,-88.1 135,-88.1 135,-85.26 137.84,-82.41 140.69,-82.41 140.69,-82.41 203.2,-82.41 203.2,-82.41 206.04,-82.41 208.89,-85.26 208.89,-88.1 208.89,-88.1 208.89,-93.79 208.89,-93.79 208.89,-96.64 206.04,-99.48 203.2,-99.48"/>
+<text xml:space="preserve" text-anchor="middle" x="171.94" y="-87.82" font-family="Helvetica,sans-Serif" font-size="10.00">× · Conv · BN</text>
+</g>
+<!-- features_6_block_2_avgpool&#45;&gt;mul_3 -->
+<g id="c0_edge26" class="edge">
+<title>features_6_block_2_avgpool&#45;&gt;mul_3</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M106.95,-111.01C117.75,-107.85 128.93,-104.56 138.92,-101.63"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="139.18,-103.38 143.49,-100.29 138.2,-100.02 139.18,-103.38"/>
+</g>
+<!-- features_6_block_2_longskip&#45;&gt;mul_3 -->
+<g id="c0_edge27" class="edge">
+<title>features_6_block_2_longskip&#45;&gt;mul_3</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M181.93,-117.63C180.52,-114 178.8,-109.57 177.18,-105.42"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="178.83,-104.81 175.38,-100.79 175.56,-106.08 178.83,-104.81"/>
+</g>
+<!-- add_2 -->
+<g id="c0_node23" class="node">
+<title>add_2</title>
+<path fill="none" stroke="black" d="M253.76,-70.41C253.76,-70.41 176.12,-70.41 176.12,-70.41 170.12,-70.41 164.12,-64.41 164.12,-58.41 164.12,-58.41 164.12,-39.84 164.12,-39.84 164.12,-33.84 170.12,-27.84 176.12,-27.84 176.12,-27.84 253.76,-27.84 253.76,-27.84 259.76,-27.84 265.76,-33.84 265.76,-39.84 265.76,-39.84 265.76,-58.41 265.76,-58.41 265.76,-64.41 259.76,-70.41 253.76,-70.41"/>
+<text xml:space="preserve" text-anchor="middle" x="214.94" y="-58.75" font-family="Helvetica,sans-Serif" font-size="10.00">+ · Conv · BN</text>
+<text xml:space="preserve" text-anchor="middle" x="214.94" y="-46" font-family="Helvetica,sans-Serif" font-size="10.00">HSwish · Conv · BN</text>
+<text xml:space="preserve" text-anchor="middle" x="214.94" y="-33.25" font-family="Helvetica,sans-Serif" font-size="10.00">HSwish</text>
+</g>
+<!-- mul_3&#45;&gt;add_2 -->
+<g id="c0_edge28" class="edge">
+<title>mul_3&#45;&gt;add_2</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M180.24,-82.27C182.72,-79.97 185.59,-77.31 188.59,-74.53"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="189.37,-76.2 191.85,-71.51 186.99,-73.63 189.37,-76.2"/>
+</g>
+<!-- features_6_longskip&#45;&gt;add_2 -->
+<g id="c0_edge29" class="edge">
+<title>features_6_longskip&#45;&gt;add_2</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M250.46,-82.27C247.92,-79.97 244.99,-77.31 241.92,-74.53"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="243.45,-73.56 238.57,-71.5 241.1,-76.16 243.45,-73.56"/>
+</g>
+<!-- to -->
+<g id="c0_node24" class="node">
+<title>to</title>
+<text xml:space="preserve" text-anchor="middle" x="214.94" y="-5" font-family="Helvetica,sans-Serif" font-size="9.00">to column 2</text>
+</g>
+<!-- add_2&#45;&gt;to -->
+<g id="c0_edge30" class="edge">
+<title>add_2&#45;&gt;to</title>
+<path fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="5,2" d="M214.94,-27.6C214.94,-25.59 214.94,-23.59 214.94,-21.68"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="216.7,-21.93 214.95,-16.93 213.2,-21.93 216.7,-21.93"/>
+</g>
+</g>
+</g>
+<g transform="translate(385.0 0)">
+<g id="c1_graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 679.78)">
+<polygon fill="white" stroke="none" points="-4,4 -4,-679.78 366.76,-679.78 366.76,4 -4,4"/>
+<!-- features_7_block_2_avgpool -->
+<g id="c1_node1" class="node">
+<title>features_7_block_2_avgpool</title>
+<path fill="none" stroke="black" d="M223.95,-647.94C223.95,-647.94 127.94,-647.94 127.94,-647.94 122.97,-647.94 118,-642.97 118,-638 118,-638 118,-628.06 118,-628.06 118,-623.09 122.97,-618.12 127.94,-618.12 127.94,-618.12 223.95,-618.12 223.95,-618.12 228.92,-618.12 233.89,-623.09 233.89,-628.06 233.89,-628.06 233.89,-638 233.89,-638 233.89,-642.97 228.92,-647.94 223.95,-647.94"/>
+<text xml:space="preserve" text-anchor="middle" x="175.94" y="-636.28" font-family="Helvetica,sans-Serif" font-size="10.00">AvgPool · Conv · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="175.94" y="-623.53" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · HSigmoid</text>
+</g>
+<!-- mul_4 -->
+<g id="c1_node3" class="node">
+<title>mul_4</title>
+<path fill="none" stroke="black" d="M270.2,-606.12C270.2,-606.12 207.69,-606.12 207.69,-606.12 204.84,-606.12 202,-603.27 202,-600.43 202,-600.43 202,-594.74 202,-594.74 202,-591.9 204.84,-589.05 207.69,-589.05 207.69,-589.05 270.2,-589.05 270.2,-589.05 273.05,-589.05 275.89,-591.9 275.89,-594.74 275.89,-594.74 275.89,-600.43 275.89,-600.43 275.89,-603.27 273.05,-606.12 270.2,-606.12"/>
+<text xml:space="preserve" text-anchor="middle" x="238.94" y="-594.46" font-family="Helvetica,sans-Serif" font-size="10.00">× · Conv · BN</text>
+</g>
+<!-- features_7_block_2_avgpool&#45;&gt;mul_4 -->
+<g id="c1_edge3" class="edge">
+<title>features_7_block_2_avgpool&#45;&gt;mul_4</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M203.03,-617.65C208.32,-614.84 213.78,-611.95 218.79,-609.28"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="219.37,-610.96 222.97,-607.07 217.73,-607.87 219.37,-610.96"/>
+</g>
+<!-- features_7_block_2_longskip -->
+<g id="c1_node2" class="node">
+<title>features_7_block_2_longskip</title>
+<path fill="lightgreen" stroke="black" d="M357.07,-641.57C357.07,-641.57 248.81,-641.57 248.81,-641.57 245.97,-641.57 243.12,-638.72 243.12,-635.88 243.12,-635.88 243.12,-630.19 243.12,-630.19 243.12,-627.34 245.97,-624.5 248.81,-624.5 248.81,-624.5 357.07,-624.5 357.07,-624.5 359.92,-624.5 362.76,-627.34 362.76,-630.19 362.76,-630.19 362.76,-635.88 362.76,-635.88 362.76,-638.72 359.92,-641.57 357.07,-641.57"/>
+<text xml:space="preserve" text-anchor="middle" x="302.94" y="-629.91" font-family="Helvetica,sans-Serif" font-size="10.00">skip features.7.block.2</text>
+</g>
+<!-- features_7_block_2_longskip&#45;&gt;mul_4 -->
+<g id="c1_edge4" class="edge">
+<title>features_7_block_2_longskip&#45;&gt;mul_4</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M287.78,-624.1C279.33,-619.69 268.69,-614.13 259.5,-609.33"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="260.32,-607.78 255.08,-607.01 258.7,-610.88 260.32,-607.78"/>
+</g>
+<!-- features_8_block_0_0 -->
+<g id="c1_node4" class="node">
+<title>features_8_block_0_0</title>
+<path fill="none" stroke="black" d="M242.83,-577.05C242.83,-577.05 161.06,-577.05 161.06,-577.05 156.09,-577.05 151.12,-572.08 151.12,-567.11 151.12,-567.11 151.12,-557.17 151.12,-557.17 151.12,-552.2 156.09,-547.23 161.06,-547.23 161.06,-547.23 242.82,-547.23 242.82,-547.23 247.8,-547.23 252.76,-552.2 252.76,-557.17 252.76,-557.17 252.76,-567.11 252.76,-567.11 252.76,-572.08 247.79,-577.05 242.83,-577.05"/>
+<text xml:space="preserve" text-anchor="middle" x="201.94" y="-565.39" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · HSwish</text>
+<text xml:space="preserve" text-anchor="middle" x="201.94" y="-552.64" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · HSwish</text>
+</g>
+<!-- mul_4&#45;&gt;features_8_block_0_0 -->
+<g id="c1_edge5" class="edge">
+<title>mul_4&#45;&gt;features_8_block_0_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M230.36,-588.83C227.9,-586.6 225.1,-584.07 222.24,-581.49"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="223.52,-580.29 218.64,-578.23 221.18,-582.88 223.52,-580.29"/>
+</g>
+<!-- features_8_longskip -->
+<g id="c1_node8" class="node">
+<title>features_8_longskip</title>
+<path fill="lightgreen" stroke="black" d="M310.95,-493.41C310.95,-493.41 240.94,-493.41 240.94,-493.41 238.1,-493.41 235.25,-490.56 235.25,-487.72 235.25,-487.72 235.25,-482.03 235.25,-482.03 235.25,-479.18 238.09,-476.34 240.94,-476.34 240.94,-476.34 310.95,-476.34 310.95,-476.34 313.79,-476.34 316.64,-479.18 316.64,-482.03 316.64,-482.03 316.64,-487.72 316.64,-487.72 316.64,-490.56 313.79,-493.41 310.95,-493.41"/>
+<text xml:space="preserve" text-anchor="middle" x="275.94" y="-481.75" font-family="Helvetica,sans-Serif" font-size="10.00">skip features.8</text>
+</g>
+<!-- mul_4&#45;&gt;features_8_longskip -->
+<g id="c1_edge6" class="edge">
+<title>mul_4&#45;&gt;features_8_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M248.11,-588.61C251.35,-585.33 254.74,-581.31 256.94,-577.05 270.07,-551.74 274.13,-518.03 275.38,-499.51"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="277.12,-499.72 275.66,-494.63 273.63,-499.52 277.12,-499.72"/>
+</g>
+<!-- features_8_block_2_avgpool -->
+<g id="c1_node5" class="node">
+<title>features_8_block_2_avgpool</title>
+<path fill="none" stroke="black" d="M122.95,-535.23C122.95,-535.23 26.94,-535.23 26.94,-535.23 21.97,-535.23 17,-530.26 17,-525.29 17,-525.29 17,-515.35 17,-515.35 17,-510.38 21.97,-505.41 26.94,-505.41 26.94,-505.41 122.95,-505.41 122.95,-505.41 127.92,-505.41 132.89,-510.38 132.89,-515.35 132.89,-515.35 132.89,-525.29 132.89,-525.29 132.89,-530.26 127.92,-535.23 122.95,-535.23"/>
+<text xml:space="preserve" text-anchor="middle" x="74.94" y="-523.57" font-family="Helvetica,sans-Serif" font-size="10.00">AvgPool · Conv · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="74.94" y="-510.82" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · HSigmoid</text>
+</g>
+<!-- features_8_block_0_0&#45;&gt;features_8_block_2_avgpool -->
+<g id="c1_edge7" class="edge">
+<title>features_8_block_0_0&#45;&gt;features_8_block_2_avgpool</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M156.1,-546.76C146.47,-543.75 136.26,-540.55 126.45,-537.47"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="127.18,-535.86 121.88,-536.04 126.13,-539.2 127.18,-535.86"/>
+</g>
+<!-- features_8_block_2_longskip -->
+<g id="c1_node6" class="node">
+<title>features_8_block_2_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M256.07,-528.85C256.07,-528.85 147.81,-528.85 147.81,-528.85 144.97,-528.85 142.12,-526.01 142.12,-523.16 142.12,-523.16 142.12,-517.47 142.12,-517.47 142.12,-514.63 144.97,-511.78 147.81,-511.78 147.81,-511.78 256.07,-511.78 256.07,-511.78 258.92,-511.78 261.76,-514.63 261.76,-517.47 261.76,-517.47 261.76,-523.16 261.76,-523.16 261.76,-526.01 258.92,-528.85 256.07,-528.85"/>
+<text xml:space="preserve" text-anchor="middle" x="201.94" y="-517.19" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip features.8.block.2</text>
+</g>
+<!-- features_8_block_0_0&#45;&gt;features_8_block_2_longskip -->
+<g id="c1_edge8" class="edge">
+<title>features_8_block_0_0&#45;&gt;features_8_block_2_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M201.94,-546.76C201.94,-543.09 201.94,-539.14 201.94,-535.47"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="203.7,-535.52 201.95,-530.52 200.2,-535.52 203.7,-535.52"/>
+</g>
+<!-- mul_5 -->
+<g id="c1_node7" class="node">
+<title>mul_5</title>
+<path fill="none" stroke="black" d="M220.2,-493.41C220.2,-493.41 157.69,-493.41 157.69,-493.41 154.85,-493.41 152,-490.56 152,-487.72 152,-487.72 152,-482.03 152,-482.03 152,-479.18 154.84,-476.34 157.69,-476.34 157.69,-476.34 220.2,-476.34 220.2,-476.34 223.04,-476.34 225.89,-479.18 225.89,-482.03 225.89,-482.03 225.89,-487.72 225.89,-487.72 225.89,-490.56 223.04,-493.41 220.2,-493.41"/>
+<text xml:space="preserve" text-anchor="middle" x="188.94" y="-481.75" font-family="Helvetica,sans-Serif" font-size="10.00">× · Conv · BN</text>
+</g>
+<!-- features_8_block_2_avgpool&#45;&gt;mul_5 -->
+<g id="c1_edge9" class="edge">
+<title>features_8_block_2_avgpool&#45;&gt;mul_5</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M123.95,-504.94C134.75,-501.78 145.93,-498.49 155.92,-495.56"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="156.18,-497.31 160.49,-494.22 155.2,-493.95 156.18,-497.31"/>
+</g>
+<!-- features_8_block_2_longskip&#45;&gt;mul_5 -->
+<g id="c1_edge10" class="edge">
+<title>features_8_block_2_longskip&#45;&gt;mul_5</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M198.93,-511.56C197.52,-507.93 195.8,-503.5 194.18,-499.35"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="195.83,-498.74 192.38,-494.72 192.56,-500.01 195.83,-498.74"/>
+</g>
+<!-- add_3 -->
+<g id="c1_node9" class="node">
+<title>add_3</title>
+<path fill="none" stroke="black" d="M270.76,-464.34C270.76,-464.34 193.12,-464.34 193.12,-464.34 187.12,-464.34 181.12,-458.34 181.12,-452.34 181.12,-452.34 181.12,-433.77 181.12,-433.77 181.12,-427.77 187.12,-421.77 193.12,-421.77 193.12,-421.77 270.76,-421.77 270.76,-421.77 276.76,-421.77 282.76,-427.77 282.76,-433.77 282.76,-433.77 282.76,-452.34 282.76,-452.34 282.76,-458.34 276.76,-464.34 270.76,-464.34"/>
+<text xml:space="preserve" text-anchor="middle" x="231.94" y="-452.68" font-family="Helvetica,sans-Serif" font-size="10.00">+ · Conv · BN</text>
+<text xml:space="preserve" text-anchor="middle" x="231.94" y="-439.93" font-family="Helvetica,sans-Serif" font-size="10.00">HSwish · Conv · BN</text>
+<text xml:space="preserve" text-anchor="middle" x="231.94" y="-427.18" font-family="Helvetica,sans-Serif" font-size="10.00">HSwish</text>
+</g>
+<!-- mul_5&#45;&gt;add_3 -->
+<g id="c1_edge11" class="edge">
+<title>mul_5&#45;&gt;add_3</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M197.24,-476.2C199.72,-473.9 202.59,-471.24 205.59,-468.46"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="206.37,-470.13 208.85,-465.44 203.99,-467.56 206.37,-470.13"/>
+</g>
+<!-- features_8_longskip&#45;&gt;add_3 -->
+<g id="c1_edge12" class="edge">
+<title>features_8_longskip&#45;&gt;add_3</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M267.46,-476.2C264.92,-473.9 261.99,-471.24 258.92,-468.46"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="260.45,-467.49 255.57,-465.43 258.1,-470.09 260.45,-467.49"/>
+</g>
+<!-- features_9_block_2_avgpool -->
+<g id="c1_node10" class="node">
+<title>features_9_block_2_avgpool</title>
+<path fill="none" stroke="black" d="M216.95,-409.77C216.95,-409.77 120.94,-409.77 120.94,-409.77 115.97,-409.77 111,-404.8 111,-399.83 111,-399.83 111,-389.89 111,-389.89 111,-384.92 115.97,-379.95 120.94,-379.95 120.94,-379.95 216.95,-379.95 216.95,-379.95 221.92,-379.95 226.89,-384.92 226.89,-389.89 226.89,-389.89 226.89,-399.83 226.89,-399.83 226.89,-404.8 221.92,-409.77 216.95,-409.77"/>
+<text xml:space="preserve" text-anchor="middle" x="168.94" y="-398.11" font-family="Helvetica,sans-Serif" font-size="10.00">AvgPool · Conv · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="168.94" y="-385.36" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · HSigmoid</text>
+</g>
+<!-- add_3&#45;&gt;features_9_block_2_avgpool -->
+<g id="c1_edge13" class="edge">
+<title>add_3&#45;&gt;features_9_block_2_avgpool</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M203.76,-421.39C200.16,-418.75 196.5,-416.06 192.97,-413.47"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="194.3,-412.28 189.23,-410.73 192.23,-415.1 194.3,-412.28"/>
+</g>
+<!-- features_9_block_2_longskip -->
+<g id="c1_node11" class="node">
+<title>features_9_block_2_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M350.07,-403.39C350.07,-403.39 241.82,-403.39 241.82,-403.39 238.97,-403.39 236.12,-400.55 236.12,-397.7 236.12,-397.7 236.12,-392.01 236.12,-392.01 236.12,-389.17 238.97,-386.32 241.82,-386.32 241.82,-386.32 350.07,-386.32 350.07,-386.32 352.92,-386.32 355.76,-389.17 355.76,-392.01 355.76,-392.01 355.76,-397.7 355.76,-397.7 355.76,-400.55 352.92,-403.39 350.07,-403.39"/>
+<text xml:space="preserve" text-anchor="middle" x="295.94" y="-391.73" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip features.9.block.2</text>
+</g>
+<!-- add_3&#45;&gt;features_9_block_2_longskip -->
+<g id="c1_edge14" class="edge">
+<title>add_3&#45;&gt;features_9_block_2_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M260.58,-421.39C267.34,-416.51 274.3,-411.48 280.24,-407.2"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="280.95,-408.84 283.98,-404.5 278.9,-406 280.95,-408.84"/>
+</g>
+<!-- mul_6 -->
+<g id="c1_node12" class="node">
+<title>mul_6</title>
+<path fill="none" stroke="black" d="M263.2,-367.95C263.2,-367.95 200.69,-367.95 200.69,-367.95 197.85,-367.95 195,-365.1 195,-362.26 195,-362.26 195,-356.57 195,-356.57 195,-353.72 197.84,-350.88 200.69,-350.88 200.69,-350.88 263.2,-350.88 263.2,-350.88 266.04,-350.88 268.89,-353.72 268.89,-356.57 268.89,-356.57 268.89,-362.26 268.89,-362.26 268.89,-365.1 266.04,-367.95 263.2,-367.95"/>
+<text xml:space="preserve" text-anchor="middle" x="231.94" y="-356.29" font-family="Helvetica,sans-Serif" font-size="10.00">× · Conv · BN</text>
+</g>
+<!-- features_9_block_2_avgpool&#45;&gt;mul_6 -->
+<g id="c1_edge15" class="edge">
+<title>features_9_block_2_avgpool&#45;&gt;mul_6</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M196.03,-379.48C201.32,-376.67 206.78,-373.78 211.79,-371.11"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="212.37,-372.79 215.97,-368.9 210.73,-369.7 212.37,-372.79"/>
+</g>
+<!-- features_9_block_2_longskip&#45;&gt;mul_6 -->
+<g id="c1_edge16" class="edge">
+<title>features_9_block_2_longskip&#45;&gt;mul_6</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M280.78,-385.93C272.33,-381.52 261.69,-375.96 252.5,-371.16"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="253.32,-369.61 248.08,-368.84 251.7,-372.71 253.32,-369.61"/>
+</g>
+<!-- features_10_block_0_0 -->
+<g id="c1_node13" class="node">
+<title>features_10_block_0_0</title>
+<path fill="none" stroke="black" d="M234.82,-338.88C234.82,-338.88 153.06,-338.88 153.06,-338.88 148.1,-338.88 143.12,-333.91 143.12,-328.94 143.12,-328.94 143.12,-319 143.12,-319 143.12,-314.03 148.09,-309.06 153.07,-309.06 153.07,-309.06 234.82,-309.06 234.82,-309.06 239.79,-309.06 244.76,-314.03 244.76,-319 244.76,-319 244.76,-328.94 244.76,-328.94 244.76,-333.91 239.79,-338.88 234.82,-338.88"/>
+<text xml:space="preserve" text-anchor="middle" x="193.94" y="-327.22" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · HSwish</text>
+<text xml:space="preserve" text-anchor="middle" x="193.94" y="-314.47" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · HSwish</text>
+</g>
+<!-- mul_6&#45;&gt;features_10_block_0_0 -->
+<g id="c1_edge17" class="edge">
+<title>mul_6&#45;&gt;features_10_block_0_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M223.13,-350.66C220.6,-348.43 217.72,-345.9 214.79,-343.32"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="215.99,-342.04 211.08,-340.05 213.68,-344.67 215.99,-342.04"/>
+</g>
+<!-- features_10_longskip -->
+<g id="c1_node17" class="node">
+<title>features_10_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M308.95,-255.24C308.95,-255.24 232.94,-255.24 232.94,-255.24 230.09,-255.24 227.25,-252.39 227.25,-249.55 227.25,-249.55 227.25,-243.86 227.25,-243.86 227.25,-241.01 230.09,-238.17 232.94,-238.17 232.94,-238.17 308.95,-238.17 308.95,-238.17 311.79,-238.17 314.64,-241.01 314.64,-243.86 314.64,-243.86 314.64,-249.55 314.64,-249.55 314.64,-252.39 311.79,-255.24 308.95,-255.24"/>
+<text xml:space="preserve" text-anchor="middle" x="270.94" y="-243.58" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip features.10</text>
+</g>
+<!-- mul_6&#45;&gt;features_10_longskip -->
+<g id="c1_edge18" class="edge">
+<title>mul_6&#45;&gt;features_10_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M240.1,-350.65C243.24,-347.29 246.63,-343.15 248.94,-338.88 262.66,-313.65 267.92,-279.92 269.86,-261.37"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="271.6,-261.61 270.33,-256.47 268.11,-261.28 271.6,-261.61"/>
+</g>
+<!-- features_10_block_2_avgpool -->
+<g id="c1_node14" class="node">
+<title>features_10_block_2_avgpool</title>
+<path fill="none" stroke="black" d="M111.95,-297.06C111.95,-297.06 15.94,-297.06 15.94,-297.06 10.97,-297.06 6,-292.09 6,-287.12 6,-287.12 6,-277.18 6,-277.18 6,-272.21 10.97,-267.24 15.94,-267.24 15.94,-267.24 111.95,-267.24 111.95,-267.24 116.92,-267.24 121.89,-272.21 121.89,-277.18 121.89,-277.18 121.89,-287.12 121.89,-287.12 121.89,-292.09 116.92,-297.06 111.95,-297.06"/>
+<text xml:space="preserve" text-anchor="middle" x="63.94" y="-285.4" font-family="Helvetica,sans-Serif" font-size="10.00">AvgPool · Conv · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="63.94" y="-272.65" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · HSigmoid</text>
+</g>
+<!-- features_10_block_0_0&#45;&gt;features_10_block_2_avgpool -->
+<g id="c1_edge19" class="edge">
+<title>features_10_block_0_0&#45;&gt;features_10_block_2_avgpool</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M147.01,-308.59C137.16,-305.58 126.71,-302.38 116.67,-299.3"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="117.26,-297.65 111.97,-297.86 116.24,-301 117.26,-297.65"/>
+</g>
+<!-- features_10_block_2_longskip -->
+<g id="c1_node15" class="node">
+<title>features_10_block_2_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M251.07,-290.69C251.07,-290.69 136.82,-290.69 136.82,-290.69 133.97,-290.69 131.12,-287.84 131.12,-285 131.12,-285 131.12,-279.3 131.12,-279.3 131.12,-276.46 133.97,-273.61 136.82,-273.61 136.82,-273.61 251.07,-273.61 251.07,-273.61 253.92,-273.61 256.76,-276.46 256.76,-279.3 256.76,-279.3 256.76,-285 256.76,-285 256.76,-287.84 253.92,-290.69 251.07,-290.69"/>
+<text xml:space="preserve" text-anchor="middle" x="193.94" y="-279.02" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip features.10.block.2</text>
+</g>
+<!-- features_10_block_0_0&#45;&gt;features_10_block_2_longskip -->
+<g id="c1_edge20" class="edge">
+<title>features_10_block_0_0&#45;&gt;features_10_block_2_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M193.94,-308.59C193.94,-304.92 193.94,-300.97 193.94,-297.3"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="195.7,-297.35 193.95,-292.35 192.2,-297.35 195.7,-297.35"/>
+</g>
+<!-- mul_7 -->
+<g id="c1_node16" class="node">
+<title>mul_7</title>
+<path fill="none" stroke="black" d="M212.2,-255.24C212.2,-255.24 149.69,-255.24 149.69,-255.24 146.84,-255.24 144,-252.39 144,-249.55 144,-249.55 144,-243.86 144,-243.86 144,-241.01 146.84,-238.17 149.69,-238.17 149.69,-238.17 212.2,-238.17 212.2,-238.17 215.04,-238.17 217.89,-241.01 217.89,-243.86 217.89,-243.86 217.89,-249.55 217.89,-249.55 217.89,-252.39 215.04,-255.24 212.2,-255.24"/>
+<text xml:space="preserve" text-anchor="middle" x="180.94" y="-243.58" font-family="Helvetica,sans-Serif" font-size="10.00">× · Conv · BN</text>
+</g>
+<!-- features_10_block_2_avgpool&#45;&gt;mul_7 -->
+<g id="c1_edge21" class="edge">
+<title>features_10_block_2_avgpool&#45;&gt;mul_7</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M114.24,-266.77C125.32,-263.61 136.8,-260.32 147.05,-257.39"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="147.44,-259.1 151.77,-256.05 146.48,-255.74 147.44,-259.1"/>
+</g>
+<!-- features_10_block_2_longskip&#45;&gt;mul_7 -->
+<g id="c1_edge22" class="edge">
+<title>features_10_block_2_longskip&#45;&gt;mul_7</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M190.93,-273.39C189.52,-269.76 187.8,-265.33 186.18,-261.18"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="187.83,-260.57 184.38,-256.55 184.56,-261.84 187.83,-260.57"/>
+</g>
+<!-- add_4 -->
+<g id="c1_node18" class="node">
+<title>add_4</title>
+<path fill="none" stroke="black" d="M247.25,-226.17C247.25,-226.17 204.63,-226.17 204.63,-226.17 201.79,-226.17 198.94,-223.32 198.94,-220.48 198.94,-220.48 198.94,-214.79 198.94,-214.79 198.94,-211.94 201.79,-209.1 204.63,-209.1 204.63,-209.1 247.25,-209.1 247.25,-209.1 250.1,-209.1 252.94,-211.94 252.94,-214.79 252.94,-214.79 252.94,-220.48 252.94,-220.48 252.94,-223.32 250.1,-226.17 247.25,-226.17"/>
+<text xml:space="preserve" text-anchor="middle" x="225.94" y="-214.51" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+</g>
+<!-- mul_7&#45;&gt;add_4 -->
+<g id="c1_edge23" class="edge">
+<title>mul_7&#45;&gt;add_4</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M194.2,-237.73C198.38,-235.22 203.06,-232.4 207.53,-229.71"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="208.21,-231.35 211.59,-227.27 206.4,-228.35 208.21,-231.35"/>
+</g>
+<!-- features_10_longskip&#45;&gt;add_4 -->
+<g id="c1_edge24" class="edge">
+<title>features_10_longskip&#45;&gt;add_4</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M257.69,-237.73C253.51,-235.22 248.83,-232.4 244.36,-229.71"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="245.49,-228.35 240.3,-227.27 243.68,-231.35 245.49,-228.35"/>
+</g>
+<!-- features_11_block_0_0 -->
+<g id="c1_node19" class="node">
+<title>features_11_block_0_0</title>
+<path fill="none" stroke="black" d="M228.82,-197.1C228.82,-197.1 147.06,-197.1 147.06,-197.1 142.09,-197.1 137.12,-192.13 137.12,-187.16 137.12,-187.16 137.12,-177.22 137.12,-177.22 137.12,-172.25 142.09,-167.28 147.06,-167.28 147.06,-167.28 228.82,-167.28 228.82,-167.28 233.79,-167.28 238.76,-172.25 238.76,-177.22 238.76,-177.22 238.76,-187.16 238.76,-187.16 238.76,-192.13 233.79,-197.1 228.82,-197.1"/>
+<text xml:space="preserve" text-anchor="middle" x="187.94" y="-185.44" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · HSwish</text>
+<text xml:space="preserve" text-anchor="middle" x="187.94" y="-172.69" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · BN · HSwish</text>
+</g>
+<!-- add_4&#45;&gt;features_11_block_0_0 -->
+<g id="c1_edge25" class="edge">
+<title>add_4&#45;&gt;features_11_block_0_0</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M217.13,-208.88C214.6,-206.65 211.72,-204.12 208.79,-201.54"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="209.99,-200.26 205.08,-198.27 207.68,-202.89 209.99,-200.26"/>
+</g>
+<!-- features_11_longskip -->
+<g id="c1_node23" class="node">
+<title>features_11_longskip</title>
+<path fill="#1b7a3a" stroke="black" stroke-width="2" d="M302.95,-113.46C302.95,-113.46 226.94,-113.46 226.94,-113.46 224.09,-113.46 221.25,-110.62 221.25,-107.77 221.25,-107.77 221.25,-102.08 221.25,-102.08 221.25,-99.24 224.09,-96.39 226.94,-96.39 226.94,-96.39 302.95,-96.39 302.95,-96.39 305.79,-96.39 308.64,-99.24 308.64,-102.08 308.64,-102.08 308.64,-107.77 308.64,-107.77 308.64,-110.62 305.79,-113.46 302.95,-113.46"/>
+<text xml:space="preserve" text-anchor="middle" x="264.94" y="-101.8" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">skip features.11</text>
+</g>
+<!-- add_4&#45;&gt;features_11_longskip -->
+<g id="c1_edge26" class="edge">
+<title>add_4&#45;&gt;features_11_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M234.1,-208.87C237.24,-205.51 240.63,-201.37 242.94,-197.1 256.66,-171.87 261.92,-138.14 263.86,-119.59"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="265.6,-119.83 264.33,-114.69 262.11,-119.5 265.6,-119.83"/>
+</g>
+<!-- features_11_block_2_avgpool -->
+<g id="c1_node20" class="node">
+<title>features_11_block_2_avgpool</title>
+<path fill="none" stroke="black" d="M105.95,-155.28C105.95,-155.28 9.94,-155.28 9.94,-155.28 4.97,-155.28 0,-150.31 0,-145.34 0,-145.34 0,-135.4 0,-135.4 0,-130.43 4.97,-125.46 9.94,-125.46 9.94,-125.46 105.95,-125.46 105.95,-125.46 110.92,-125.46 115.89,-130.43 115.89,-135.4 115.89,-135.4 115.89,-145.34 115.89,-145.34 115.89,-150.31 110.92,-155.28 105.95,-155.28"/>
+<text xml:space="preserve" text-anchor="middle" x="57.94" y="-143.62" font-family="Helvetica,sans-Serif" font-size="10.00">AvgPool · Conv · ReLU</text>
+<text xml:space="preserve" text-anchor="middle" x="57.94" y="-130.87" font-family="Helvetica,sans-Serif" font-size="10.00">Conv · HSigmoid</text>
+</g>
+<!-- features_11_block_0_0&#45;&gt;features_11_block_2_avgpool -->
+<g id="c1_edge27" class="edge">
+<title>features_11_block_0_0&#45;&gt;features_11_block_2_avgpool</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M141.01,-166.81C131.16,-163.8 120.71,-160.6 110.67,-157.52"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="111.26,-155.87 105.97,-156.08 110.24,-159.22 111.26,-155.87"/>
+</g>
+<!-- features_11_block_2_longskip -->
+<g id="c1_node21" class="node">
+<title>features_11_block_2_longskip</title>
+<path fill="lightgreen" stroke="black" d="M245.07,-148.91C245.07,-148.91 130.81,-148.91 130.81,-148.91 127.97,-148.91 125.12,-146.06 125.12,-143.22 125.12,-143.22 125.12,-137.53 125.12,-137.53 125.12,-134.68 127.97,-131.84 130.81,-131.84 130.81,-131.84 245.07,-131.84 245.07,-131.84 247.92,-131.84 250.76,-134.68 250.76,-137.53 250.76,-137.53 250.76,-143.22 250.76,-143.22 250.76,-146.06 247.92,-148.91 245.07,-148.91"/>
+<text xml:space="preserve" text-anchor="middle" x="187.94" y="-137.25" font-family="Helvetica,sans-Serif" font-size="10.00">skip features.11.block.2</text>
+</g>
+<!-- features_11_block_0_0&#45;&gt;features_11_block_2_longskip -->
+<g id="c1_edge28" class="edge">
+<title>features_11_block_0_0&#45;&gt;features_11_block_2_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M187.94,-166.81C187.94,-163.14 187.94,-159.19 187.94,-155.52"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="189.7,-155.57 187.95,-150.57 186.2,-155.57 189.7,-155.57"/>
+</g>
+<!-- mul_8 -->
+<g id="c1_node22" class="node">
+<title>mul_8</title>
+<path fill="none" stroke="black" d="M206.2,-113.46C206.2,-113.46 143.69,-113.46 143.69,-113.46 140.84,-113.46 138,-110.62 138,-107.77 138,-107.77 138,-102.08 138,-102.08 138,-99.24 140.84,-96.39 143.69,-96.39 143.69,-96.39 206.2,-96.39 206.2,-96.39 209.04,-96.39 211.89,-99.24 211.89,-102.08 211.89,-102.08 211.89,-107.77 211.89,-107.77 211.89,-110.62 209.04,-113.46 206.2,-113.46"/>
+<text xml:space="preserve" text-anchor="middle" x="174.94" y="-101.8" font-family="Helvetica,sans-Serif" font-size="10.00">× · Conv · BN</text>
+</g>
+<!-- features_11_block_2_avgpool&#45;&gt;mul_8 -->
+<g id="c1_edge29" class="edge">
+<title>features_11_block_2_avgpool&#45;&gt;mul_8</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M108.24,-124.99C119.32,-121.83 130.8,-118.54 141.05,-115.61"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="141.44,-117.32 145.77,-114.27 140.48,-113.96 141.44,-117.32"/>
+</g>
+<!-- features_11_block_2_longskip&#45;&gt;mul_8 -->
+<g id="c1_edge30" class="edge">
+<title>features_11_block_2_longskip&#45;&gt;mul_8</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M184.93,-131.61C183.52,-127.98 181.8,-123.55 180.18,-119.4"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="181.83,-118.79 178.38,-114.77 178.56,-120.06 181.83,-118.79"/>
+</g>
+<!-- add_5 -->
+<g id="c1_node24" class="node">
+<title>add_5</title>
+<path fill="none" stroke="black" d="M276.39,-84.39C276.39,-84.39 163.5,-84.39 163.5,-84.39 157.5,-84.39 151.5,-78.39 151.5,-72.39 151.5,-72.39 151.5,-41.07 151.5,-41.07 151.5,-35.07 157.5,-29.07 163.5,-29.07 163.5,-29.07 276.39,-29.07 276.39,-29.07 282.39,-29.07 288.39,-35.07 288.39,-41.07 288.39,-41.07 288.39,-72.39 288.39,-72.39 288.39,-78.39 282.39,-84.39 276.39,-84.39"/>
+<text xml:space="preserve" text-anchor="middle" x="219.94" y="-72.73" font-family="Helvetica,sans-Serif" font-size="10.00">+ · Conv · BN</text>
+<text xml:space="preserve" text-anchor="middle" x="219.94" y="-59.98" font-family="Helvetica,sans-Serif" font-size="10.00">HSwish · AvgPool · Flatten</text>
+<text xml:space="preserve" text-anchor="middle" x="219.94" y="-47.23" font-family="Helvetica,sans-Serif" font-size="10.00">FC · HSwish · Dropout</text>
+<text xml:space="preserve" text-anchor="middle" x="219.94" y="-34.48" font-family="Helvetica,sans-Serif" font-size="10.00">FC</text>
+</g>
+<!-- mul_8&#45;&gt;add_5 -->
+<g id="c1_edge31" class="edge">
+<title>mul_8&#45;&gt;add_5</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M182.38,-96.3C184.47,-94.14 186.89,-91.66 189.47,-89.01"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="190.56,-90.41 192.79,-85.6 188.05,-87.96 190.56,-90.41"/>
+</g>
+<!-- features_11_longskip&#45;&gt;add_5 -->
+<g id="c1_edge32" class="edge">
+<title>features_11_longskip&#45;&gt;add_5</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M257.51,-96.3C255.42,-94.14 253,-91.66 250.42,-89.01"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="251.84,-87.96 247.1,-85.6 249.33,-90.41 251.84,-87.96"/>
+</g>
+<!-- output -->
+<g id="c1_node25" class="node">
+<title>output</title>
+<path fill="none" stroke="black" d="M241.25,-17.07C241.25,-17.07 198.63,-17.07 198.63,-17.07 195.79,-17.07 192.94,-14.22 192.94,-11.38 192.94,-11.38 192.94,-5.69 192.94,-5.69 192.94,-2.85 195.79,0 198.63,0 198.63,0 241.25,0 241.25,0 244.1,0 246.94,-2.85 246.94,-5.69 246.94,-5.69 246.94,-11.38 246.94,-11.38 246.94,-14.22 244.1,-17.07 241.25,-17.07"/>
+<text xml:space="preserve" text-anchor="middle" x="219.94" y="-5.41" font-family="Helvetica,sans-Serif" font-size="10.00">output</text>
+</g>
+<!-- add_5&#45;&gt;output -->
+<g id="c1_edge33" class="edge">
+<title>add_5&#45;&gt;output</title>
+<path fill="none" stroke="black" stroke-width="0.8" d="M219.94,-28.59C219.94,-26.8 219.94,-25.05 219.94,-23.37"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="221.7,-23.6 219.95,-18.6 218.2,-23.6 221.7,-23.6"/>
+</g>
+<!-- from -->
+<g id="c1_node26" class="node">
+<title>from</title>
+<text xml:space="preserve" text-anchor="middle" x="238.94" y="-664.94" font-family="Helvetica,sans-Serif" font-size="9.00">from column 1</text>
+</g>
+<!-- from&#45;&gt;features_7_block_2_avgpool -->
+<g id="c1_edge1" class="edge">
+<title>from&#45;&gt;features_7_block_2_avgpool</title>
+<path fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="5,2" d="M225.89,-660.06C220.92,-657.47 215.01,-654.39 209.02,-651.27"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="209.85,-649.72 204.6,-648.96 208.23,-652.83 209.85,-649.72"/>
+</g>
+<!-- from&#45;&gt;features_7_block_2_longskip -->
+<g id="c1_edge2" class="edge">
+<title>from&#45;&gt;features_7_block_2_longskip</title>
+<path fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="5,2" d="M252.21,-660.06C260.86,-655.62 272.33,-649.74 282.17,-644.69"/>
+<polygon fill="black" stroke="black" stroke-width="0.8" points="282.72,-646.37 286.37,-642.53 281.12,-643.26 282.72,-646.37"/>
+</g>
+</g>
+</g>
+</svg>

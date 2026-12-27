@@ -1,0 +1,298 @@
+---
+layout: thesis
+title: "5 Conclusion – Master’s thesis"
+heading: "5 Conclusion"
+permalink: /thesis/conclusion/
+prev_page: {url: /thesis/evaluation/, title: "4 Evaluation"}
+next_page: {url: /thesis/further-experiments/, title: "A Further Experiments and Evaluations"}
+sections:
+  - {id: "S1", title: "5.1 Overview of work"}
+  - {id: "S2", title: "5.2 Findings"}
+  - {id: "sec:reflections", title: "5.3 Reflections"}
+  - {id: "sec:future-work", title: "5.4 Limitations and Future Work"}
+---
+<section class="ltx_chapter">
+
+
+<div id="p1" class="ltx_para">
+<p class="ltx_p">In this thesis, we explored the suitability of prediction-based compression for the evicted skip-connection activations of streaming CNN accelerators. We asked how far the compression ratio of these activations can be increased beyond lossless encoding by trading a bounded loss of inference accuracy, using compressors that meet the requirements of <a href="/thesis/introduction/#sec:problem-statement" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">1.2</span></a>.</p>
+</div>
+<div id="p2" class="ltx_para">
+<p class="ltx_p">For a single connection, lossy compression goes well beyond lossless encoding. On every one of the <math id="p2.m1" class="ltx_Math" display="inline"><mn>74</mn></math> connections we evaluated, a lossy method exceeds the best lossless one, on <math id="p2.m2" class="ltx_Math" display="inline"><mn>71</mn></math> of them at a cost of at most <math id="p2.m3" class="ltx_Math" display="inline"><mn>0.1</mn></math> pp (<a href="/thesis/evaluation/#sec:eval-summary" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.5</span></a>). The compressors that meet the requirements, QH, Lorenzo and ASZ, reach geometric means of <math id="p2.m4" class="ltx_Math" display="inline"><mn>3.9</mn></math>, <math id="p2.m5" class="ltx_Math" display="inline"><mn>3.8</mn></math> and <math id="p2.m6" class="ltx_Math" display="inline"><mn>3.5</mn></math> within a budget of <math id="p2.m7" class="ltx_Math" display="inline"><mn>1</mn></math> pp, against <math id="p2.m8" class="ltx_Math" display="inline"><mn>2.7</mn></math> for SZ1. This is <math id="p2.m9" class="ltx_Math" display="inline"><mn>2.3</mn></math> to <math id="p2.m10" class="ltx_Math" display="inline"><mn>2.6</mn></math> times the <math id="p2.m11" class="ltx_Math" display="inline"><mn>1.5</mn></math> of Huffman coding, while RLE does not compress on average (<math id="p2.m12" class="ltx_Math" display="inline"><mn>1.0</mn></math>). JPEG, with a geometric mean of <math id="p2.m13" class="ltx_Math" display="inline"><mn>6.6</mn></math>, shows what relaxing the streaming requirement can buy: it buffers <math id="p2.m14" class="ltx_Math" display="inline"><mn>8</mn></math> rows per channel and needs multipliers on the data path. SVD, which buffers a whole featuremap, gains nothing over the quantizers (<math id="p2.m15" class="ltx_Math" display="inline"><mn>3.2</mn></math>, <a href="/thesis/evaluation/#sec:eval-hw-cost" class="ltx_ref"><span class="ltx_text ltx_ref_tag">sections</span> <span class="ltx_text ltx_ref_tag">4.4</span></a> and <a href="/thesis/evaluation/#sec:eval-streaming" class="ltx_ref"><span class="ltx_text ltx_ref_tag">4.4.1</span></a>).</p>
+</div>
+<div id="p3" class="ltx_para">
+<p class="ltx_p">The more connections are compressed lossily, however, the lower the ratio within the budget, since their errors add up and the budget has to be shared among them. From one to three connections, almost every method loses ratio, up to <math id="p3.m1" class="ltx_Math" display="inline"><mrow><mn>72</mn><mo lspace="0.170em">%</mo></mrow></math> for SVD; the transforms lose the most, the error-bounded Lorenzo and SZ1 the least. Compressing the first three connections of RegNetX-400MF together, JPEG reaches <math id="p3.m2" class="ltx_Math" display="inline"><mn>4.5</mn></math>, Lorenzo and static ASZ <math id="p3.m3" class="ltx_Math" display="inline"><mn>2.55</mn></math> and QH <math id="p3.m4" class="ltx_Math" display="inline"><mn>2.28</mn></math>, against <math id="p3.m5" class="ltx_Math" display="inline"><mn>1.46</mn></math> for Huffman coding. In every use case, the best lossy method still stays <math id="p3.m6" class="ltx_Math" display="inline"><mn>1.5</mn></math> to <math id="p3.m7" class="ltx_Math" display="inline"><mn>4.3</mn></math> times above Huffman coding, but on MobileNetV3-Small, JPEG, QH and SVD already fall below it with three connections (<a href="/thesis/evaluation/#sec:eval-usecases" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.3</span></a>). Since we evaluated at most three connections at a time, we can only extrapolate this trend: beyond some number of connections, we expect lossless compression alone to perform better on average within the budget. Mixed schemes could then compress a few connections lossily, e. g. the largest ones, and encode the others losslessly.</p>
+</div>
+<section id="S1" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">5.1 </span>Overview of work</h2>
+
+<div id="S1.p1" class="ltx_para">
+<p class="ltx_p">In <a href="/thesis/background/" class="ltx_ref"><span class="ltx_text ltx_ref_tag">chapter</span> <span class="ltx_text ltx_ref_tag">2</span></a>, we introduced acceleration architectures, CNN architectures and the issues and benefits of mapping CNNs to FPGAs in a streaming, dataflow manner. We introduced the basics of model compression, presented some fundamental work in that area and showed how previous work dealt with scaling issues. We then explored different compression techniques in search of an intuitively good fit for the streaming compute model and decided on a prediction-based compression model, which we explored more deeply in a design space exploration.</p>
+</div>
+<div id="S1.p2" class="ltx_para">
+<p class="ltx_p">In <a href="/thesis/design-space-exploration/" class="ltx_ref"><span class="ltx_text ltx_ref_tag">chapter</span> <span class="ltx_text ltx_ref_tag">3</span></a>, we conducted this design space exploration to evaluate the fitness of the SZ prediction-based compression model in the context of streaming accelerators. We explored block error thresholds, extended the predictor set with novel predictors, implemented a dynamic selection mechanism to guide the selection of prediction functions, evaluated pre- and postprocessing stages for the compression module and presented a method to find good parameters for the compressor.</p>
+</div>
+<div id="S1.p3" class="ltx_para">
+<p class="ltx_p">In <a href="/thesis/evaluation/" class="ltx_ref"><span class="ltx_text ltx_ref_tag">chapter</span> <span class="ltx_text ltx_ref_tag">4</span></a>, we compared the design created in the DSE to a number of baselines from related work that seemed particularly strong in this context. The comparison covered a number of networks and included an estimation of the hardware cost to ease the transfer of the results to real hardware.</p>
+</div>
+</section>
+<section id="S2" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">5.2 </span>Findings</h2>
+
+<div id="S2.p1" class="ltx_para">
+<p class="ltx_p">We structure our findings along the three objectives of the introduction: what we learned about the activations of skip connections, about adapting SZ1 to them, and from comparing the resulting compressor with the alternatives. We then revisit the requirements of <a href="/thesis/introduction/#sec:problem-statement" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">1.2</span></a> in their light.</p>
+</div>
+<section id="S2.SS1" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.2.1 </span>Characterization of Skip-Connection Activations</h3>
+
+<section id="S2.SS1.SSS0.Px1" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Tolerance to approximation</h4>
+
+<div id="S2.SS1.SSS0.Px1.p1" class="ltx_para">
+<p class="ltx_p">Individual skip connections are surprisingly tolerant to approximation, as our preliminary experiments indicated (appendix <a href="/thesis/further-experiments/#exp:quant-connections" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.9.2</span></a>): a lossy method beats the best lossless one on every connection, almost always at a negligible cost (<a href="/thesis/evaluation/#sec:eval-summary" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.5</span></a>). The tolerance, however, varies strongly between connections, which motivates configuring the compressor per connection; even the best method changes with depth (<a href="#sec:concl-comparison" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">5.2.3</span></a>). The sensitivity to quantization falls with depth (appendix <a href="/thesis/further-experiments/#exp:quant-connections" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.9.2</span></a>), and cutting a connection costs least for the late connections and for those that carry the output of a projection (appendix <a href="/thesis/further-experiments/#exp:cutting-connections" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.9.1</span></a>). Some connections are almost completely redundant: cutting them costs little accuracy, and on five of them, transferring only the average of every channel instead of the whole featuremap keeps the accuracy within the budget (<a href="/thesis/evaluation/#sec:eval-all-networks" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.2.4</span></a>).</p>
+</div>
+</section>
+<section id="S2.SS1.SSS0.Px2" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Lossless compressibility</h4>
+
+<div id="S2.SS1.SSS0.Px2.p1" class="ltx_para">
+<p class="ltx_p">How well a connection compresses losslessly is decided by its operand rather than by the network. ReLU outputs are skewed towards small values and contain many zeros (appendices <a href="/thesis/further-experiments/#exp:profiling" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.1</span></a> and <a href="/thesis/further-experiments/#exp:stochastic-motivation" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.5.1</span></a>), while projections and linear bottlenecks contain none; <math id="S2.SS1.SSS0.Px2.p1.m1" class="ltx_Math" display="inline"><mn>41</mn></math> of the <math id="S2.SS1.SSS0.Px2.p1.m2" class="ltx_Math" display="inline"><mn>74</mn></math> connections, among them all connections of MobileNetV2, are free of zeros (<a href="/thesis/evaluation/#sec:eval-all-networks" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.2.4</span></a>).</p>
+</div>
+</section>
+<section id="S2.SS1.SSS0.Px3" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Channel distributions</h4>
+
+<div id="S2.SS1.SSS0.Px3.p1" class="ltx_para">
+<p class="ltx_p">The value distributions also differ considerably between the channels of a connection, which motivates compressing every channel separately (appendix <a href="/thesis/further-experiments/#exp:profiling" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.1</span></a>).</p>
+</div>
+</section>
+<section id="S2.SS1.SSS0.Px4" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Error distribution</h4>
+
+<div id="S2.SS1.SSS0.Px4.p1" class="ltx_para">
+<p class="ltx_p">Not only the magnitude of the error matters, but also its distribution: the same average error costs more accuracy when it is concentrated in a few large errors than when it is spread evenly (appendix <a href="/thesis/further-experiments/#exp:error-distribution-vs-accuracy" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.3.2</span></a>).</p>
+</div>
+</section>
+</section>
+<section id="S2.SS2" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.2.2 </span>Adaptation of SZ1</h3>
+
+<div id="S2.SS2.p1" class="ltx_para">
+<p class="ltx_p">The conclusion of <a href="/thesis/design-space-exploration/" class="ltx_ref"><span class="ltx_text ltx_ref_tag">chapter</span> <span class="ltx_text ltx_ref_tag">3</span></a> details the lessons of the design space exploration (<a href="/thesis/design-space-exploration/#dse:conclusion" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">3.8</span></a>); all of them stem from a single, deliberately sensitive connection.</p>
+</div>
+<section id="S2.SS2.SSS0.Px1" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Code width</h4>
+
+<div id="S2.SS2.SSS0.Px1.p1" class="ltx_para">
+<p class="ltx_p">After our improvements to the prediction stage, the code width is the main limiting factor of the SZ1 model: with <math id="S2.SS2.SSS0.Px1.p1.m1" class="ltx_Math" display="inline"><mn>2</mn></math>-bit codes, the ratio is bounded by <math id="S2.SS2.SSS0.Px1.p1.m2" class="ltx_Math" display="inline"><mrow><mn>4</mn><mo lspace="0.278em" rspace="0.278em">:</mo><mn>1</mn></mrow></math>, towards which plain SZ1 saturates. Better prediction functions improve the ratio at a given accuracy, since they leave fewer outliers, but they cannot go beyond this bound. Going beyond it requires stages outside the prediction stage, Huffman coding and downsampling. Together, block error thresholds, our new prediction functions, per-channel predictor selection and Huffman coding lift the ratio on the DSE connection from about <math id="S2.SS2.SSS0.Px1.p1.m3" class="ltx_Math" display="inline"><mn>4</mn></math> to <math id="S2.SS2.SSS0.Px1.p1.m4" class="ltx_Math" display="inline"><mn>7.4</mn></math>, and to about <math id="S2.SS2.SSS0.Px1.p1.m5" class="ltx_Math" display="inline"><mn>14</mn></math> with downsampling, within a budget of <math id="S2.SS2.SSS0.Px1.p1.m6" class="ltx_Math" display="inline"><mn>3</mn></math> pp (<a href="/thesis/design-space-exploration/#dse:final-design-points" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">3.8.1</span></a>). At the <math id="S2.SS2.SSS0.Px1.p1.m7" class="ltx_Math" display="inline"><mn>1</mn></math> pp budget of the evaluation, ASZ reaches <math id="S2.SS2.SSS0.Px1.p1.m8" class="ltx_Math" display="inline"><mn>4.3</mn></math> on this connection, without downsampling (<a href="/thesis/evaluation/#sec:eval-ind-imagenet-regnet" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.2.1.1</span></a>).</p>
+</div>
+</section>
+<section id="S2.SS2.SSS0.Px2" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Error bounding</h4>
+
+<div id="S2.SS2.SSS0.Px2.p1" class="ltx_para">
+<p class="ltx_p">Bounding the error does not bound the accuracy loss. The block error threshold acts as a soft limiter of the accuracy loss, and together with the value error threshold and the block size, it also steers the distribution of the error to some extent; the simplest and cheapest block type, linear blocks, worked best (<a href="/thesis/design-space-exploration/#dse:BET" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">3.3</span></a>).</p>
+</div>
+</section>
+<section id="S2.SS2.SSS0.Px3" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Function interactions</h4>
+
+<div id="S2.SS2.SSS0.Px3.p1" class="ltx_para">
+<p class="ltx_p">Prediction functions interact and cannot be judged in isolation. Every prediction builds on values reconstructed by other functions, so that replacing a single function changes how the others are used, and a single buffered row (<math id="S2.SS2.SSS0.Px3.p1.m1" class="ltx_Math" display="inline"><mrow><mi>K</mi><mo>=</mo><mn>1</mn></mrow></math>) reaches the same front as three, at a third of the buffer.</p>
+</div>
+</section>
+<section id="S2.SS2.SSS0.Px4" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Cheap predictors</h4>
+
+<div id="S2.SS2.SSS0.Px4.p1" class="ltx_para">
+<p class="ltx_p">For the same reason, cheap and unconventional predictors can outperform sophisticated ones: a random predictor, without buffer or arithmetic on the data path, retains more accuracy near the <math id="S2.SS2.SSS0.Px4.p1.m1" class="ltx_Math" display="inline"><mrow><mn>4</mn><mo lspace="0.278em" rspace="0.278em">:</mo><mn>1</mn></mrow></math> limit than the polynomial or linear function it replaces, by covering the positions at which the deterministic functions collapse into each other. By changing the reconstructed values that the other functions predict from, it can also change how well they are used.</p>
+</div>
+</section>
+<section id="S2.SS2.SSS0.Px5" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Spatial predictors</h4>
+
+<div id="S2.SS2.SSS0.Px5.p1" class="ltx_para">
+<p class="ltx_p">Prediction functions that read from the row above, such as the PNG filters and the Lorenzo predictor, improve the accuracy at equal ratio. They come at the cost of a row buffer of about <math id="S2.SS2.SSS0.Px5.p1.m1" class="ltx_Math" display="inline"><mi>W</mi></math> values per channel, compared to at most three values for the west-only functions of SZ1 (<a href="/thesis/design-space-exploration/#dse:spatial-pred" class="ltx_ref"><span class="ltx_text ltx_ref_tag">sections</span> <span class="ltx_text ltx_ref_tag">3.4.2</span></a> and <a href="/thesis/design-space-exploration/#dse:pfx-hw-cost" class="ltx_ref"><span class="ltx_text ltx_ref_tag">3.4.5</span></a>).</p>
+</div>
+</section>
+<section id="S2.SS2.SSS0.Px6" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Offline adaptation</h4>
+
+<div id="S2.SS2.SSS0.Px6.p1" class="ltx_para">
+<p class="ltx_p">Adaptation is best used offline. The best configuration found by the dynamic selection, fixed for the whole run, dominates the fully adaptive scheme (<a href="/thesis/design-space-exploration/#dse:dynamic-selection" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">3.5</span></a>). In the evaluation, static and dynamic selection perform almost the same, so that the dynamic variant, at about <math id="S2.SS2.SSS0.Px6.p1.m1" class="ltx_Math" display="inline"><mn>220</mn></math> operations per value and four times the arithmetic of the static one, does not pay off (<a href="/thesis/evaluation/#sec:eval-hw-cost" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.4</span></a>).</p>
+</div>
+</section>
+<section id="S2.SS2.SSS0.Px7" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Pipeline interactions</h4>
+
+<div id="S2.SS2.SSS0.Px7.p1" class="ltx_para">
+<p class="ltx_p">A better-fitting predictor set can hurt the pipeline: it leaves fewer outliers, but spreads the codes more evenly, which the Huffman stage cannot exploit. Two selections with nearly the same ratio after the SZ stage ended at <math id="S2.SS2.SSS0.Px7.p1.m1" class="ltx_Math" display="inline"><mn>5.0</mn></math> and <math id="S2.SS2.SSS0.Px7.p1.m2" class="ltx_Math" display="inline"><mn>4.0</mn></math> after Huffman coding (<a href="/thesis/design-space-exploration/#dse:huffman-skewed-distributions" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">3.6.2</span></a>). Huffman block codes of <math id="S2.SS2.SSS0.Px7.p1.m3" class="ltx_Math" display="inline"><mrow><mi>n</mi><mo>=</mo><mn>2</mn></mrow></math> add another <math id="S2.SS2.SSS0.Px7.p1.m4" class="ltx_Math" display="inline"><mn>18</mn></math> to <math id="S2.SS2.SSS0.Px7.p1.m5" class="ltx_Math" display="inline"><mrow><mn>26</mn><mo lspace="0.170em">%</mo></mrow></math> (<a href="/thesis/design-space-exploration/#dse:huffman" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">3.6.2</span></a>).</p>
+</div>
+</section>
+<section id="S2.SS2.SSS0.Px8" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Parameter search</h4>
+
+<div id="S2.SS2.SSS0.Px8.p1" class="ltx_para">
+<p class="ltx_p">The parameter search is cheap and transfers to unseen data, with a fit slope of <math id="S2.SS2.SSS0.Px8.p1.m1" class="ltx_Math" display="inline"><mn>0.89</mn></math> between the accuracy drops on the calibration and on the test data (<a href="/thesis/design-space-exploration/#dse:search" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">3.7.2</span></a>). The exception is CIFAR, whose calibration split is taken from the training set, on which the networks reach almost <math id="S2.SS2.SSS0.Px8.p1.m2" class="ltx_Math" display="inline"><mrow><mn>100</mn><mo lspace="0.170em">%</mo></mrow></math> accuracy, and is therefore less representative of the test data (<a href="/thesis/evaluation/#sec:eval-datasets" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.1.1</span></a>).</p>
+</div>
+</section>
+</section>
+<section id="sec:concl-comparison" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.2.3 </span>Comparison</h3>
+
+<div id="S2.SS3.p1" class="ltx_para">
+<p class="ltx_p">The summary of <a href="/thesis/evaluation/" class="ltx_ref"><span class="ltx_text ltx_ref_tag">chapter</span> <span class="ltx_text ltx_ref_tag">4</span></a> details these results (<a href="/thesis/evaluation/#sec:eval-summary" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.5</span></a>).</p>
+</div>
+<section id="S2.SS3.SSS0.Px1" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Lossless compression</h4>
+
+<div id="S2.SS3.SSS0.Px1.p1" class="ltx_para">
+<p class="ltx_p">Lossless compression is not enough: Huffman coding and RLE do not work well for the particular set of models and datasets we examined, and RLE even expands most connections, since many of them contain no zeros (<a href="/thesis/evaluation/#sec:eval-all-networks" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.2.4</span></a>). This need not contradict the gains that SMOF reports for RLE (<a href="/thesis/evaluation/#sec:eval-summary" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.5</span></a>).</p>
+</div>
+</section>
+<section id="S2.SS3.SSS0.Px2" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Choice of method</h4>
+
+<div id="S2.SS3.SSS0.Px2.p1" class="ltx_para">
+<p class="ltx_p">Which method compresses a connection best depends on its depth, so that not only the configuration but also the method should be chosen per connection. On the early connections, JPEG leads almost everywhere and Lorenzo is ahead of QH; on the late ones, which tolerate coarse quantization, QH takes over from Lorenzo and the lead of JPEG shrinks (<a href="/thesis/evaluation/#sec:eval-all-networks" class="ltx_ref"><span class="ltx_text ltx_ref_tag">sections</span> <span class="ltx_text ltx_ref_tag">4.2.4</span></a> and <a href="/thesis/evaluation/#sec:eval-summary" class="ltx_ref"><span class="ltx_text ltx_ref_tag">4.5</span></a>). Only the methods that can drop values or coefficients go beyond the limits that coding imposes on the others; on insensitive connections, the design of a compressor therefore matters more than how well it codes (<a href="/thesis/evaluation/#sec:eval-all-networks" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.2.4</span></a>).</p>
+</div>
+</section>
+<section id="S2.SS3.SSS0.Px3" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">JPEG and QH</h4>
+
+<div id="S2.SS3.SSS0.Px3.p1" class="ltx_para">
+<p class="ltx_p">QH works exceptionally well and is very cheap. Post-ReLU and deeper featuremaps have a low entropy and survive heavy quantization, and their skewed distribution survives it as well, so that Huffman coding compresses the quantized values very effectively. QH is second only to JPEG in ratio, and it is the cheapest lossy compressor (<a href="/thesis/evaluation/#sec:eval-all-networks" class="ltx_ref"><span class="ltx_text ltx_ref_tag">sections</span> <span class="ltx_text ltx_ref_tag">4.2.4</span></a> and <a href="/thesis/evaluation/#sec:eval-hw-cost" class="ltx_ref"><span class="ltx_text ltx_ref_tag">4.4</span></a>). JPEG compresses best overall, but its pipeline is the most expensive and fits streaming the least (<a href="/thesis/evaluation/#sec:eval-hw-cost" class="ltx_ref"><span class="ltx_text ltx_ref_tag">sections</span> <span class="ltx_text ltx_ref_tag">4.4</span></a> and <a href="/thesis/evaluation/#sec:eval-streaming" class="ltx_ref"><span class="ltx_text ltx_ref_tag">4.4.1</span></a>).</p>
+</div>
+</section>
+<section id="S2.SS3.SSS0.Px4" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">ASZ</h4>
+
+<div id="S2.SS3.SSS0.Px4.p1" class="ltx_para">
+<p class="ltx_p">ASZ improves on SZ1: it is ahead on <math id="S2.SS3.SSS0.Px4.p1.m1" class="ltx_Math" display="inline"><mn>62</mn></math> of the <math id="S2.SS3.SSS0.Px4.p1.m2" class="ltx_Math" display="inline"><mn>71</mn></math> connections on which it holds the budget, through a better SZ stage rather than through its Huffman stage. It is, however, never the best method and trails the quantizers on most connections. It does best on the large early featuremaps, which are the most expensive to evict, but JPEG still compresses them more (<a href="/thesis/evaluation/#sec:eval-summary" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.5</span></a>).</p>
+</div>
+</section>
+<section id="S2.SS3.SSS0.Px5" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Prediction model</h4>
+
+<div id="S2.SS3.SSS0.Px5.p1" class="ltx_para">
+<p class="ltx_p">The prediction model of SZ1 fits the streaming scenario, as the introduction assumed (<a href="/thesis/introduction/" class="ltx_ref"><span class="ltx_text ltx_ref_tag">chapters</span> <span class="ltx_text ltx_ref_tag">1</span></a> and <a href="/thesis/evaluation/#sec:eval-streaming" class="ltx_ref"><span class="ltx_text ltx_ref_tag">4.4.1</span></a>), but its representation limits the ratio: QH and Lorenzo compress better than SZ1 and ASZ on most connections (<a href="/thesis/evaluation/#sec:eval-summary" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.5</span></a>). The quantizers spend their bits on an additional error term, the value itself or its residual, while SZ1 and ASZ spend them on the choice of a prediction function. The former delivers additional information about the signal, the latter a distribution that is unrelated to it. The better the predictor of Lorenzo fits, the more its residuals concentrate around zero, which its Huffman stage exploits; it fits best on the large, smooth featuremaps early in a network. Well-fitting predictors of a decorrelator such as SZ1, in contrast, spread its codes evenly, which is very bad for entropy coders. A dictionary coder, with which SZ1 itself compresses its code stream <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib15" class="ltx_ref">13</a>]</cite>, could only do better if the choices of prediction function repeat over longer ranges: neighbouring choices are almost independent, as the joint entropy of code pairs lies barely below that of single codes (<a href="/thesis/design-space-exploration/#dse:huffman" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">3.6.2</span></a>). Dictionary coders are, however, too expensive for an already constrained hardware setting <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib20" class="ltx_ref">44</a>]</cite>. Lorenzo, the predictor of SZ-1.4, keeps the streaming fit of SZ1 with one buffered row, and later SZ versions build on its model (<a href="/thesis/background/#sec:bg-sz-family" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.6.2.1</span></a>).</p>
+</div>
+</section>
+</section>
+<section id="S2.SS4" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection">
+<span class="ltx_tag ltx_tag_subsection">5.2.4 </span>The Requirements Revisited</h3>
+
+<section id="S2.SS4.SSS0.Px1" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">No retraining</h4>
+
+<div id="S2.SS4.SSS0.Px1.p1" class="ltx_para">
+<p class="ltx_p">All compressors are applied post hoc. Without retraining, however, nothing compensates the errors they introduce, so that the errors accumulate when several connections are compressed (<a href="/thesis/evaluation/#sec:eval-usecases" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.3</span></a>).</p>
+</div>
+</section>
+<section id="S2.SS4.SSS0.Px2" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Controllable error</h4>
+
+<div id="S2.SS4.SSS0.Px2.p1" class="ltx_para">
+<p class="ltx_p">The introduction argued that bounding the magnitude of the error is not enough, since its distribution matters as well (<a href="/thesis/introduction/#sec:problem-statement" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">1.2</span></a>). The characterization confirmed this: the same average error costs more accuracy when it is concentrated (appendix <a href="/thesis/further-experiments/#exp:error-distribution-vs-accuracy" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.3.2</span></a>). ASZ therefore adds the block error threshold, which acts as a soft limiter of the accuracy loss and, together with the block size, limits how far the error can concentrate (<a href="/thesis/design-space-exploration/#dse:BET" class="ltx_ref"><span class="ltx_text ltx_ref_tag">sections</span> <span class="ltx_text ltx_ref_tag">3.3</span></a> and <a href="/thesis/design-space-exploration/#dse:conclusion" class="ltx_ref"><span class="ltx_text ltx_ref_tag">3.8</span></a>). In the evaluation, however, the baselines are held within the budget by their measured accuracy on the test split rather than by their error bounds (<a href="/thesis/evaluation/#sec:eval-setup" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.1.4</span></a>), so that on a single connection, even the indirect control of JPEG and SVD through quality and rank suffices. ASZ is different: its error bounds are chosen on calibration data, and they hold up on the test data, except for a few connections on CIFAR (<a href="/thesis/evaluation/#sec:eval-datasets" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.1.1</span></a>). The bound per value pays off once the errors of several connections add up: from one to three connections, JPEG loses <math id="S2.SS4.SSS0.Px2.p1.m1" class="ltx_Math" display="inline"><mn>17</mn></math> to <math id="S2.SS4.SSS0.Px2.p1.m2" class="ltx_Math" display="inline"><mrow><mn>55</mn><mo lspace="0.170em">%</mo></mrow></math> of its ratio and SVD up to <math id="S2.SS4.SSS0.Px2.p1.m3" class="ltx_Math" display="inline"><mrow><mn>72</mn><mo lspace="0.170em">%</mo></mrow></math>, against <math id="S2.SS4.SSS0.Px2.p1.m4" class="ltx_Math" display="inline"><mn>0</mn></math> to <math id="S2.SS4.SSS0.Px2.p1.m5" class="ltx_Math" display="inline"><mrow><mn>15</mn><mo lspace="0.170em">%</mo></mrow></math> for Lorenzo and <math id="S2.SS4.SSS0.Px2.p1.m6" class="ltx_Math" display="inline"><mn>0</mn></math> to <math id="S2.SS4.SSS0.Px2.p1.m7" class="ltx_Math" display="inline"><mrow><mn>26</mn><mo lspace="0.170em">%</mo></mrow></math> for SZ1; QH, which also bounds the error per value, lies in between with <math id="S2.SS4.SSS0.Px2.p1.m8" class="ltx_Math" display="inline"><mn>12</mn></math> to <math id="S2.SS4.SSS0.Px2.p1.m9" class="ltx_Math" display="inline"><mrow><mn>38</mn><mo lspace="0.170em">%</mo></mrow></math> (<a href="/thesis/evaluation/#sec:eval-usecases" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.3</span></a>).</p>
+</div>
+</section>
+<section id="S2.SS4.SSS0.Px3" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Streaming operation</h4>
+
+<div id="S2.SS4.SSS0.Px3.p1" class="ltx_para">
+<p class="ltx_p">The transforms need the most buffering, a whole featuremap per channel for SVD and eight rows for JPEG, and add latency on both sides of the link; all other methods work on the values in arrival order, with at most a row of history (<a href="/thesis/evaluation/#sec:eval-streaming" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.4.1</span></a>). Lorenzo, SZ1 and ASZ predict from reconstructed values, a loop that has to close within a cycle, as in the staged pipeline of GhostSZ <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib67" class="ltx_ref">88</a>]</cite>, and they adapt their Huffman tables per batch, which compressor and decompressor have to do in step. The introduction noted that the rate of lossless codes varies with the data, so that the bandwidth of an evicted connection cannot be determined exactly at compile time (<a href="/thesis/introduction/#sec:problem-statement" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">1.2</span></a>). Most lossy methods share this property: only downsampling, SVD and QH without its Huffman stage have a fixed rate, and RLE, Lorenzo and the SZ-type compressors can even expand a stream (<a href="/thesis/evaluation/#sec:eval-streaming" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.4.1</span></a>).</p>
+</div>
+</section>
+<section id="S2.SS4.SSS0.Px4" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Low hardware cost</h4>
+
+<div id="S2.SS4.SSS0.Px4.p1" class="ltx_para">
+<p class="ltx_p">QH and the lossless methods are the cheapest compressors, with at most five operations per value and no row buffer. Lorenzo and the static prediction-based compressors need between <math id="S2.SS4.SSS0.Px4.p1.m1" class="ltx_Math" display="inline"><mn>12</mn></math> and about <math id="S2.SS4.SSS0.Px4.p1.m2" class="ltx_Math" display="inline"><mn>50</mn></math> operations and, except for SZ1, a row buffer. JPEG and SVD need multipliers on the data path, and dynamic ASZ is by far the most expensive compressor in arithmetic (<a href="/thesis/evaluation/#sec:eval-hw-cost" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.4</span></a>). Which method improves an accelerator the most cannot be decided from ratio and cost alone; it depends on whether its mapping is bound by bandwidth or by on-chip resources (<a href="/thesis/evaluation/#sec:eval-meth" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.1</span></a>).</p>
+</div>
+</section>
+</section>
+</section>
+<section id="sec:reflections" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">5.3 </span>Reflections</h2>
+
+<div id="S3.p1" class="ltx_para">
+<p class="ltx_p">In this section, we reflect on some of the choices we made in this thesis.</p>
+</div>
+<section id="S3.SS0.SSS0.Px1" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">DSE Layer</h4>
+
+<div id="S3.SS0.SSS0.Px1.p1" class="ltx_para">
+<p class="ltx_p">We chose the connection for the design space exploration, RegNetX-400MF block1-0, for its sensitivity, and because we saw early on that the compression model can achieve a good performance on it. It is, however, not representative of skip connections in general: on most other connections, QH compresses better. We have thus essentially optimized for a case that most methods do not handle well. On block1-0, ASZ reaches <math id="S3.SS0.SSS0.Px1.p1.m1" class="ltx_Math" display="inline"><mn>4.3</mn></math> within <math id="S3.SS0.SSS0.Px1.p1.m2" class="ltx_Math" display="inline"><mn>1</mn></math> pp, ahead of Lorenzo (<math id="S3.SS0.SSS0.Px1.p1.m3" class="ltx_Math" display="inline"><mn>3.0</mn></math>), SZ1 (<math id="S3.SS0.SSS0.Px1.p1.m4" class="ltx_Math" display="inline"><mn>2.2</mn></math>) and QH (<math id="S3.SS0.SSS0.Px1.p1.m5" class="ltx_Math" display="inline"><mn>1.8</mn></math>, <a href="/thesis/further-experiments/#tab:best-ratios" class="ltx_ref"><span class="ltx_text ltx_ref_tag">table</span> <span class="ltx_text ltx_ref_tag">A.1</span></a>). Only JPEG does better there (<math id="S3.SS0.SSS0.Px1.p1.m6" class="ltx_Math" display="inline"><mn>11.3</mn></math>), but its lead has to be weighed against its weak fit to streaming: it buffers eight rows per channel instead of one, which eats into the on-chip memory that eviction is meant to free, adds a block row of latency on both sides and produces a variable rate (<a href="/thesis/evaluation/#sec:eval-streaming" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.4.1</span></a>), and its five-stage pipeline is expensive in itself, with nine multiplications per value (<a href="/thesis/evaluation/#sec:eval-hw-cost" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">4.4</span></a>).</p>
+</div>
+</section>
+<section id="S3.SS0.SSS0.Px2" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Prediction Model</h4>
+
+<div id="S3.SS0.SSS0.Px2.p1" class="ltx_para">
+<p class="ltx_p">We set out to find better prediction functions and kept faith in the prediction model of the first SZ version, although most of the research has moved on to pipelines of a more sophisticated predictor, quantization, Huffman coding and a dictionary coder (<a href="/thesis/background/#sec:bg-sz-family" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">2.6.2.1</span></a>). We chose to explore the SZ1 model regardless, as its utility for streaming compressors was largely unexplored. We have now seen that the complete decorrelation that results from mapping the value stream to coded choices of prediction function does not work as well as methods that spend their bits on the values themselves or on their residuals, such as QH and Lorenzo.</p>
+</div>
+</section>
+<section id="S3.SS0.SSS0.Px3" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Predictor Optimization and Pipeline</h4>
+
+<div id="S3.SS0.SSS0.Px3.p1" class="ltx_para">
+<p class="ltx_p">If the goal is the maximum compression ratio, the complete pipeline has to be considered, since its stages can influence each other considerably through the distribution of the data they output. Our improvements to the prediction functions in fact reduced the efficacy of the Huffman stage, as they made the distribution of the code stream more uniform. Since we initially only looked at the compression ratio of the SZ stage, we largely missed this in the beginning. The objective of the selection, the fewest outliers, and that of the pipeline, the fewest bits after Huffman coding, diverge: adding predictors, e. g. the regression ones, can push the selection towards the former at the cost of the latter. When designing a compressor, the potential of its stages to affect each other’s efficacy therefore has to be kept in mind; the predictor selection, for instance, should be scored on the entropy of the codes or the size after Huffman coding, not on the coverage of outliers alone.</p>
+</div>
+</section>
+</section>
+<section id="sec:future-work" class="ltx_section">
+<h2 class="ltx_title ltx_title_section">
+<span class="ltx_tag ltx_tag_section">5.4 </span>Limitations and Future Work</h2>
+
+<section id="S4.SS0.SSS0.Px1" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Hardware Designs</h4>
+
+<div id="S4.SS0.SSS0.Px1.p1" class="ltx_para">
+<p class="ltx_p">Due to time constraints, we decided to leave concrete hardware implementations out of the scope of this thesis and instead focused on providing a broader view of the design space. This makes it harder to compare our work to the current state of the art: SMOF <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib1" class="ltx_ref">80</a>]</cite>, which served as the baseline and motivation for this thesis, reports the direct impact of compression on the overall system performance. Given these restrictions, we chose the trade-off between compression ratio and inference accuracy as our main evaluation metric. The compression ratio serves as a proxy for possible performance improvements of the hardware design, complemented by estimates of the hardware cost of the techniques we examined.</p>
+</div>
+</section>
+<section id="S4.SS0.SSS0.Px2" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Network Architectures and Skip Connections</h4>
+
+<div id="S4.SS0.SSS0.Px2.p1" class="ltx_para">
+<p class="ltx_p">We restricted our evaluation to image classifiers whose skip connections merge through element-wise addition, i. e. residual and inverted residual connections (<a href="/thesis/design-space-exploration/#sec:problem-framework" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">3.1.1</span></a>). Other merge operations, such as the concatenation of U-Net architectures <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib9" class="ltx_ref">9</a>]</cite>, may produce activations with different characteristics, so that our results do not necessarily carry over to them.</p>
+</div>
+</section>
+<section id="S4.SS0.SSS0.Px3" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Compression Aware Training</h4>
+
+<div id="S4.SS0.SSS0.Px3.p1" class="ltx_para">
+<p class="ltx_p">Compression-aware training <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib69" class="ltx_ref">4</a>]</cite> could make the parameters of the compressors part of the training process and allow the model to learn how to deal with the errors that compression introduces.</p>
+</div>
+</section>
+<section id="S4.SS0.SSS0.Px4" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Design Space Exploration</h4>
+
+<div id="S4.SS0.SSS0.Px4.p1" class="ltx_para">
+<p class="ltx_p">The design space exploration was conducted on a single connection, RegNetX-400MF block1-0, which is not representative of most skip connections (<a href="#sec:reflections" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">5.3</span></a>). The optimizations were tailored towards this connection, and the evaluation made clear that they do not transfer to the others. Similar explorations on connections of different depth, size and operand are needed. In addition, the predictor selection should be scored on the entropy of the codes or the size after Huffman coding instead of the coverage of outliers alone (<a href="#sec:reflections" class="ltx_ref"><span class="ltx_text ltx_ref_tag">section</span> <span class="ltx_text ltx_ref_tag">5.3</span></a>).</p>
+</div>
+</section>
+<section id="S4.SS0.SSS0.Px5" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Multi Layer Compression</h4>
+
+<div id="S4.SS0.SSS0.Px5.p1" class="ltx_para">
+<p class="ltx_p">When several connections are compressed, it may pay off to use a different compressor on each of them, e. g. the best one for each connection; how the errors compound in this case remains to be evaluated. MemSZ <cite class="ltx_cite ltx_citemacro_cite">[<a href="/thesis/references/#bib2" class="ltx_ref">18</a>]</cite> uses a third error bound to protect blocks that have already been compressed lossily from being compressed too much when they are compressed again. Something similar could be used for the compression of multiple connections with error-bounded compressors: the compressors could share how much error the earlier ones introduced, so that later compressors can adapt their error bounds for the featuremap dynamically, for a single sample or across multiple samples. This requires an analysis of the relative error tolerance of the connections. A relative error bound is not enough, since the same relative error may have a bigger impact on another connection. A factor per connection that represents its relative sensitivity would allow defining an error bound that spans multiple connections and can be adjusted to the accuracy budget.</p>
+</div>
+</section>
+<section id="S4.SS0.SSS0.Px6" class="ltx_paragraph">
+<h4 class="ltx_title ltx_title_paragraph">Channel Similarities</h4>
+
+<div id="S4.SS0.SSS0.Px6.p1" class="ltx_para">
+<p class="ltx_p">The channels are compressed completely in parallel: we focused on the streaming scenario and assumed full unrolling without folding or interleaving as a simplification. Our own initial experiments with correlations between channels did not seem promising, but <cite class="ltx_cite ltx_citemacro_citet">Weng<span class="ltx_text ltx_bib_etal"> et al.</span> [<a href="/thesis/references/#bib25" class="ltx_ref">86</a>]</cite> exploit them successfully and show clear correlations, much clearer than in our examples. Exploiting them deserves another try, although the benefit probably depends on the model. Since interleaving is often used to save on-chip space, an evaluation of channel similarities could also inform which channels can be interleaved and share the prediction functions of ASZ.</p>
+</div>
+</section>
+</section>
+</section>
+
